@@ -1,0 +1,10 @@
+{
+  "name": "Finansial Pribadi",
+  "short_name": "Finansial",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#102a24",
+  "description": "Pencatatan keuangan pribadi",
+  "icons": []
+}
