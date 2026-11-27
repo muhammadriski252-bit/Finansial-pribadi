@@ -32,3 +32,5 @@ Lalu buka `http://localhost:8000`.
 - Tab `App_Transactions` dan `App_Accounts` terpisah agar tidak merusak sheet template/skrip WhatsApp yang sudah ada.
 - Kategori dan subkategori di tahap ini adalah daftar awal yang dapat dikembangkan. Fitur tabungan, utang, transfer antar akun, anggaran, PIN, dan sinkronisasi dua arah masih tahap berikutnya.
 - Skrip WhatsApp yang diberikan tetap terpisah; jangan menimpa kode tersebut dengan `Code.gs` ini.
+
+Update publikasi aplikasi
