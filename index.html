@@ -122,6 +122,57 @@ textarea{background:var(--card);color:var(--tx);border:1px solid var(--line);bor
 @media(min-width:801px){#toast{bottom:28px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 .sr{position:absolute;left:-9999px}
+
+/* ---------- redesign dashboard: layout modern ala STOCK OPNAME PRO ---------- */
+:root{--bg:#080d1d;--card:#101a33;--line:#243253;--track:#1a294a;--fill:#668cff;--ink:#0b1530;--mut:#9aa8ca}
+body{background:radial-gradient(ellipse at 82% -12%,#172a55 0,transparent 38%),var(--bg);letter-spacing:.05px}
+.app{grid-template-columns:252px minmax(0,1fr);max-width:1800px;margin:0 auto}
+.rail{padding:28px 16px;background:rgba(10,18,40,.96);border-right:1px solid #26365c;box-shadow:12px 0 40px #02061722}
+.rail h1{font-size:18px;letter-spacing:.2px;margin:0 10px 30px;display:flex;align-items:center;gap:10px}
+.rail h1:before{content:"FP";display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#668cff,#3858bd);color:white;font-size:12px;font-weight:800;box-shadow:0 8px 20px #3d6df244}
+.rail button{padding:12px 13px;margin:4px 0;border:1px solid transparent;color:#aab7d9;transition:background .18s,border-color .18s,color .18s}
+.rail button:hover{background:#172548;color:#fff}
+.rail button[aria-current=true]{background:linear-gradient(100deg,#24417e,#1b2d56);border-color:#38538b;color:#fff;box-shadow:inset 3px 0 #7da0ff}
+.rail button[aria-current=true] svg{color:#9db8ff}
+main{max-width:none;padding:34px clamp(22px,3vw,54px) 52px}
+.head{margin-bottom:22px}
+h2{font-size:clamp(23px,2vw,29px);letter-spacing:-.4px}
+h3{font-size:16px}
+.dhead{background:linear-gradient(115deg,#172c59,#132447 70%,#1b315f);border:1px solid #304a7c;border-radius:16px;padding:18px 20px;box-shadow:0 14px 34px #02061740}
+.dhead h2{font-size:23px}
+.per select{border-radius:9px}
+.dg{gap:16px;margin-bottom:16px}
+.box,.set,.list,.stats{border-color:#253456;background:linear-gradient(155deg,#111d39,#0e1830)}
+.box{border-radius:15px;box-shadow:0 8px 24px #02061722}
+.box h4{background:#17284b;color:#cbd8f6;padding:10px 14px;font-size:11px;letter-spacing:.7px}
+.bb{padding:15px}
+.kv{font-size:22px;letter-spacing:-.3px}
+.kv.big{font-size:clamp(27px,3vw,34px)}
+.item{padding:14px 16px;border-color:#243253}
+.item:hover,.item:focus-visible{background:#172648}
+.item .m b{font-size:14px}
+.item .a{font-size:14px}
+.pri{background:linear-gradient(120deg,#527df2,#3d61ce);border-color:#527df2;box-shadow:0 6px 16px #365dcc33}
+.pri:hover{filter:brightness(1.08)}
+.ghost{border-color:#31436c;background:#121f3d}
+.ghost:hover{background:#1b2d52}
+input,select,textarea{background:#0c1730;border-color:#2b3c62}
+.set{padding:20px}
+.set h3{font-size:16px}
+.note{border-color:#e5b34d}
+.tbl th{background:#1a2a4c;color:#b5c3e4}
+.tbl td{border-color:#263657}
+.tbl tfoot td{background:#182847}
+@media(max-width:800px){
+ .app{display:block}
+ .rail{background:rgba(10,18,40,.98);backdrop-filter:blur(14px);border-top:1px solid #2b3e67}
+ .rail button[aria-current=true]{box-shadow:inset 0 2px #7da0ff}
+ main{padding:22px 14px 110px}
+ .dhead{padding:15px}
+ .dhead h2{font-size:19px}
+}
+@media(min-width:801px) and (max-width:1100px){.app{grid-template-columns:220px minmax(0,1fr)}main{padding-inline:22px}.dg{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
