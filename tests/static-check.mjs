@@ -24,6 +24,7 @@ const required = [
   ["Savings balance includes linked movements", /const savBalance=x=>x\.current\+S\.tx\.filter/],
   ["Savings movements excluded from expense category report", /!\["tf","sv_in","sv_out"\]\.includes\(t\.type\)/],
   ["Firebase preserves savings movement types", /ty==="sv_in"\?"sv_in":ty==="sv_out"\?"sv_out"/],
+  ["Backup restore preserves the linked savings target", /savingsId:\(type==="sv_in"\|\|type==="sv_out"\)\?String\(t\.savingsId\?\?t\.savings_id\?\?""\):""/],
   ["CSV exports the savings target", /"Target tabungan"/],
   ["Savings target cannot be deleted while referenced", /Target ini masih dipakai transaksi setoran\/penarikan/]
 ];
