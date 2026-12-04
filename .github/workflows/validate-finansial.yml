@@ -1,0 +1,26 @@
+name: Validate finance app
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [redesign-finansial-pribadi]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check application JavaScript syntax and safeguards
+        run: |
+          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');const s=[...h.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)];if(!s.length)throw Error('No scripts found');s.forEach((m,i)=>{const ext=/type=[\"']module[\"']/i.test(m[1])?'mjs':'js';fs.writeFileSync('/tmp/app-'+i+'.'+ext,m[2]);});"
+          for f in /tmp/app-*.js /tmp/app-*.mjs; do
+            [ -f "$f" ] || continue
+            node --check "$f"
+          done
+          node tests/static-check.mjs
+          node tests/savings-model.mjs
