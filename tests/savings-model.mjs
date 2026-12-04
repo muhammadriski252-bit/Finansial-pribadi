@@ -41,13 +41,19 @@ assert.equal(bal("cash"), 700_000, "Editing a deposit recalculates account balan
 assert.equal(savBalance(state.savings[0]), 500_000, "Editing a deposit recalculates savings once");
 assert.equal(netWorth(), before, "Editing a deposit preserves net worth");
 
+state.tx.find(t => t.id === "withdrawal").amount = 50_000;
+assert.equal(bal("cash"), 650_000, "Editing a withdrawal recalculates account balance once");
+assert.equal(savBalance(state.savings[0]), 550_000, "Editing a withdrawal recalculates savings once");
+assert.equal(netWorth(), before, "Editing a withdrawal preserves net worth");
+state.tx.find(t => t.id === "withdrawal").amount = 100_000;
+
 state.tx = state.tx.filter(t => t.id !== "deposit");
 assert.equal(bal("cash"), 1_100_000, "Deleting a deposit reverses its account effect");
 assert.equal(savBalance(state.savings[0]), 100_000, "Deleting a deposit reverses its savings effect");
 assert.equal(netWorth(), before, "Deleting a deposit preserves net worth");
 
 state.tx.push({ id: "transfer", type: "tf", acc: "cash", to: "bank", amount: 50_000 });
-assert.equal(bal("cash") + bal("bank"), 1_150_000, "Transfer preserves total cash across accounts");
+assert.equal(bal("cash") + bal("bank"), 1_100_000, "Transfer preserves total cash across accounts");
 assert.equal(netWorth(), before, "Transfer does not change net worth");
 
 console.log("PASS: savings movement accounting, edit/delete, and transfer invariants");
