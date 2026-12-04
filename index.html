@@ -417,7 +417,7 @@ function fillCats(sel,subSel){
   f.cat.innerHTML=options.map(c=>`<option ${c===sel?"selected":""}>${esc(c)}</option>`).join("");
   const special=txType==="sv_in"||txType==="sv_out";
   $("#catWrap").hidden=txType==="tf"||special;$("#toWrap").hidden=txType!=="tf";$("#savWrap").hidden=!special;
-  const accLabel=$("#fTx").querySelector("[name=acc]").closest("label");accLabel.childNodes[0].textContent=txType==="sv_out"?"Akun tujuan":"Akun sumber";
+  const accLabel=$("#fTx").querySelector("[name=acc]").closest("label");accLabel.childNodes[0].textContent=txType==="sv_out"?"Akun tujuan":txType==="sv_in"?"Akun sumber":"Akun";
   fillSubcats(sel||options[0],subSel);
   document.querySelectorAll("#txType button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===txType));
 }
