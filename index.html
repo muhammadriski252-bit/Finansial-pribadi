@@ -214,7 +214,7 @@ const $=s=>document.querySelector(s);
 const KEY="finansial-pribadi-v2";
 const CATS_OUT=["Harian","Tagihan","Lain-lain","Hutang"];
 const CATS_IN=["Gaji Pokok","Bisnis","Freelance"];
-const KW={Makanan:["makan","kopi","minum","bakso","nasi","sarapan","lunch","snack","warung","resto","jajan"],Transportasi:["bensin","ojek","grab","gojek","parkir","tol","bus","kereta","angkot","taksi","krl"],Belanja:["belanja","baju","sepatu","shopee","tokopedia","market","indomaret","alfamart"],Tagihan:["listrik","pulsa","internet","wifi","token","cicilan","sewa","kos","pdam","air"],Kesehatan:["obat","dokter","apotek","klinik","vitamin"],Hiburan:["nonton","game","netflix","spotify","bioskop","wisata"],Pendidikan:["buku","kursus","spp","kuliah","les"],Gaji:["gaji"],Bonus:["bonus","thr"],Usaha:["jual","usaha","omzet"]};
+const KW={"Harian":["makan","kopi","minum","bakso","nasi","sarapan","lunch","snack","warung","resto","jajan","bensin","ojek","grab","gojek","parkir","tol","bus","kereta","angkot","taksi","krl","belanja","baju","sepatu","shopee","tokopedia","indomaret","alfamart","obat","dokter","apotek","klinik","vitamin","nonton","game","netflix","spotify","bioskop","wisata","buku","kursus","spp","kuliah","les"],"Tagihan":["listrik","pulsa","internet","wifi","token","cicilan","sewa","kos","pdam","air","asuransi"],"Hutang":["kpr","pinjaman","cicilan hutang","bayar hutang"],"Gaji Pokok":["gaji"],"Bisnis":["jual","usaha","omzet","bisnis"],"Freelance":["freelance","proyek","project"],"Lain-lain":[]};
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -605,7 +605,7 @@ const HELP=`<b>Catat cepat</b>\nkeluar 25rb makan siang\nmasuk 5jt gaji @BCA\n-1
 function guessCat(text,type){
   const list=type==="in"?CATS_IN:CATS_OUT,low=" "+text.toLowerCase()+" ";
   for(const c of list)if((KW[c]||[]).some(k=>low.includes(k)))return c;
-  return "Lainnya";
+  return type==="in"?"Freelance":"Lain-lain";
 }
 function parseBotTx(t){
   const m=t.match(/^\/?(keluar|masuk|beli|\+|-)\s*(.+)$/is);if(!m)return null;
