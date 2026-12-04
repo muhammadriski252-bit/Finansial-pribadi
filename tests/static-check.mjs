@@ -16,7 +16,16 @@ const required = [
   ["Monthly category accumulation", /Akumulasi data total per kategori/],
   ["Pocket balance report", /Saldo seluruh pocket/],
   ["Transfers excluded from daily expense totals", /else if\(t\.type==="out"\)E\[d\]/],
-  ["Transfers excluded from annual expense totals", /else if\(t\.type==="out"\)yOut\[m\]/]
+  ["Transfers excluded from annual expense totals", /else if\(t\.type==="out"\)yOut\[m\]/],
+  ["Savings deposit and withdrawal transaction types", /data-t="sv_in"[\s\S]*data-t="sv_out"/],
+  ["Savings movements linked to a target", /savingsId:special\?f\.savings\.value/],
+  ["Savings deposits reduce the source account", /t\.type==="sv_in"&&t\.acc===id\)b-=t\.amount/],
+  ["Savings withdrawals increase the destination account", /t\.type==="sv_out"&&t\.acc===id\)b\+=t\.amount/],
+  ["Savings balance includes linked movements", /const savBalance=x=>x\.current\+S\.tx\.filter/],
+  ["Savings movements excluded from expense category report", /!\["tf","sv_in","sv_out"\]\.includes\(t\.type\)/],
+  ["Firebase preserves savings movement types", /ty==="sv_in"\?"sv_in":ty==="sv_out"\?"sv_out"/],
+  ["CSV exports the savings target", /"Target tabungan"/],
+  ["Savings target cannot be deleted while referenced", /Target ini masih dipakai transaksi setoran\/penarikan/]
 ];
 for (const [label, pattern] of required) {
   assert.match(html, pattern, label);
