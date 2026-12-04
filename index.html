@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finansial Pribadi</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f8fafc; color: #1e293b; }
+    .box { background: white; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; max-width: 500px; margin: 0 auto; }
+    input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    button { background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; width: 100%; }
+    #status { margin-top: 15px; padding: 10px; border-radius: 4px; font-size: 14px; word-wrap: break-word; }
+    .loading { background: #fef3c7; color: #92400e; }
+    .success { background: #dcfce7; color: #166534; }
+    .error { background: #fee2e2; color: #991b1b; }
+    pre { background: #f1f5f9; padding: 10px; border-radius: 4px; font-size: 12px; overflow-x: auto; max-height: 200px; }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Tes Koneksi Firebase</h2>
+  <p>Masukkan ID Anda dan lihat pesan di bawah.</p>
+  
+  <input type="text" id="uidInput" placeholder="MFlguY2qEFNCa2jDg5rS5AwgQ3E3" value="" />
+  <button onclick="connect()">Hubungkan</button>
+  
+  <div id="status" style="display:none;"></div>
+  <pre id="debug" style="display:none;"></pre>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
+
+  const firebaseConfig = { databaseURL: "https://financial-pribadi-default-rtdb.asia-southeast1.firebasedatabase.app" };
+  const statusDiv = document.getElementById('status');
+  const debugPre = document.getElementById('debug');
+
+  function showStatus(msg, type) {
+    statusDiv.style.display = 'block';
+    statusDiv.className = type;
+    statusDiv.innerHTML = msg;
+  }
+
+  window.connect = function() {
+    const uid = document.getElementById('uidInput').value.trim();
+    if (!uid) { showStatus('ID tidak boleh kosong!', 'error'); return; }
+    
+    showStatus('⏳ Menghubungkan ke Firebase...', 'loading');
+    debugPre.style.display = 'none';
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      
+      onValue(ref(db, `fin/${uid}`), (snapshot) => {
+        const data = snapshot.val();
+        
+        if (!data) {
+          showStatus('⚠️ Terhubung, tapi DATA KOSONG. Pastikan ID benar dan ada data di Firebase.', 'error');
+          return;
+        }
+
+        // Jika sampai sini, berarti BERHASIL!
+        const txCount = Object.keys(data.tx || {}).length;
+        const accCount = Object.keys(data.accounts || {}).length;
+        showStatus(`✅ BERHASIL TERHUBUNG!<br>Ditemukan ${accCount} akun dan ${txCount} transaksi.`, 'success');
+        
+        debugPre.style.display = 'block';
+        debugPre.textContent = JSON.stringify(data, null, 2);
+
+      }, (error) => {
+        showStatus('❌ GAGAL: ' + error.message, 'error');
+      });
+
+    } catch (err) {
+      showStatus('❌ ERROR SISTEM: ' + err.message, 'error');
+    }
+  };
+</script>
+</body>
+</html>
