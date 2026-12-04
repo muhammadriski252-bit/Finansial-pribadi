@@ -442,8 +442,9 @@ $("#fTx").addEventListener("submit",e=>{
   if(!f.date.value)return toast("Tanggal belum diisi");
   if(txType==="tf"&&f.acc.value===f.to.value)return toast("Akun asal dan tujuan harus berbeda");
   const old=editing?S.tx.find(x=>x.id===editing):null;
-  if(txType==="sv_in"){const available=bal(f.acc.value)+(old&&old.type==="sv_in"&&old.acc===f.acc.value?old.amount:0);if(amount>available)return toast("Saldo akun sumber tidak mencukupi untuk setoran ini");}
-  if(txType==="sv_out"){const target=S.savings.find(x=>x.id===f.savings.value);const available=target?savBalance(target)+(old&&old.type==="sv_out"&&old.savingsId===target.id?old.amount:0):0;if(amount>available)return toast("Saldo tabungan tidak mencukupi untuk penarikan ini");}
+  const oldAccEffect=old?((old.acc===f.acc.value?((old.type==="in"||old.type==="sv_out"?1:old.type==="out"||old.type==="sv_in"||old.type==="tf"?-1:0)*old.amount):0)+(old.type==="tf"&&old.to===f.acc.value?old.amount:0)):0;
+  if(txType==="sv_in"){const available=bal(f.acc.value)-oldAccEffect;if(amount>available)return toast("Saldo akun sumber tidak mencukupi untuk setoran ini");}
+  if(txType==="sv_out"){const target=S.savings.find(x=>x.id===f.savings.value);const oldSavEffect=old&&target&&old.savingsId===target.id?(old.type==="sv_in"?old.amount:old.type==="sv_out"?-old.amount:0):0;const available=target?savBalance(target)-oldSavEffect:0;if(amount>available)return toast("Saldo tabungan tidak mencukupi untuk penarikan ini");}
   const special=txType==="sv_in"||txType==="sv_out";
   if(special&&!S.savings.some(x=>x.id===f.savings.value))return toast("Tambahkan target tabungan terlebih dahulu");
   const o={date:f.date.value,type:txType,acc:f.acc.value,to:txType==="tf"?f.to.value:"",savingsId:special?f.savings.value:"",cat:txType==="tf"?"Transfer":txType==="sv_in"?"Setor Tabungan":txType==="sv_out"?"Tarik Tabungan":f.cat.value,subcat:txType==="tf"||special?"":(f.subcat.value||""),desc:f.desc.value.trim(),amount,note:f.note.value.trim()};
