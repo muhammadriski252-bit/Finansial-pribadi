@@ -531,7 +531,7 @@ function importData(d){
     const type=/^(in|masuk|income|pemasukan)/.test(ty)?"in":/^(tf|transfer)/.test(ty)?"tf":ty==="sv_in"?"sv_in":ty==="sv_out"?"sv_out":"out";
     const date=String(t.date??t.tanggal??"").slice(0,10),amount=Math.abs(Number(t.amount??t.nominal))||0;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!amount)return null;
-    return {id:String(t.id??uid()),date,type,acc:ref(t.acc??t.accountId??t.account??t.akun),to:type==="tf"?ref(t.to??t.toAccountId??t.keAkun):"",cat:String(t.cat??t.category??t.kategori??(type==="tf"?"Transfer":type==="sv_in"?"Setor Tabungan":type==="sv_out"?"Tarik Tabungan":"Lain-lain")),subcat:String(t.subcat??t.subCategory??t.sub_kategori??""),desc:String(t.desc??t.description??t.deskripsi??""),amount,note:String(t.note??t.catatan??""),src:t.src||"app"};
+    return {id:String(t.id??uid()),date,type,acc:ref(t.acc??t.accountId??t.account??t.akun),to:type==="tf"?ref(t.to??t.toAccountId??t.keAkun):"",savingsId:(type==="sv_in"||type==="sv_out")?String(t.savingsId??t.savings_id??""):"",cat:String(t.cat??t.category??t.kategori??(type==="tf"?"Transfer":type==="sv_in"?"Setor Tabungan":type==="sv_out"?"Tarik Tabungan":"Lain-lain")),subcat:String(t.subcat??t.subCategory??t.sub_kategori??""),desc:String(t.desc??t.description??t.deskripsi??""),amount,note:String(t.note??t.catatan??""),src:t.src||"app"};
   }).filter(Boolean);
   if(Array.isArray(d.savings))n.savings=d.savings.map(s=>({id:String(s.id??uid()),name:String(s.name??"Tabungan"),target:Number(s.target)||0,current:Number(s.current)||0}));
   if(Array.isArray(d.debts))n.debts=d.debts.map(s=>({id:String(s.id??uid()),name:String(s.name??"Utang"),remaining:Number(s.remaining)||0,note:String(s.note??"")}));
