@@ -399,7 +399,7 @@ function fillSettings(){
 /* ---------- dialog transaksi ---------- */
 let txType="out",editing=null;
 function fillSubcats(category,selected){
-  const f=$("#fTx"),list=SUBCATS[category]||[];
+  const f=$("#fTx"),list=SUBCATS[category]||(selected?[selected]:[]);
   f.subcat.innerHTML=(selected&&!list.includes(selected)?[selected,...list]:list).map(c=>`<option ${c===selected?"selected":""}>${esc(c)}</option>`).join("");
   $("#subWrap").hidden=txType==="tf"||!list.length;
 }
@@ -464,7 +464,13 @@ const acts={
   editSav:id=>{const s=S.savings.find(x=>x.id===id);ask({title:"Ubah tabungan",fields:[{k:"name",l:"Nama",req:1},{k:"target",l:"Target (Rp, boleh kosong)",n:1},{k:"current",l:"Terkumpul (Rp)",n:1}],vals:s,onSave:o=>Object.assign(s,o),onDel:()=>{S.savings=S.savings.filter(x=>x.id!==id);}});},
   addDebt:()=>ask({title:"Tambah utang",fields:[{k:"name",l:"Nama utang",req:1},{k:"remaining",l:"Sisa utang (Rp)",n:1},{k:"note",l:"Catatan, mis. jatuh tempo"}],onSave:o=>S.debts.push({id:uid(),...o})}),
   editDebt:id=>{const d=S.debts.find(x=>x.id===id);ask({title:"Ubah utang",fields:[{k:"name",l:"Nama utang",req:1},{k:"remaining",l:"Sisa utang (Rp)",n:1},{k:"note",l:"Catatan, mis. jatuh tempo"}],vals:d,onSave:o=>Object.assign(d,o),onDel:()=>{S.debts=S.debts.filter(x=>x.id!==id);}});},
-  budSave:()=>{document.querySelectorAll("[data-bud]").forEach(i=>{const v=i.value.trim()===""?0:parseAmt(i.value);if(!Number.isFinite(v)||v<0){toast("Anggaran "+i.dataset.bud+" tidak valid. Periksa nominalnya.");return;}if(v>0)S.budgets[i.dataset.bud]=v;else delete S.budgets[i.dataset.bud];});save();toast("Anggaran disimpan");},
+  budSave:()=>{
+    const inputs=[...document.querySelectorAll("[data-bud]")],values=inputs.map(i=>({key:i.dataset.bud,value:i.value.trim()===""?0:parseAmt(i.value)}));
+    const invalid=values.find(x=>!Number.isFinite(x.value)||x.value<0);
+    if(invalid){toast("Anggaran "+invalid.key+" tidak valid. Periksa nominalnya.");return;}
+    for(const x of values){if(x.value>0)S.budgets[x.key]=x.value;else delete S.budgets[x.key];}
+    save();toast("Anggaran disimpan");
+  },
   csv:()=>{
     const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`;};
     const J={in:"Pemasukan",out:"Pengeluaran",tf:"Transfer"};
