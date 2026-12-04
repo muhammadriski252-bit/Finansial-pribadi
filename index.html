@@ -84,8 +84,8 @@ dialog::backdrop{background:rgba(5,20,15,.55)}
 .dlg label,.set label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .dlg label input,.dlg label select{color:var(--tx);font-size:15px}
 .row{display:flex;gap:8px;align-items:center;margin-top:4px}.sp{flex:1}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:transparent;padding:9px 4px;cursor:pointer}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:9px 3px;cursor:pointer;font-size:13px}
 .seg button[aria-pressed=true]{background:#3d6df2;color:#fff}
 .set{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:18px;margin-bottom:18px;display:grid;gap:12px}
 .set p{margin:0;color:var(--mut);font-size:14px}
@@ -188,10 +188,13 @@ input,select,textarea{background:#0c1730;border-color:#2b3c62}
       <button type="button" data-t="out">Pengeluaran</button>
       <button type="button" data-t="in">Pemasukan</button>
       <button type="button" data-t="tf">Transfer</button>
+      <button type="button" data-t="sv_in">Setor</button>
+      <button type="button" data-t="sv_out">Tarik</button>
     </div>
     <label>Tanggal<input type="date" name="date" required></label>
     <label>Akun<select name="acc"></select></label>
     <label id="toWrap">Ke akun<select name="to"></select></label>
+    <label id="savWrap">Target tabungan<select name="savings"></select></label>
     <label id="catWrap">Kategori<select name="cat"></select></label>
     <label id="subWrap">Subkategori<select name="subcat"></select></label>
     <label>Deskripsi<input name="desc" placeholder="mis. makan siang"></label>
@@ -255,11 +258,15 @@ function bal(id){
     if(t.type==="in"&&t.acc===id)b+=t.amount;
     else if(t.type==="out"&&t.acc===id)b-=t.amount;
     else if(t.type==="tf"){if(t.acc===id)b-=t.amount;if(t.to===id)b+=t.amount;}
+    else if(t.type==="sv_in"&&t.acc===id)b-=t.amount;
+    else if(t.type==="sv_out"&&t.acc===id)b+=t.amount;
   }
   return b;
 }
 const totalSaldo=()=>S.accounts.reduce((s,a)=>s+bal(a.id),0);
-const totalSav=()=>S.savings.reduce((s,x)=>s+x.current,0);
+const savBalance=x=>x.current+S.tx.filter(t=>t.savingsId===x.id).reduce((n,t)=>n+(t.type==="sv_in"?t.amount:t.type==="sv_out"?-t.amount:0),0);
+const totalSav=()=>S.savings.reduce((s,x)=>s+savBalance(x),0);
+const savName=id=>(S.savings.find(x=>x.id===id)||{name:"(tabungan dihapus)"}).name;
 const totalDebt=()=>S.debts.reduce((s,x)=>s+x.remaining,0);
 const monthTx=ym=>S.tx.filter(t=>t.date.startsWith(ym));
 const sumType=(list,type)=>list.filter(t=>t.type===type).reduce((s,t)=>s+t.amount,0);
@@ -286,9 +293,10 @@ function render(){
   if(tab==="set"){fillSettings();if(window.fbRender)window.fbRender();}
 }
 function txRow(t){
-  const sign=t.type==="in"?"+":t.type==="out"?"-":"";
-  const sub=esc(t.cat)+(t.subcat?" / "+esc(t.subcat):"")+", "+esc(accName(t.acc))+(t.type==="tf"?" ke "+esc(accName(t.to)):"")+(t.src==="telegram"?", via Telegram":"");
-  return `<button class="item" data-act="editTx" data-id="${t.id}"><span class="d">${fmtDate(t.date)}</span><span class="m"><b>${esc(t.desc||t.cat)}</b><small>${sub}</small></span><span class="a ${t.type}">${sign}${rp(t.amount)}</span></button>`;
+  const sign=t.type==="in"||t.type==="sv_out"?"+":t.type==="out"||t.type==="sv_in"?"-":"";
+  const label=t.type==="sv_in"?"Setor tabungan":t.type==="sv_out"?"Tarik tabungan":t.cat;
+  const sub=esc(label)+(t.subcat?" / "+esc(t.subcat):"")+", "+esc(accName(t.acc))+(t.type==="tf"?" ke "+esc(accName(t.to)):"")+(t.savingsId?" • "+esc(savName(t.savingsId)):"")+(t.src==="telegram"?", via Telegram":"");
+  return `<button class="item" data-act="editTx" data-id="${t.id}"><span class="d">${fmtDate(t.date)}</span><span class="m"><b>${esc(t.desc||label)}</b><small>${sub}</small></span><span class="a ${t.type==="sv_in"?"out":t.type==="sv_out"?"in":t.type}">${sign}${rp(t.amount)}</span></button>`;
 }
 const MN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const PAL=["#5b8cff","#3fd6a0","#f0b84a","#ff7a8a","#b48cff","#4fd1e8","#ff9f5b","#9aa8d6"];
@@ -334,12 +342,12 @@ function vHome(){
   ${box("Rincian hutang total",tbl(["Nama","Sisa"],S.debts.map(d=>[esc(d.name),rp(d.remaining)]),["Total",rp(de)]))}
   ${box("Tagihan",tbl(["Kategori","Budget","Aktual"],tagRows.map(([k,v])=>[esc(k),"-",rp(v)]),["Total",bud("Tagihan"),rp(sp.Tagihan||0)]))}
   ${box("Pengeluaran harian",tbl(["Kategori","Budget","Aktual"],harian.map(c=>[c,bud(c),rp(sp[c]||0)]),["Total","",rp(out-(sp.Tagihan||0))]))}
-  ${box("Rincian total tabungan",tbl(["Nama","Target","Aktual"],S.savings.map(x=>[esc(x.name),x.target?rp(x.target):"-",rp(x.current)]),["Total",tgt?rp(tgt):"-",rp(sa)]))}</div>
+  ${box("Rincian total tabungan",tbl(["Nama","Target","Aktual"],S.savings.map(x=>[esc(x.name),x.target?rp(x.target):"-",rp(savBalance(x))]),["Total",tgt?rp(tgt):"-",rp(sa)]))}</div>
   ${box(`Akumulasi arus kas tahun ${Y}`,tbl(["",...MN.map(n=>n.slice(0,3)),"Total"],[["Income",...yIn.map(rp),rp(s12(yIn))],["Expense",...yOut.map(rp),rp(s12(yOut))],["Selisih",...yIn.map((v,i)=>rp(v-yOut[i])),rp(s12(yIn)-s12(yOut))]]))}
   ${box("Akumulasi data total per kategori — tahun "+Y,(()=>{
-    const names=[...new Set(S.tx.filter(t=>t.date.startsWith(Y)&&t.type!=="tf").map(t=>t.cat||"Lain-lain"))];
+    const names=[...new Set(S.tx.filter(t=>t.date.startsWith(Y)&&!["tf","sv_in","sv_out"].includes(t.type)).map(t=>t.cat||"Lain-lain"))];
     const groups=[...CATS_IN,...CATS_OUT,...names.filter(c=>![...CATS_IN,...CATS_OUT].includes(c))];
-    const rows=groups.map(c=>{const vals=Array(12).fill(0);for(const t of S.tx){if(t.date.startsWith(Y)&&t.type!=="tf"&&t.cat===c)vals[+t.date.slice(5,7)-1]+=t.amount;}return [esc(c),...vals.map(rp),rp(vals.reduce((a,b)=>a+b,0))];}).filter(r=>r.slice(1).some(x=>x!=="Rp 0"));
+    const rows=groups.map(c=>{const vals=Array(12).fill(0);for(const t of S.tx){if(t.date.startsWith(Y)&&!["tf","sv_in","sv_out"].includes(t.type)&&t.cat===c)vals[+t.date.slice(5,7)-1]+=t.amount;}return [esc(c),...vals.map(rp),rp(vals.reduce((a,b)=>a+b,0))];}).filter(r=>r.slice(1).some(x=>x!=="Rp 0"));
     return tbl(["Kategori",...MN.map(n=>n.slice(0,3)),"Total"],rows);
   })())}
   ${box("Saldo seluruh pocket",tbl(["No","Pocket","Saldo"],S.accounts.map((a,i)=>[String(i+1),esc(a.name),rp(bal(a.id))]),["","TOTAL",rp(totalSaldo())]))}
@@ -348,11 +356,11 @@ function vHome(){
 function vTx(){
   const months=[...new Set([...S.tx.map(t=>t.date.slice(0,7)),month])].sort().reverse();
   const q=filt.q.toLowerCase();
-  const list=sorted(S.tx).filter(t=>(filt.m==="all"||t.date.startsWith(filt.m))&&(filt.type==="all"||t.type===filt.type)&&(!q||(t.desc+" "+t.cat+" "+(t.subcat||"")+" "+t.note+" "+accName(t.acc)).toLowerCase().includes(q)));
+  const list=sorted(S.tx).filter(t=>(filt.m==="all"||t.date.startsWith(filt.m))&&(filt.type==="all"||t.type===filt.type)&&(!q||(t.desc+" "+t.cat+" "+(t.subcat||"")+" "+t.note+" "+accName(t.acc)+" "+(t.savingsId?savName(t.savingsId):"")).toLowerCase().includes(q)));
   const tot=sumType(list,"in")-sumType(list,"out");
   const chip=(k,l)=>`<button class="chip" data-act="filt" data-id="${k}" aria-pressed="${filt.type===k}">${l}</button>`;
   return `<div class="head"><h2>Transaksi</h2><button class="pri" data-act="addTx">Catat transaksi</button></div>
-  <div class="chips">${chip("all","Semua")}${chip("in","Pemasukan")}${chip("out","Pengeluaran")}${chip("tf","Transfer")}</div>
+  <div class="chips">${chip("all","Semua")}${chip("in","Pemasukan")}${chip("out","Pengeluaran")}${chip("tf","Transfer")}${chip("sv_in","Setor tabungan")}${chip("sv_out","Tarik tabungan")}</div>
   <div class="filters"><input type="search" id="fq" placeholder="Cari deskripsi, kategori, akun" value="${esc(filt.q)}" aria-label="Cari transaksi"><select id="fm" aria-label="Bulan"><option value="all">Semua bulan</option>${months.map(m=>`<option value="${m}" ${filt.m===m?"selected":""}>${monthName(m)}</option>`).join("")}</select></div>
   <p style="color:var(--mut);margin:0 0 8px">${list.length} transaksi, selisih pemasukan dan pengeluaran ${rp(tot)}</p>
   <div class="list">${list.length?list.map(txRow).join(""):`<div class="empty">Tidak ada transaksi yang cocok dengan filter ini.</div>`}</div>`;
@@ -365,7 +373,7 @@ function vAcc(){
 function vGoal(){
   return `<div class="head"><h2>Tabungan dan utang</h2></div>
   <div class="head" style="margin-bottom:8px"><h3 style="margin:0">Tabungan, total ${rp(totalSav())}</h3><button class="ghost" data-act="addSav">Tambah tabungan</button></div>
-  <div class="list">${S.savings.length?S.savings.map(s=>{const p=s.target>0?Math.min(100,s.current/s.target*100):0;return `<button class="item plain" data-act="editSav" data-id="${s.id}"><span class="m"><b>${esc(s.name)}</b><small>${s.target>0?`Target ${rp(s.target)}, tercapai ${Math.round(p)}%`:"Tanpa target"}</small>${s.target>0?`<div class="track" style="margin-top:6px"><i style="width:${p}%"></i></div>`:""}</span><span class="a in">${rp(s.current)}</span></button>`;}).join(""):`<div class="empty">Belum ada tabungan. Tambahkan dana darurat atau target lain.</div>`}</div>
+  <div class="list">${S.savings.length?S.savings.map(s=>{const current=savBalance(s),p=s.target>0?Math.min(100,current/s.target*100):0;return `<button class="item plain" data-act="editSav" data-id="${s.id}"><span class="m"><b>${esc(s.name)}</b><small>${s.target>0?`Target ${rp(s.target)}, tercapai ${Math.round(p)}%`:"Tanpa target"}</small>${s.target>0?`<div class="track" style="margin-top:6px"><i style="width:${p}%"></i></div>`:""}</span><span class="a in">${rp(current)}</span></button>`;}).join(""):`<div class="empty">Belum ada tabungan. Tambahkan dana darurat atau target lain.</div>`}</div>
   <div class="head" style="margin:26px 0 8px"><h3 style="margin:0">Utang, total ${rp(totalDebt())}</h3><button class="ghost" data-act="addDebt">Tambah utang</button></div>
   <div class="list">${S.debts.length?S.debts.map(d=>`<button class="item plain" data-act="editDebt" data-id="${d.id}"><span class="m"><b>${esc(d.name)}</b><small>${esc(d.note||"Sisa yang harus dibayar")}</small></span><span class="a out">${rp(d.remaining)}</span></button>`).join(""):`<div class="empty">Tidak ada utang tercatat.</div>`}</div>`;
 }
@@ -401,13 +409,15 @@ let txType="out",editing=null;
 function fillSubcats(category,selected){
   const f=$("#fTx"),list=SUBCATS[category]||(selected?[selected]:[]);
   f.subcat.innerHTML=(selected&&!list.includes(selected)?[selected,...list]:list).map(c=>`<option ${c===selected?"selected":""}>${esc(c)}</option>`).join("");
-  $("#subWrap").hidden=txType==="tf"||!list.length;
+  $("#subWrap").hidden=txType==="tf"||txType==="sv_in"||txType==="sv_out"||!list.length;
 }
 function fillCats(sel,subSel){
   const f=$("#fTx"),list=txType==="in"?CATS_IN:CATS_OUT;
   const options=sel&&!list.includes(sel)?[sel,...list]:list;
   f.cat.innerHTML=options.map(c=>`<option ${c===sel?"selected":""}>${esc(c)}</option>`).join("");
-  $("#catWrap").hidden=txType==="tf";$("#toWrap").hidden=txType!=="tf";
+  const special=txType==="sv_in"||txType==="sv_out";
+  $("#catWrap").hidden=txType==="tf"||special;$("#toWrap").hidden=txType!=="tf";$("#savWrap").hidden=!special;
+  const accLabel=$("#fTx").querySelector("[name=acc]").closest("label");accLabel.childNodes[0].textContent=txType==="sv_out"?"Akun tujuan":"Akun sumber";
   fillSubcats(sel||options[0],subSel);
   document.querySelectorAll("#txType button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===txType));
 }
@@ -416,8 +426,10 @@ function openTx(id){
   const t=id?S.tx.find(x=>x.id===id):null;editing=t?t.id:null;txType=t?t.type:"out";
   const f=$("#fTx"),opts=S.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
   f.acc.innerHTML=opts;f.to.innerHTML=opts;
+  f.savings.innerHTML=S.savings.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
   f.date.value=t?t.date:today();f.acc.value=t?t.acc:S.accounts[0].id;
   f.to.value=t&&t.to?t.to:(S.accounts[1]||S.accounts[0]).id;
+  f.savings.value=t&&t.savingsId?t.savingsId:(S.savings[0]?.id||"");
   f.desc.value=t?t.desc:"";f.amount.value=t?t.amount:"";f.note.value=t?t.note:"";
   fillCats(t?t.cat:null,t?t.subcat:"");
   $("#txTitle").textContent=t?"Ubah transaksi":"Catat transaksi";$("#txDel").hidden=!t;
@@ -429,7 +441,12 @@ $("#fTx").addEventListener("submit",e=>{
   if(!(amount>0))return toast("Nominal harus berupa angka lebih dari 0");
   if(!f.date.value)return toast("Tanggal belum diisi");
   if(txType==="tf"&&f.acc.value===f.to.value)return toast("Akun asal dan tujuan harus berbeda");
-  const o={date:f.date.value,type:txType,acc:f.acc.value,to:txType==="tf"?f.to.value:"",cat:txType==="tf"?"Transfer":f.cat.value,subcat:txType==="tf"?"":(f.subcat.value||""),desc:f.desc.value.trim(),amount,note:f.note.value.trim()};
+  const old=editing?S.tx.find(x=>x.id===editing):null;
+  if(txType==="sv_in"){const available=bal(f.acc.value)+(old&&old.type==="sv_in"&&old.acc===f.acc.value?old.amount:0);if(amount>available)return toast("Saldo akun sumber tidak mencukupi untuk setoran ini");}
+  if(txType==="sv_out"){const target=S.savings.find(x=>x.id===f.savings.value);const available=target?savBalance(target)+(old&&old.type==="sv_out"&&old.savingsId===target.id?old.amount:0):0;if(amount>available)return toast("Saldo tabungan tidak mencukupi untuk penarikan ini");}
+  const special=txType==="sv_in"||txType==="sv_out";
+  if(special&&!S.savings.some(x=>x.id===f.savings.value))return toast("Tambahkan target tabungan terlebih dahulu");
+  const o={date:f.date.value,type:txType,acc:f.acc.value,to:txType==="tf"?f.to.value:"",savingsId:special?f.savings.value:"",cat:txType==="tf"?"Transfer":txType==="sv_in"?"Setor Tabungan":txType==="sv_out"?"Tarik Tabungan":f.cat.value,subcat:txType==="tf"||special?"":(f.subcat.value||""),desc:f.desc.value.trim(),amount,note:f.note.value.trim()};
   if(editing){Object.assign(S.tx.find(x=>x.id===editing),o);save();toast("Transaksi diperbarui");}
   else{const t={id:uid(),...o,src:"app"};S.tx.push(t);save();afterAdd(t);toast("Transaksi disimpan");}
   $("#dTx").close();render();
@@ -447,7 +464,7 @@ function ask({title,fields,vals={},onSave,onDel}){
     onSave(o);save();d.close();render();
   };
   const del=f.querySelector("[data-del]");
-  if(del)del.onclick=()=>{if(confirm("Hapus data ini?")){onDel();save();d.close();render();}};
+  if(del)del.onclick=()=>{if(confirm("Hapus data ini?")){const result=onDel();if(result===false)return;save();d.close();render();}};
   d.showModal();
 }
 
@@ -461,7 +478,7 @@ const acts={
     if(S.tx.some(t=>t.acc===id||t.to===id)){toast("Akun masih dipakai transaksi, tidak bisa dihapus");return;}
     S.accounts=S.accounts.filter(x=>x.id!==id);}});},
   addSav:()=>ask({title:"Tambah tabungan",fields:[{k:"name",l:"Nama",req:1},{k:"target",l:"Target (Rp, boleh kosong)",n:1},{k:"current",l:"Terkumpul (Rp)",n:1}],onSave:o=>S.savings.push({id:uid(),...o})}),
-  editSav:id=>{const s=S.savings.find(x=>x.id===id);ask({title:"Ubah tabungan",fields:[{k:"name",l:"Nama",req:1},{k:"target",l:"Target (Rp, boleh kosong)",n:1},{k:"current",l:"Terkumpul (Rp)",n:1}],vals:s,onSave:o=>Object.assign(s,o),onDel:()=>{S.savings=S.savings.filter(x=>x.id!==id);}});},
+  editSav:id=>{const s=S.savings.find(x=>x.id===id);ask({title:"Ubah tabungan",fields:[{k:"name",l:"Nama",req:1},{k:"target",l:"Target (Rp, boleh kosong)",n:1},{k:"current",l:"Terkumpul (Rp)",n:1}],vals:{...s,current:savBalance(s)},onSave:o=>{const moved=S.tx.filter(t=>t.savingsId===id).reduce((n,t)=>n+(t.type==="sv_in"?t.amount:t.type==="sv_out"?-t.amount:0),0);Object.assign(s,{...o,current:o.current-moved});},onDel:()=>{if(S.tx.some(t=>t.savingsId===id)){toast("Target ini masih dipakai transaksi setoran/penarikan. Hapus atau ubah transaksinya dahulu.");return false;}S.savings=S.savings.filter(x=>x.id!==id);}});},
   addDebt:()=>ask({title:"Tambah utang",fields:[{k:"name",l:"Nama utang",req:1},{k:"remaining",l:"Sisa utang (Rp)",n:1},{k:"note",l:"Catatan, mis. jatuh tempo"}],onSave:o=>S.debts.push({id:uid(),...o})}),
   editDebt:id=>{const d=S.debts.find(x=>x.id===id);ask({title:"Ubah utang",fields:[{k:"name",l:"Nama utang",req:1},{k:"remaining",l:"Sisa utang (Rp)",n:1},{k:"note",l:"Catatan, mis. jatuh tempo"}],vals:d,onSave:o=>Object.assign(d,o),onDel:()=>{S.debts=S.debts.filter(x=>x.id!==id);}});},
   budSave:()=>{
@@ -473,8 +490,8 @@ const acts={
   },
   csv:()=>{
     const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`;};
-    const J={in:"Pemasukan",out:"Pengeluaran",tf:"Transfer"};
-    const rows=[["Tanggal","Jenis","Akun","Ke akun","Kategori","Subkategori","Deskripsi","Nominal","Catatan"],...sorted(S.tx).map(t=>[t.date,J[t.type],accName(t.acc),t.to?accName(t.to):"",t.cat,t.subcat||"",t.desc,t.amount,t.note])];
+    const J={in:"Pemasukan",out:"Pengeluaran",tf:"Transfer",sv_in:"Setor tabungan",sv_out:"Tarik tabungan"};
+    const rows=[["Tanggal","Jenis","Akun","Ke akun","Target tabungan","Kategori","Subkategori","Deskripsi","Nominal","Catatan"],...sorted(S.tx).map(t=>[t.date,J[t.type]||t.type,accName(t.acc),t.to?accName(t.to):"",t.savingsId?savName(t.savingsId):"",t.cat,t.subcat||"",t.desc,t.amount,t.note])];
     download("finansial-pribadi.csv","\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n"),"text/csv");
   },
   backup:()=>{const c=JSON.parse(JSON.stringify(S));c.tg.token="";c.tg.chat="";c.tg.offset=0;download(`cadangan-finansial-${today()}.json`,JSON.stringify(c,null,1),"application/json");},
@@ -510,10 +527,10 @@ function importData(d){
   if(!n.accounts.length)n.accounts.push({id:uid(),name:"Tunai",opening:0});
   n.tx=(d.tx||d.transactions||d.transaksi||[]).map(t=>{
     const ty=String(t.type??t.jenis??"").toLowerCase();
-    const type=/^(in|masuk|income|pemasukan)/.test(ty)?"in":/^(tf|transfer)/.test(ty)?"tf":"out";
+    const type=/^(in|masuk|income|pemasukan)/.test(ty)?"in":/^(tf|transfer)/.test(ty)?"tf":ty==="sv_in"?"sv_in":ty==="sv_out"?"sv_out":"out";
     const date=String(t.date??t.tanggal??"").slice(0,10),amount=Math.abs(Number(t.amount??t.nominal))||0;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!amount)return null;
-    return {id:String(t.id??uid()),date,type,acc:ref(t.acc??t.accountId??t.account??t.akun),to:type==="tf"?ref(t.to??t.toAccountId??t.keAkun):"",cat:String(t.cat??t.category??t.kategori??(type==="tf"?"Transfer":"Lain-lain")),subcat:String(t.subcat??t.subCategory??t.sub_kategori??""),desc:String(t.desc??t.description??t.deskripsi??""),amount,note:String(t.note??t.catatan??""),src:t.src||"app"};
+    return {id:String(t.id??uid()),date,type,acc:ref(t.acc??t.accountId??t.account??t.akun),to:type==="tf"?ref(t.to??t.toAccountId??t.keAkun):"",cat:String(t.cat??t.category??t.kategori??(type==="tf"?"Transfer":type==="sv_in"?"Setor Tabungan":type==="sv_out"?"Tarik Tabungan":"Lain-lain")),subcat:String(t.subcat??t.subCategory??t.sub_kategori??""),desc:String(t.desc??t.description??t.deskripsi??""),amount,note:String(t.note??t.catatan??""),src:t.src||"app"};
   }).filter(Boolean);
   if(Array.isArray(d.savings))n.savings=d.savings.map(s=>({id:String(s.id??uid()),name:String(s.name??"Tabungan"),target:Number(s.target)||0,current:Number(s.current)||0}));
   if(Array.isArray(d.debts))n.debts=d.debts.map(s=>({id:String(s.id??uid()),name:String(s.name??"Utang"),remaining:Number(s.remaining)||0,note:String(s.note??"")}));
@@ -599,8 +616,8 @@ function summaryToday(){
     (l.length?"\n\n"+l.map(txLine).join("\n"):"")+`\n\n<b>Saldo akun</b>\n${saldoText()}`;
 }
 function txLine(t){
-  const ic=t.type==="in"?"🟢 Masuk":t.type==="out"?"🔴 Keluar":"🔁 Transfer";
-  return `${ic} <b>${rp(t.amount)}</b>, ${esc(t.desc||t.cat)} (${esc(t.cat)}, ${esc(accName(t.acc))}${t.type==="tf"?" ke "+esc(accName(t.to)):""})`;
+  const ic=t.type==="in"?"🟢 Masuk":t.type==="out"?"🔴 Keluar":t.type==="tf"?"🔁 Transfer":t.type==="sv_in"?"🏦 Setor tabungan":"🏦 Tarik tabungan";
+  return `${ic} <b>${rp(t.amount)}</b>, ${esc(t.desc||t.cat)} (${esc(t.cat)}, ${esc(accName(t.acc))}${t.type==="tf"?" ke "+esc(accName(t.to)):""}${t.savingsId?" • "+esc(savName(t.savingsId)):""})`;
 }
 function budgetAlert(t){
   if(t.type!=="out")return null;const l=S.budgets[t.cat];if(!(l>0))return null;
@@ -701,8 +718,8 @@ const num=v=>Number(v)||0;
 const FIX={
   accounts:a=>({...a,name:String(a.name??"Akun"),opening:num(a.opening)}),
   tx:t=>{const y=String(t.type??"").toLowerCase();
-    const type=/^(in|masuk|income|pemasukan)/.test(y)?"in":/^(tf|transfer)/.test(y)?"tf":"out";
-    return {...t,type,date:String(t.date??"").slice(0,10)||today(),amount:Math.abs(num(t.amount)),acc:t.acc??"",to:t.to??"",cat:String(t.cat||"Lainnya"),desc:String(t.desc??""),note:String(t.note??"")};},
+    const type=/^(in|masuk|income|pemasukan)/.test(y)?"in":/^(tf|transfer)/.test(y)?"tf":y==="sv_in"?"sv_in":y==="sv_out"?"sv_out":"out";
+    return {...t,type,date:String(t.date??"").slice(0,10)||today(),amount:Math.abs(num(t.amount)),acc:t.acc??"",to:t.to??"",savingsId:t.savingsId??"",cat:String(t.cat||"Lainnya"),desc:String(t.desc??""),note:String(t.note??"")};},
   savings:x=>({...x,name:String(x.name??"Tabungan"),target:num(x.target),current:num(x.current)}),
   debts:x=>({...x,name:String(x.name??"Utang"),remaining:num(x.remaining),note:String(x.note??"")})
 };
