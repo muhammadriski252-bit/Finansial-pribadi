@@ -10,6 +10,15 @@ Dokumen ini untuk pembaruan pada branch `redesign-finansial-pribadi`. Website ut
 - Ekspor cadangan JSON mengosongkan kolom token, chat, dan offset Telegram.
 - Kode bot Telegram yang berjalan di layanan terpisah tidak berada di repository ini; karena itu layanan tersebut belum dapat diuji atau diubah dari branch ini.
 
+## Perubahan setoran dan penarikan tabungan di branch percobaan
+- Saldo `current` lama tetap dipakai sebagai saldo dasar; tidak dimigrasikan atau ditulis ulang.
+- Transaksi baru memakai jenis `sv_in` (setor) dan `sv_out` (tarik), serta menyimpan `savingsId` pada transaksi.
+- Setor mengurangi saldo akun sumber dan menambah saldo target tabungan; tarik mengurangi tabungan dan menambah saldo akun tujuan.
+- Setor/tarik tidak dihitung sebagai pemasukan, pengeluaran konsumtif, atau pemakaian anggaran.
+- Edit/hapus transaksi menghitung ulang kedua saldo dari riwayat, tanpa menggandakan perubahan.
+- Target tabungan yang masih dirujuk transaksi tidak dapat dihapus.
+- Kategori `Tabungan` tidak lagi ditawarkan sebagai kategori pengeluaran baru; transaksi lama tetap dipertahankan.
+
 ## Yang belum diuji
 - Login Google pada domain website.
 - Membaca dan menulis data pada Firebase dengan akun pemilik.
@@ -23,9 +32,12 @@ Dokumen ini untuk pembaruan pada branch `redesign-finansial-pribadi`. Website ut
 3. Gunakan akun dan perangkat uji yang memang diizinkan. Jangan menguji dengan menghapus atau mengubah transaksi asli.
 4. Pastikan login Google berhasil dan data yang tampil cocok dengan data sebelumnya.
 5. Buat satu transaksi uji bernilai kecil, periksa di Firebase, lalu periksa apakah bot Telegram tetap dapat membaca/mengirim sesuai fungsi yang sudah digunakan.
-6. Pastikan transfer antar-akun tidak menambah pemasukan/pengeluaran, tetapi saldo kedua akun berubah dengan benar.
-7. Uji ekspor CSV, cadangan JSON, dan pemulihan hanya pada salinan data uji.
-8. Jika ada perbedaan saldo, data hilang, atau Telegram gagal, hentikan rilis dan jangan gabungkan branch.
+6. Uji setor dan tarik pada target tabungan uji: pastikan saldo akun dan saldo target berubah berlawanan dengan nominal yang sama, serta Net Worth tetap.
+7. Ubah dan hapus transaksi setor/tarik uji; pastikan kedua saldo kembali dihitung tepat satu kali.
+8. Pastikan transfer antar-akun tidak menambah pemasukan/pengeluaran, tetapi saldo kedua akun berubah dengan benar.
+9. Uji ekspor CSV, cadangan JSON, dan pemulihan hanya pada salinan data uji.
+10. Periksa kompatibilitas Cloudflare Worker dengan jenis transaksi `sv_in` dan `sv_out`. Worker berada di luar repository ini dan belum dapat diperiksa; jika belum teruji, jangan rilis fitur setor/tarik ke website aktif.
+11. Jika ada perbedaan saldo, data hilang, atau Telegram gagal, hentikan rilis dan jangan gabungkan branch.
 
 ## Batas keamanan
 - Jangan menempelkan token bot Telegram, kata sandi, atau data rekening ke issue, commit, atau percakapan publik.
