@@ -193,6 +193,7 @@ input,select,textarea{background:#0c1730;border-color:#2b3c62}
     <label>Akun<select name="acc"></select></label>
     <label id="toWrap">Ke akun<select name="to"></select></label>
     <label id="catWrap">Kategori<select name="cat"></select></label>
+    <label id="subWrap">Subkategori<select name="subcat"></select></label>
     <label>Deskripsi<input name="desc" placeholder="mis. makan siang"></label>
     <label>Nominal (Rp)<input name="amount" inputmode="decimal" placeholder="25.000, 25rb, atau 1,5jt" required></label>
     <label>Catatan<input name="note"></label>
@@ -212,7 +213,8 @@ input,select,textarea{background:#0c1730;border-color:#2b3c62}
 /* ---------- util ---------- */
 const $=s=>document.querySelector(s);
 const KEY="finansial-pribadi-v2";
-const CATS_OUT=["Harian","Tagihan","Lain-lain","Hutang"];
+const CATS_OUT=["Harian","Tagihan","Lain-lain","Hutang","Tabungan"];
+const SUBCATS={"Harian":["Makan","Transportasi","Edukasi","Hiburan","Gym","Lain-lain"],"Tagihan":["Listrik","Sewa Rumah","KPR","Hiburan","Sekolah Anak","Asuransi"],"Hutang":["KPR","Pinjaman Lainya","Hutang Lain"],"Tabungan":["Umrah","Haji","Rumah","Dana Darurat"],"Lain-lain":["Lain-lain"]};
 const CATS_IN=["Gaji Pokok","Bisnis","Freelance"];
 const KW={"Harian":["makan","kopi","minum","bakso","nasi","sarapan","lunch","snack","warung","resto","jajan","bensin","ojek","grab","gojek","parkir","tol","bus","kereta","angkot","taksi","krl","belanja","baju","sepatu","shopee","tokopedia","indomaret","alfamart","obat","dokter","apotek","klinik","vitamin","nonton","game","netflix","spotify","bioskop","wisata","buku","kursus","spp","kuliah","les"],"Tagihan":["listrik","pulsa","internet","wifi","token","cicilan","sewa","kos","pdam","air","asuransi"],"Hutang":["kpr","pinjaman","cicilan hutang","bayar hutang"],"Gaji Pokok":["gaji"],"Bisnis":["jual","usaha","omzet","bisnis"],"Freelance":["freelance","proyek","project"],"Lain-lain":[]};
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -285,7 +287,7 @@ function render(){
 }
 function txRow(t){
   const sign=t.type==="in"?"+":t.type==="out"?"-":"";
-  const sub=esc(t.cat)+", "+esc(accName(t.acc))+(t.type==="tf"?" ke "+esc(accName(t.to)):"")+(t.src==="telegram"?", via Telegram":"");
+  const sub=esc(t.cat)+(t.subcat?" / "+esc(t.subcat):"")+", "+esc(accName(t.acc))+(t.type==="tf"?" ke "+esc(accName(t.to)):"")+(t.src==="telegram"?", via Telegram":"");
   return `<button class="item" data-act="editTx" data-id="${t.id}"><span class="d">${fmtDate(t.date)}</span><span class="m"><b>${esc(t.desc||t.cat)}</b><small>${sub}</small></span><span class="a ${t.type}">${sign}${rp(t.amount)}</span></button>`;
 }
 const MN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -346,7 +348,7 @@ function vHome(){
 function vTx(){
   const months=[...new Set([...S.tx.map(t=>t.date.slice(0,7)),month])].sort().reverse();
   const q=filt.q.toLowerCase();
-  const list=sorted(S.tx).filter(t=>(filt.m==="all"||t.date.startsWith(filt.m))&&(filt.type==="all"||t.type===filt.type)&&(!q||(t.desc+" "+t.cat+" "+t.note+" "+accName(t.acc)).toLowerCase().includes(q)));
+  const list=sorted(S.tx).filter(t=>(filt.m==="all"||t.date.startsWith(filt.m))&&(filt.type==="all"||t.type===filt.type)&&(!q||(t.desc+" "+t.cat+" "+(t.subcat||"")+" "+t.note+" "+accName(t.acc)).toLowerCase().includes(q)));
   const tot=sumType(list,"in")-sumType(list,"out");
   const chip=(k,l)=>`<button class="chip" data-act="filt" data-id="${k}" aria-pressed="${filt.type===k}">${l}</button>`;
   return `<div class="head"><h2>Transaksi</h2><button class="pri" data-act="addTx">Catat transaksi</button></div>
@@ -396,12 +398,20 @@ function fillSettings(){
 
 /* ---------- dialog transaksi ---------- */
 let txType="out",editing=null;
-function fillCats(sel){
-  const list=txType==="in"?CATS_IN:CATS_OUT;
-  $("#fTx").cat.innerHTML=list.map(c=>`<option ${c===sel?"selected":""}>${c}</option>`).join("");
+function fillSubcats(category,selected){
+  const f=$("#fTx"),list=SUBCATS[category]||[];
+  f.subcat.innerHTML=(selected&&!list.includes(selected)?[selected,...list]:list).map(c=>`<option ${c===selected?"selected":""}>${esc(c)}</option>`).join("");
+  $("#subWrap").hidden=txType==="tf"||!list.length;
+}
+function fillCats(sel,subSel){
+  const f=$("#fTx"),list=txType==="in"?CATS_IN:CATS_OUT;
+  const options=sel&&!list.includes(sel)?[sel,...list]:list;
+  f.cat.innerHTML=options.map(c=>`<option ${c===sel?"selected":""}>${esc(c)}</option>`).join("");
   $("#catWrap").hidden=txType==="tf";$("#toWrap").hidden=txType!=="tf";
+  fillSubcats(sel||options[0],subSel);
   document.querySelectorAll("#txType button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===txType));
 }
+$("#fTx").cat.addEventListener("change",()=>fillSubcats($("#fTx").cat.value));
 function openTx(id){
   const t=id?S.tx.find(x=>x.id===id):null;editing=t?t.id:null;txType=t?t.type:"out";
   const f=$("#fTx"),opts=S.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
@@ -409,7 +419,7 @@ function openTx(id){
   f.date.value=t?t.date:today();f.acc.value=t?t.acc:S.accounts[0].id;
   f.to.value=t&&t.to?t.to:(S.accounts[1]||S.accounts[0]).id;
   f.desc.value=t?t.desc:"";f.amount.value=t?t.amount:"";f.note.value=t?t.note:"";
-  fillCats(t?t.cat:null);
+  fillCats(t?t.cat:null,t?t.subcat:"");
   $("#txTitle").textContent=t?"Ubah transaksi":"Catat transaksi";$("#txDel").hidden=!t;
   $("#dTx").showModal();
 }
@@ -419,7 +429,7 @@ $("#fTx").addEventListener("submit",e=>{
   if(!(amount>0))return toast("Nominal harus berupa angka lebih dari 0");
   if(!f.date.value)return toast("Tanggal belum diisi");
   if(txType==="tf"&&f.acc.value===f.to.value)return toast("Akun asal dan tujuan harus berbeda");
-  const o={date:f.date.value,type:txType,acc:f.acc.value,to:txType==="tf"?f.to.value:"",cat:txType==="tf"?"Transfer":f.cat.value,desc:f.desc.value.trim(),amount,note:f.note.value.trim()};
+  const o={date:f.date.value,type:txType,acc:f.acc.value,to:txType==="tf"?f.to.value:"",cat:txType==="tf"?"Transfer":f.cat.value,subcat:txType==="tf"?"":(f.subcat.value||""),desc:f.desc.value.trim(),amount,note:f.note.value.trim()};
   if(editing){Object.assign(S.tx.find(x=>x.id===editing),o);save();toast("Transaksi diperbarui");}
   else{const t={id:uid(),...o,src:"app"};S.tx.push(t);save();afterAdd(t);toast("Transaksi disimpan");}
   $("#dTx").close();render();
@@ -454,11 +464,11 @@ const acts={
   editSav:id=>{const s=S.savings.find(x=>x.id===id);ask({title:"Ubah tabungan",fields:[{k:"name",l:"Nama",req:1},{k:"target",l:"Target (Rp, boleh kosong)",n:1},{k:"current",l:"Terkumpul (Rp)",n:1}],vals:s,onSave:o=>Object.assign(s,o),onDel:()=>{S.savings=S.savings.filter(x=>x.id!==id);}});},
   addDebt:()=>ask({title:"Tambah utang",fields:[{k:"name",l:"Nama utang",req:1},{k:"remaining",l:"Sisa utang (Rp)",n:1},{k:"note",l:"Catatan, mis. jatuh tempo"}],onSave:o=>S.debts.push({id:uid(),...o})}),
   editDebt:id=>{const d=S.debts.find(x=>x.id===id);ask({title:"Ubah utang",fields:[{k:"name",l:"Nama utang",req:1},{k:"remaining",l:"Sisa utang (Rp)",n:1},{k:"note",l:"Catatan, mis. jatuh tempo"}],vals:d,onSave:o=>Object.assign(d,o),onDel:()=>{S.debts=S.debts.filter(x=>x.id!==id);}});},
-  budSave:()=>{document.querySelectorAll("[data-bud]").forEach(i=>{const v=i.value.trim()===""?0:parseAmt(i.value);if(v>0)S.budgets[i.dataset.bud]=v;else delete S.budgets[i.dataset.bud];});save();toast("Anggaran disimpan");},
+  budSave:()=>{document.querySelectorAll("[data-bud]").forEach(i=>{const v=i.value.trim()===""?0:parseAmt(i.value);if(!Number.isFinite(v)||v<0){toast("Anggaran "+i.dataset.bud+" tidak valid. Periksa nominalnya.");return;}if(v>0)S.budgets[i.dataset.bud]=v;else delete S.budgets[i.dataset.bud];});save();toast("Anggaran disimpan");},
   csv:()=>{
     const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`;};
     const J={in:"Pemasukan",out:"Pengeluaran",tf:"Transfer"};
-    const rows=[["Tanggal","Jenis","Akun","Ke akun","Kategori","Deskripsi","Nominal","Catatan"],...sorted(S.tx).map(t=>[t.date,J[t.type],accName(t.acc),t.to?accName(t.to):"",t.cat,t.desc,t.amount,t.note])];
+    const rows=[["Tanggal","Jenis","Akun","Ke akun","Kategori","Subkategori","Deskripsi","Nominal","Catatan"],...sorted(S.tx).map(t=>[t.date,J[t.type],accName(t.acc),t.to?accName(t.to):"",t.cat,t.subcat||"",t.desc,t.amount,t.note])];
     download("finansial-pribadi.csv","\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n"),"text/csv");
   },
   backup:()=>{const c=JSON.parse(JSON.stringify(S));c.tg.token="";c.tg.chat="";c.tg.offset=0;download(`cadangan-finansial-${today()}.json`,JSON.stringify(c,null,1),"application/json");},
@@ -497,7 +507,7 @@ function importData(d){
     const type=/^(in|masuk|income|pemasukan)/.test(ty)?"in":/^(tf|transfer)/.test(ty)?"tf":"out";
     const date=String(t.date??t.tanggal??"").slice(0,10),amount=Math.abs(Number(t.amount??t.nominal))||0;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!amount)return null;
-    return {id:String(t.id??uid()),date,type,acc:ref(t.acc??t.accountId??t.account??t.akun),to:type==="tf"?ref(t.to??t.toAccountId??t.keAkun):"",cat:String(t.cat??t.category??t.kategori??(type==="tf"?"Transfer":"Lainnya")),desc:String(t.desc??t.description??t.deskripsi??t.subCategory??""),amount,note:String(t.note??t.catatan??""),src:t.src||"app"};
+    return {id:String(t.id??uid()),date,type,acc:ref(t.acc??t.accountId??t.account??t.akun),to:type==="tf"?ref(t.to??t.toAccountId??t.keAkun):"",cat:String(t.cat??t.category??t.kategori??(type==="tf"?"Transfer":"Lain-lain")),subcat:String(t.subcat??t.subCategory??t.sub_kategori??""),desc:String(t.desc??t.description??t.deskripsi??""),amount,note:String(t.note??t.catatan??""),src:t.src||"app"};
   }).filter(Boolean);
   if(Array.isArray(d.savings))n.savings=d.savings.map(s=>({id:String(s.id??uid()),name:String(s.name??"Tabungan"),target:Number(s.target)||0,current:Number(s.current)||0}));
   if(Array.isArray(d.debts))n.debts=d.debts.map(s=>({id:String(s.id??uid()),name:String(s.name??"Utang"),remaining:Number(s.remaining)||0,note:String(s.note??"")}));
