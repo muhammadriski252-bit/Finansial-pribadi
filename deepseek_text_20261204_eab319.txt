@@ -1,0 +1,3 @@
+index.html   ← kerangka halaman web
+styles.css   ← warna & tampilan
+app.js       ← otak/logika (baca data)
