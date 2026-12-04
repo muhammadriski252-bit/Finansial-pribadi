@@ -212,8 +212,8 @@ input,select,textarea{background:#0c1730;border-color:#2b3c62}
 /* ---------- util ---------- */
 const $=s=>document.querySelector(s);
 const KEY="finansial-pribadi-v2";
-const CATS_OUT=["Makanan","Transportasi","Belanja","Tagihan","Kesehatan","Hiburan","Pendidikan","Lainnya"];
-const CATS_IN=["Gaji","Bonus","Usaha","Lainnya"];
+const CATS_OUT=["Harian","Tagihan","Lain-lain","Hutang"];
+const CATS_IN=["Gaji Pokok","Bisnis","Freelance"];
 const KW={Makanan:["makan","kopi","minum","bakso","nasi","sarapan","lunch","snack","warung","resto","jajan"],Transportasi:["bensin","ojek","grab","gojek","parkir","tol","bus","kereta","angkot","taksi","krl"],Belanja:["belanja","baju","sepatu","shopee","tokopedia","market","indomaret","alfamart"],Tagihan:["listrik","pulsa","internet","wifi","token","cicilan","sewa","kos","pdam","air"],Kesehatan:["obat","dokter","apotek","klinik","vitamin"],Hiburan:["nonton","game","netflix","spotify","bioskop","wisata"],Pendidikan:["buku","kursus","spp","kuliah","les"],Gaji:["gaji"],Bonus:["bonus","thr"],Usaha:["jual","usaha","omzet"]};
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -334,6 +334,13 @@ function vHome(){
   ${box("Pengeluaran harian",tbl(["Kategori","Budget","Aktual"],harian.map(c=>[c,bud(c),rp(sp[c]||0)]),["Total","",rp(out-(sp.Tagihan||0))]))}
   ${box("Rincian total tabungan",tbl(["Nama","Target","Aktual"],S.savings.map(x=>[esc(x.name),x.target?rp(x.target):"-",rp(x.current)]),["Total",tgt?rp(tgt):"-",rp(sa)]))}</div>
   ${box(`Akumulasi arus kas tahun ${Y}`,tbl(["",...MN.map(n=>n.slice(0,3)),"Total"],[["Income",...yIn.map(rp),rp(s12(yIn))],["Expense",...yOut.map(rp),rp(s12(yOut))],["Selisih",...yIn.map((v,i)=>rp(v-yOut[i])),rp(s12(yIn)-s12(yOut))]]))}
+  ${box("Akumulasi data total per kategori — tahun "+Y,(()=>{
+    const names=[...new Set(S.tx.filter(t=>t.date.startsWith(Y)&&t.type!=="tf").map(t=>t.cat||"Lain-lain"))];
+    const groups=[...CATS_IN,...CATS_OUT,...names.filter(c=>![...CATS_IN,...CATS_OUT].includes(c))];
+    const rows=groups.map(c=>{const vals=Array(12).fill(0);for(const t of S.tx){if(t.date.startsWith(Y)&&t.type!=="tf"&&t.cat===c)vals[+t.date.slice(5,7)-1]+=t.amount;}return [esc(c),...vals.map(rp),rp(vals.reduce((a,b)=>a+b,0))];}).filter(r=>r.slice(1).some(x=>x!=="Rp 0"));
+    return tbl(["Kategori",...MN.map(n=>n.slice(0,3)),"Total"],rows);
+  })())}
+  ${box("Saldo seluruh pocket",tbl(["No","Pocket","Saldo"],S.accounts.map((a,i)=>[String(i+1),esc(a.name),rp(bal(a.id))]),["","TOTAL",rp(totalSaldo())]))}
   ${box("Transaksi terbaru",`<div class="list" style="border:0;border-radius:0">${recent.length?recent.map(txRow).join(""):`<div class="empty">Belum ada transaksi. Catat yang pertama, atau kirim “keluar 25rb makan siang” ke bot Telegram Anda.</div>`}</div><div class="btns" style="margin:10px 0 0"><button class="pri" data-act="addTx">Catat transaksi</button></div>`)}`;
 }
 function vTx(){
