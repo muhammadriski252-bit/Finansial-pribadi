@@ -8,7 +8,8 @@ Dokumen ini untuk pembaruan pada branch `redesign-finansial-pribadi`. Website ut
 - Jalur Firebase Realtime Database dan Google Authentication masih ada.
 - Perubahan sinkronisasi tetap memakai node `fin/<UID>` dan hanya mengirim bagian yang berubah.
 - Ekspor cadangan JSON mengosongkan kolom token, chat, dan offset Telegram.
-- Kode bot Telegram yang berjalan di layanan terpisah tidak berada di repository ini; karena itu layanan tersebut belum dapat diuji atau diubah dari branch ini.
+- Salinan sumber Cloudflare Worker yang diberikan pengguna disimpan di `cloudflare/worker.mjs` pada branch percobaan; file ini belum diterapkan ke layanan Cloudflare aktif.
+- Sintaks Worker dan perhitungan saldo/setor/tarik tabungan sudah diuji lokal; pengujian ini tidak membuktikan Worker aktif sudah memakai versi tersebut.
 
 ## Perubahan setoran dan penarikan tabungan di branch percobaan
 - Saldo `current` lama tetap dipakai sebagai saldo dasar; tidak dimigrasikan atau ditulis ulang.
