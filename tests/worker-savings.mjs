@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 const source = fs.readFileSync("cloudflare/worker.mjs", "utf8");
 const exposed = source.replace(
-  /export default\\s*\\{[\\s\\S]*?\\n\\s*\\};\\s*$/,
+  /export default\s*\{[\s\S]*?\n\s*\};\s*$/,
   "globalThis.__test={bal,savBalance,totalSav,line,saldoText,sum,spent};"
 );
 assert.notEqual(exposed, source, "Worker exports should be isolated for helper tests");
@@ -40,6 +40,5 @@ assert.equal(spent(data, "2026-12").Harian, 25_000, "Expense report excludes sav
 assert.match(line(data, data.tx[0]), /Setor tabungan/, "Deposit is labeled correctly");
 assert.match(line(data, data.tx[1]), /Tarik tabungan/, "Withdrawal is labeled correctly");
 assert.match(saldoText(data), /Total tabungan/, "Telegram balance summary includes savings");
-assert.match(saldoText(data), /Dana Darurat|Total tabungan/, "Telegram summary identifies savings total");
 
 console.log("PASS: Telegram Worker reads savings movements without counting them as income/expense");
