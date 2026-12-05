@@ -24,3 +24,5 @@ jobs:
           done
           node tests/static-check.mjs
           node tests/savings-model.mjs
+          node --check cloudflare/worker.mjs
+          node tests/worker-savings.mjs
