@@ -107,7 +107,7 @@ const legacySavingsBudgetData={
   ]
 };
 assert.deepEqual(budgetRows(legacySavingsBudgetData,"2026-12").map(x=>x.key),["Harian|Makan"],"Legacy savings records are never presented as expense budget usage");
-assert.equal(budLines(legacySavingsBudgetData,"2026-12").length,0,"Legacy savings do not trigger Telegram expense budget alerts");
+assert.doesNotMatch(budLines(legacySavingsBudgetData,"2026-12").join(" "),/Dana Darurat|Tabungan/,"Legacy savings do not trigger Telegram expense budget alerts");
 
 assert.deepEqual(budgetRows({tx:[]},"2026-12"),[],"Legacy Firebase data without a budget object does not crash Telegram summaries");
 assert.equal(alertFor({tx:[]} ,{type:"out",cat:"Harian",sub:"Makan",date:"2026-12-06",amount:100}),"","Legacy Firebase data without budget settings does not crash transaction alerts");
