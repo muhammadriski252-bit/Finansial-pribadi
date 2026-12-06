@@ -46,7 +46,7 @@ const checks=[
   ["Firebase patch merge preserves unrelated remote changes",/function patchSnapshot\(base,u\)[\s\S]*?out\[k\]\[id\]=value/],
   ["Firebase listener reapplies unsynced local edits",/const pending=remote\?changes\(\)\.u:cachedPending\(\)[\s\S]*?applyLocalPatch\(pending\)/],
   ["Firebase sync merges only changed paths after write",/remote=patchSnapshot\(remote,u\)/],
-  ["Firebase sync retries transient write failures while online with capped backoff",/catch\(e\)=>\{msg="Gagal menyimpan online: "\+e\.message;paint\(\);if\(navigator\.onLine&&!emptyDbBlocked\)\{const wait=retryDelay;retryDelay=Math\.min\(retryDelay\*2,60000\);clearTimeout\(timer\);timer=setTimeout\(\(\)=>window\.fbPush\(\),wait\);\}\}/],
+  ["Firebase sync retries transient write failures while online with capped backoff",/catch\(e=>\{msg="Gagal menyimpan online: "\+e\.message;paint\(\);if\(navigator\.onLine&&!emptyDbBlocked\)\{const wait=retryDelay;retryDelay=Math\.min\(retryDelay\*2,60000\);clearTimeout\(timer\);timer=setTimeout\(\(\)=>window\.fbPush\(\),wait\);\}\}/],
   ["Firebase sync retry delay resets after a successful write",/remote=patchSnapshot\(remote,u\);rememberRemote\(\);retryDelay=5000/],
   ["Empty Firebase account blocks automatic local upload",/if\(!v\)\{[\s\S]*?emptyDbBlocked=true[\s\S]*?return;\s*\}\s*emptyDbBlocked=false/],
   ["Firebase push respects empty-account safety block",/window\.fbPush=\(\)=>\{if\(!db\|\|!user\|\|!remote\|\|emptyDbBlocked\)return/],
