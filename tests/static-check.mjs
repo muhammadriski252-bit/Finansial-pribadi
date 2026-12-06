@@ -19,7 +19,8 @@ const checks=[
   ["Empty Firebase account blocks automatic local upload",/if\(!v\)\{[\s\S]*?emptyDbBlocked=true[\s\S]*?return;\s*\}\s*emptyDbBlocked=false/],
   ["Firebase push respects empty-account safety block",/window\.fbPush=\(\)=>\{if\(!db\|\|!user\|\|!remote\|\|emptyDbBlocked\)return/],
   ["Firebase restores offline edits only for their original UID",/function cachedPending\(\)[\s\S]*?fp-local-owner[\s\S]*?fp-cloud-base:/],
-  ["Firebase account switch isolates and preserves each UID local cache",/localStorage\.setItem\("fp-local-cache:"\+previous[\s\S]*?localStorage\.getItem\("fp-local-owner"\)===next[\s\S]*?localStorage\.getItem\("fp-local-cache:"\+next[\s\S]*?S=norm\(cached\|\|\{\}\)/],
+  ["Firebase account switch isolates prior UID caches without clearing same-UID reload cache",/if\(previous\)\{let cached=null[\s\S]*?S=norm\(cached\|\|\{\}\)[\s\S]*?else if\(localStorage\.getItem\("fp-local-owner"\)!==next\)\{S=norm\(\{\}\)/],
+  ["Firebase reload preserves local cache when owner UID already matches",/else if\(localStorage\.getItem\("fp-local-owner"\)!==next\)[\s\S]*?S=norm\(\{\}\)/],
   ["Firebase stores the last remote baseline per UID",/function rememberRemote\(\)[\s\S]*?fp-local-owner[\s\S]*?fp-cloud-base:/],
   ["Initial Firebase snapshot reapplies same-account offline edits",/const pending=remote\?changes\(\)\.u:cachedPending\(\)[\s\S]*?applyLocalPatch\(pending\)/],
 
