@@ -151,6 +151,17 @@ assert.equal(validBackup({...sampleBackup,accounts:[sampleBackup.accounts[0],sam
 assert.equal(validBackup({...sampleBackup,savings:[sampleBackup.savings[0],sampleBackup.savings[0]]}),false,"Duplicate savings-goal IDs must be rejected");
 assert.equal(validBackup({...sampleBackup,debts:[sampleBackup.debts[0],sampleBackup.debts[0]]}),false,"Duplicate debt IDs must be rejected");
 
+assert.equal(validBackup({...sampleBackup,accounts:[{...sampleBackup.accounts[0],name:"Kas/Utama"}]}),false,"Backup pocket names containing Firebase path separators must be rejected");
+assert.equal(validBackup({...sampleBackup,savings:[{...sampleBackup.savings[0],name:"Dana|Darurat"}]}),false,"Backup savings names containing reserved key characters must be rejected");
+assert.equal(validBackup({...sampleBackup,debts:[{...sampleBackup.debts[0],name:"KPR#1"}]}),false,"Backup debt names containing reserved key characters must be rejected");
+assert.equal(validBackup({...sampleBackup,budgets:{"Harian/Makan":100000}}),false,"Budget keys containing Firebase path separators must be rejected");
+assert.equal(validBackup({...sampleBackup,setup:{cats:[{type:"out",name:"Harian",subs:["Makan","Makan"]}]}}),false,"Duplicate subcategory names must be rejected before restore");
+assert.equal(validBackup({...sampleBackup,setup:{cats:[{type:"out",name:"Harian",subs:[]},{type:"out",name:"harian",subs:[]}]}}),false,"Duplicate category names must be rejected case-insensitively");
+assert.equal(validBackup({...sampleBackup,setup:{cats:[{type:"other",name:"Harian",subs:[]}]}}),false,"Unsupported category types must be rejected");
+assert.equal(validBackup({...sampleBackup,setup:{cats:[{name:"Harian",subs:["Makan"]}]}}),true,"Legacy category records without an explicit type remain compatible");
+console.log("PASS: Backup restore rejects unsafe Firebase keys and duplicate master categories while retaining legacy setup");
+
+
 console.log("PASS: backup validator accepts legacy/current data and rejects malformed financial records");
 
 assert.match(html,/runTransaction\(target,current=>current===null\?payload:undefined\)/,"Empty Firebase initialization must use an atomic create-only transaction");
