@@ -42,24 +42,37 @@ function parseAmt(s){
 
                                           // --- akses Firebase Realtime Database dengan service account ---
                                           async function token(env){
-                                            const sa=JSON.parse(env.SERVICE_ACCOUNT),now=Math.floor(Date.now()/1000);
-                                              const b=o=>b64u(btoa(JSON.stringify(o)));
-                                                const head=b({alg:"RS256",typ:"JWT"}),claim=b({iss:sa.client_email,scope:"https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600});
-                                                  const pem=sa.private_key.replace(/-----[^-]+-----|\s/g,"");
-                                                    const key=await crypto.subtle.importKey("pkcs8",Uint8Array.from(atob(pem),c=>c.charCodeAt(0)),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
-                                                      const sig=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(head+"."+claim)));
-                                                        const jwt=head+"."+claim+"."+b64u(btoa(String.fromCharCode(...sig)));
-                                                          const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion="+jwt});
-                                                            return (await r.json()).access_token;
-                                                            }
-                                                            async function load(env){
-                                                              const tok=await token(env);
-                                                                const db=(p,method="GET",body)=>fetch(`${env.DB_URL}/fin/${env.OWNER_UID}${p}.json?access_token=${tok}`,{method,body:body===undefined?undefined:JSON.stringify(body)}).then(r=>r.json());
-                                                                  const v=(await db(""))||{},arr=o=>Object.values(o||{});
-                                                                    return{db,accs:arr(v.accounts),tx:arr(v.tx),savings:arr(v.savings),debts:arr(v.debts),bud:v.budgets||{}};
-                                                                    }
+  const sa=JSON.parse(env.SERVICE_ACCOUNT||"{}");
+  if(!sa.client_email||!sa.private_key)throw new Error("SERVICE_ACCOUNT belum lengkap.");
+  const now=Math.floor(Date.now()/1000),b=o=>b64u(btoa(JSON.stringify(o)));
+  const head=b({alg:"RS256",typ:"JWT"}),claim=b({iss:sa.client_email,scope:"https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600});
+  const pem=sa.private_key.replace(/-----[^-]+-----|\\s/g,"");
+  const key=await crypto.subtle.importKey("pkcs8",Uint8Array.from(atob(pem),c=>c.charCodeAt(0)),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+  const sig=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(head+"."+claim)));
+  const jwt=head+"."+claim+"."+b64u(btoa(String.fromCharCode(...sig)));
+  const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion="+jwt});
+  const data=await r.json();
+  if(!r.ok||!data.access_token)throw new Error("Google OAuth gagal: "+(data.error_description||data.error||r.status));
+  return data.access_token;
+}
+async function load(env){
+  if(!env.DB_URL||!env.OWNER_UID)throw new Error("DB_URL atau OWNER_UID belum diatur.");
+  const tok=await token(env),base=env.DB_URL.replace(/\\/+$/,"");
+  const db=async(p,method="GET",body)=>{
+    const hasBody=body!==undefined,r=await fetch(`${base}/fin/${encodeURIComponent(env.OWNER_UID)}${p}.json`,{
+      method,headers:{Authorization:"Bearer "+tok,...(hasBody?{"Content-Type":"application/json"}:{})},
+      body:hasBody?JSON.stringify(body):undefined
+    });
+    const raw=await r.text();let data=null;
+    if(raw){try{data=JSON.parse(raw);}catch{throw new Error("Respons Firebase tidak valid.");}}
+    if(!r.ok||(data&&typeof data==="object"&&data.error))throw new Error("Firebase Realtime Database gagal: "+(data?.error||r.status));
+    return data;
+  };
+  const v=(await db(""))||{},arr=o=>Object.values(o||{});
+  return{db,accs:arr(v.accounts),tx:arr(v.tx),savings:arr(v.savings),debts:arr(v.debts),bud:v.budgets||{}};
+}
 
-                                                                    // --- perhitungan ---
+// --- perhitungan ---
                                                                     function bal(d,id){const a=d.accs.find(x=>x.id===id);let b=a?+a.opening||0:0;
                                                                       for(const t of d.tx){if(t.type==="in"&&t.acc===id)b+=t.amount;else if(t.type==="out"&&t.acc===id)b-=t.amount;else if(t.type==="tf"){if(t.acc===id)b-=t.amount;if(t.to===id)b+=t.amount;}else if(t.type==="sv_in"&&t.acc===id)b-=t.amount;else if(t.type==="sv_out"&&t.acc===id)b+=t.amount;}return b;}
                                                                       const accName=(d,id)=>(d.accs.find(a=>a.id===id)||{name:"?"}).name;
