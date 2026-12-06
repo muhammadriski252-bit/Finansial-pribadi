@@ -27,9 +27,10 @@ const checks=[
   ["Debt repayment progress is shown",/Math\.round\(paidOf\(d\)\/d\.remaining\*100\)/],
   ["PWA service worker is registered",/navigator\.serviceWorker\.register\("\.\/sw\.js"/],
   ["PWA uses a versioned offline shell",/grand-line-finance-v2/],
-  ["Theme does not depend on a missing banner image",!/banner\\.jpg/]
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
+assert.doesNotMatch(html,/banner\\.jpg/,"Theme must not reference missing banner.jpg");
+console.log("PASS: Theme does not depend on a missing banner image");
 const appStart=html.indexOf('"use strict";');
 assert.ok(appStart>=0,"Application script must exist");
 const appEnd=html.indexOf("</script>",appStart);
