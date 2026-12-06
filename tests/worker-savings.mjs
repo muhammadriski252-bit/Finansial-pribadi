@@ -12,7 +12,7 @@ assert.notEqual(exposed, source, "Worker exports should be isolated for helper t
 const context = { console, Intl, Date, Math, JSON, String, Number, Object, Array };
 vm.createContext(context);
 vm.runInContext(exposed, context);
-const { bal, savBalance, totalSav, line, saldoText, sum, spent, parseTx, budgetRows, budLines, alertFor } = context.__test;
+const { bal, savBalance, totalSav, line, saldoText, sum, spent, parseTx, budgetRows, budLines, alertFor, latestTelegramTx } = context.__test;
 
 const data = {
   accs: [
@@ -45,6 +45,9 @@ assert.match(line(data, data.tx[0]), /Setor tabungan/, "Deposit is labeled corre
 assert.match(line(data, data.tx[1]), /Tarik tabungan/, "Withdrawal is labeled correctly");
 assert.match(saldoText(data), /Total tabungan/, "Telegram balance summary includes savings");
 
+
+const undoData={tx:[{id:"old",src:"telegram",date:"2026-12-06",createdAt:100},{id:"new",src:"telegram",date:"2026-12-06",createdAt:200},{id:"web",src:"web",date:"2026-12-07",createdAt:300}]};
+assert.equal(latestTelegramTx(undoData).id,"new","Telegram undo selects the most recently recorded Telegram transaction, not array insertion order");
 
 const accounts = [{ id: "cash", name: "Tunai", opening: 0 }];
 assert.equal(parseTx("keluar 25rb makan siang", accounts).cat, "Harian", "Telegram food entries use the app Harian category");
