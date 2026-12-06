@@ -214,6 +214,37 @@ assert.equal(debtTotal(),1_000_000,"Deleting debt repayment restores original ou
 assert.equal(netWorth(),debtWorthStart,"Deleting debt repayment restores cash and debt consistently");
 console.log("PASS: debt repayment cash-flow, outstanding balance, edit/delete, and net-worth reconciliation");
 
+const reportState={
+ accounts:[{id:"cash",opening:1_000_000},{id:"bank",opening:500_000}],
+ savings:[{id:"goal",name:"Dana Darurat",current:200_000}],
+ debts:[{id:"loan",name:"KPR",remaining:800_000}],
+ tx:[
+  {id:"income",type:"in",date:"2026-12-01",acc:"cash",amount:1_000_000},
+  {id:"expense",type:"out",date:"2026-12-02",acc:"cash",cat:"Harian",amount:200_000},
+  {id:"repayment",type:"out",date:"2026-12-03",acc:"cash",cat:"Hutang",sub:"KPR",amount:100_000},
+  {id:"deposit",type:"sv_in",date:"2026-12-04",acc:"cash",savingsId:"goal",amount:300_000},
+  {id:"withdrawal",type:"sv_out",date:"2026-12-05",acc:"bank",savingsId:"goal",amount:50_000},
+  {id:"transfer",type:"tf",date:"2026-12-06",acc:"cash",to:"bank",amount:70_000}
+ ]
+};
+const report=build(reportState,sum);
+const month=reportState.tx;
+const monthIncome=sum(month.filter(report.isInc));
+const monthExpense=sum(month.filter(report.isExp));
+const monthSaving=report.savingNet(month);
+const transferVolume=sum(month.filter(t=>t.type==="tf"));
+assert.equal(monthIncome,1_000_000,"Monthly and annual income total includes income only");
+assert.equal(monthExpense,300_000,"Monthly and annual expense total includes ordinary and debt expenses only");
+assert.equal(monthSaving,250_000,"Monthly and annual savings total is deposits less withdrawals");
+assert.equal(transferVolume,70_000,"Annual transfer volume is displayed separately");
+assert.equal(monthIncome-monthExpense-monthSaving,450_000,"Cash-flow remainder excludes transfer volume");
+assert.equal(report.bal("cash"),330_000,"Cash pocket reflects income, expenses, debt payment, deposit and transfer");
+assert.equal(report.bal("bank"),570_000,"Destination pocket reflects transfer and withdrawal");
+assert.equal(report.savedOf(reportState.savings[0]),450_000,"Savings report reflects base balance and net movements");
+assert.equal(report.leftOf(reportState.debts[0]),700_000,"Debt report reflects recorded repayment");
+console.log("PASS: monthly/yearly report totals reconcile income, expenses, savings, transfers, pocket balances, and debt");
+
+
 
 
 
