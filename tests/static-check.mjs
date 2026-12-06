@@ -256,6 +256,11 @@ assert.equal(parseAmt("25rb"),25000,"Ribu shorthand should be parsed");
 assert.equal(parseAmt("1,5jt"),1500000,"Decimal juta shorthand should be parsed");
 assert.equal(parseAmt("-5rb"),-5000,"Negative values should remain signed for generic fields");
 assert.ok(Number.isNaN(parseAmt("dua puluh ribu")),"Unrecognized text must not become a numeric amount");
+assert.equal(parseAmt("1.250.000"),1250000,"Grouped thousands must be parsed");
+assert.equal(parseAmt("1,5 jt"),1500000,"Spaces before shorthand suffix must be accepted");
+assert.ok(Number.isNaN(parseAmt("1,2,3rb")),"Malformed repeated separators must be rejected");
+assert.ok(Number.isNaN(parseAmt("12.34")),"Malformed thousands grouping must be rejected");
+assert.ok(Number.isNaN(parseAmt("9".repeat(400))),"Amounts overflowing finite JavaScript numbers must be rejected");
 console.log("PASS: Amount parser handles Indonesian currency formats and rejects invalid text");
 
 
