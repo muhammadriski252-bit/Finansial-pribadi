@@ -15,8 +15,10 @@ const checks=[
   ["Local storage key remains unchanged",/finansial-pribadi-v2/]
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
-const appScript=[...html.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)].find(x=>x[2].includes('"use strict"'));
-assert.ok(appScript,"Application script must exist");
-assert.doesNotThrow(()=>new Function(appScript[2]),"Application JavaScript must parse");
+const appStart=html.indexOf('"use strict";');
+assert.ok(appStart>=0,"Application script must exist");
+const appEnd=html.indexOf("</script>",appStart);
+assert.ok(appEnd>appStart,"Application script must close");
+assert.doesNotThrow(()=>new Function(html.slice(appStart,appEnd)),"Application JavaScript must parse");
 console.log("PASS: Application JavaScript syntax");
 console.log("All static checks passed.");
