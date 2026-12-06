@@ -223,7 +223,7 @@ function norm(r){
   const src=r&&typeof r==="object"&&!Array.isArray(r)?r:{};
   const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
   const rows=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==="object"&&!Array.isArray(x)):[];
-  const numeric=v=>{const n=numeric(v);return Number.isFinite(n)?n:0;};
+  const numeric=v=>{const n=Number(v??0);return Number.isFinite(n)?n:0;};
   const d={accounts:[],tx:[],savings:[],debts:[],budgets:{},setup:{},tg:{token:"",chat:"",notifyTx:true,notifyBudget:true}};
   const o={...d,...src,
     accounts:rows(src.accounts).map(a=>({...a,opening:numeric(a.opening)})),tx:rows(src.tx).map(t=>({...t,amount:numeric(t.amount)})),
