@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 const source = fs.readFileSync("cloudflare/worker.mjs", "utf8");
 const exposed = source.replace(
   /export default\s*\{[\s\S]*?\n\s*\};\s*$/,
-  "globalThis.__test={bal,savBalance,totalSav,line,saldoText,sum,spent,parseTx,budgetRows,budLines,alertFor,latestTelegramTx};"
+  "globalThis.__test={bal,savBalance,totalSav,line,saldoText,sum,spent,parseTx,budgetRows,budLines,alertFor,latestTelegramTx,recentTransactions};"
 );
 assert.notEqual(exposed, source, "Worker exports should be isolated for helper tests");
 assert.ok(source.includes('Authorization:"Bearer "+tok'), "Firebase access token is sent in the Authorization header");
@@ -20,7 +20,7 @@ assert.ok(source.includes('try{up=await req.json();}catch{return new Response("b
 const context = { console, Intl, Date, Math, JSON, String, Number, Object, Array };
 vm.createContext(context);
 vm.runInContext(exposed, context);
-const { bal, savBalance, totalSav, line, saldoText, sum, spent, parseTx, budgetRows, budLines, alertFor, latestTelegramTx } = context.__test;
+const { bal, savBalance, totalSav, line, saldoText, sum, spent, parseTx, budgetRows, budLines, alertFor, latestTelegramTx, recentTransactions } = context.__test;
 
 const data = {
   accs: [
@@ -57,6 +57,8 @@ assert.match(saldoText(data), /Total tabungan/, "Telegram balance summary includ
 const undoData={tx:[{id:"old",src:"telegram",date:"2026-12-06",createdAt:100},{id:"new",src:"telegram",date:"2026-12-06",createdAt:200},{id:"web",src:"web",date:"2026-12-07",createdAt:300}]};
 assert.equal(latestTelegramTx(undoData).id,"new","Telegram undo selects the most recently recorded Telegram transaction, not array insertion order");
 assert.equal(latestTelegramTx({tx:[{id:"legacy-first",src:"telegram",date:"2026-12-06"},{id:"legacy-last",src:"telegram",date:"2026-12-06"}]}).id,"legacy-last","Legacy Telegram entries with equal dates retain last-inserted undo behavior");
+const recentData={tx:[{id:"same-day-old",date:"2026-12-06",createdAt:100},{id:"previous-day",date:"2026-12-05",createdAt:300},{id:"same-day-new",date:"2026-12-06",createdAt:500}]};
+assert.deepEqual(recentTransactions(recentData,3).map(t=>t.id),["same-day-new","previous-day","same-day-old"],"Recent transaction list sorts by actual creation time, including same-day entries");
 const helpAt=source.indexOf('if(first==="/start"||first==="/bantuan"||first==="/help")');
 const loadAt=source.indexOf("const d=await load(env)",helpAt);
 assert.ok(helpAt>=0&&loadAt>helpAt,"Telegram help is answered before connecting to Firebase");
