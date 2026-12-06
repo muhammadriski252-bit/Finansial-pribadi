@@ -53,6 +53,11 @@ assert.match(saldoText(data), /Total tabungan/, "Telegram balance summary includ
 
 const undoData={tx:[{id:"old",src:"telegram",date:"2026-12-06",createdAt:100},{id:"new",src:"telegram",date:"2026-12-06",createdAt:200},{id:"web",src:"web",date:"2026-12-07",createdAt:300}]};
 assert.equal(latestTelegramTx(undoData).id,"new","Telegram undo selects the most recently recorded Telegram transaction, not array insertion order");
+assert.equal(latestTelegramTx({tx:[{id:"legacy-first",src:"telegram",date:"2026-12-06"},{id:"legacy-last",src:"telegram",date:"2026-12-06"}]}).id,"legacy-last","Legacy Telegram entries with equal dates retain last-inserted undo behavior");
+const helpAt=source.indexOf('if(first==="/start"||first==="/bantuan"||first==="/help")');
+const loadAt=source.indexOf("const d=await load(env)",helpAt);
+assert.ok(helpAt>=0&&loadAt>helpAt,"Telegram help is answered before connecting to Firebase");
+
 
 const accounts = [{ id: "cash", name: "Tunai", opening: 0 }];
 assert.equal(parseTx("keluar 25rb makan siang", accounts).cat, "Harian", "Telegram food entries use the app Harian category");
