@@ -133,6 +133,7 @@ assert.match(html,/delTx:id=>openTx\(id\)/,"Dashboard delete must open the guard
 console.log("PASS: Stale cross-device transaction edits and deletes are protected");
 assert.match(html,/@media\(max-width:600px\)\{\.datechip\{display:none\}#status\{display:inline/,"Mobile layout must keep Firebase sync status visible");
 console.log("PASS: Mobile Firebase sync status remains visible");
+assert.match(html,/accounts:rows\(src\.accounts\)\.map\(a=>\(\.\.\.a,opening:Number\(a\.opening\?\?0\)\)\),tx:rows\(src\.tx\)\.map\(t=>\(\.\.\.t,amount:Number\(t\.amount\?\?0\)\)\)/,"Legacy numeric strings must be normalized before balance calculations");
 console.log("PASS: Application JavaScript syntax");
 assert.doesNotThrow(()=>new Function(sw),"Service worker JavaScript must parse");
 console.log("PASS: Service worker JavaScript syntax");
