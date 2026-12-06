@@ -244,6 +244,21 @@ assert.equal(report.savedOf(reportState.savings[0]),450_000,"Savings report refl
 assert.equal(report.leftOf(reportState.debts[0]),700_000,"Debt report reflects recorded repayment");
 console.log("PASS: monthly/yearly report totals reconcile income, expenses, savings, transfers, pocket balances, and debt");
 
+const parseStart=html.indexOf("function parseAmt(s){");
+const parseEnd=html.indexOf("\nlet toastT;",parseStart);
+assert.ok(parseStart>=0&&parseEnd>parseStart,"Transaction amount parser must exist");
+const parseAmount=new Function(html.slice(parseStart,parseEnd)+";return parseAmt;")();
+assert.equal(parseAmount("25.000"),25_000,"Indonesian thousands separators parse correctly");
+assert.equal(parseAmount("Rp 25.000"),25_000,"Rupiah-prefixed amount parses correctly");
+assert.equal(parseAmount("25rb"),25_000,"Ribu shorthand parses correctly");
+assert.equal(parseAmount("1,5jt"),1_500_000,"Decimal juta shorthand parses correctly");
+assert.equal(parseAmount("2 juta"),2_000_000,"Juta word shorthand parses correctly");
+assert.equal(parseAmount("-5rb"),-5_000,"Negative amount is parsed for later validation");
+assert.equal(Number.isNaN(parseAmount("angka")),true,"Invalid amount text is rejected");
+assert.equal(Number.isNaN(parseAmount("")),true,"Empty amount is rejected");
+console.log("PASS: Indonesian rupiah amount formats and shorthand parsing");
+
+
 
 
 
