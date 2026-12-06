@@ -702,7 +702,7 @@ function budgetAlert(t){
     if(x.after>=x.limit&&x.before<x.limit)return `🔴 Budget <b>${esc(x.label)}</b> terlampaui: ${rp(x.after)} dari ${rp(x.limit)}.`;
     if(x.after>=.8*x.limit&&x.before<.8*x.limit)return `🟠 Budget <b>${esc(x.label)}</b> sudah ${Math.round(x.after/x.limit*100)}%.`;
     return "";
-  }).filter(Boolean).join("\\n");
+  }).filter(Boolean).join("\n");
 }
 function afterAdd(t){
   const al=budgetAlert(t);if(al)toast(al.replace(/<[^>]+>/g,""));
