@@ -58,7 +58,7 @@ const undoData={tx:[{id:"old",src:"telegram",date:"2026-12-06",createdAt:100},{i
 assert.equal(latestTelegramTx(undoData).id,"new","Telegram undo selects the most recently recorded Telegram transaction, not array insertion order");
 assert.equal(latestTelegramTx({tx:[{id:"legacy-first",src:"telegram",date:"2026-12-06"},{id:"legacy-last",src:"telegram",date:"2026-12-06"}]}).id,"legacy-last","Legacy Telegram entries with equal dates retain last-inserted undo behavior");
 const recentData={tx:[{id:"same-day-old",date:"2026-12-06",createdAt:100},{id:"previous-day",date:"2026-12-05",createdAt:300},{id:"same-day-new",date:"2026-12-06",createdAt:500}]};
-assert.deepEqual(recentTransactions(recentData,3).map(t=>t.id),["same-day-new","previous-day","same-day-old"],"Recent transaction list sorts by actual creation time, including same-day entries");
+assert.deepEqual(Array.from(recentTransactions(recentData,3),t=>t.id),["same-day-new","previous-day","same-day-old"],"Recent transaction list sorts by actual creation time, including same-day entries");
 const helpAt=source.indexOf('if(first==="/start"||first==="/bantuan"||first==="/help")');
 const loadAt=source.indexOf("const d=await load(env)",helpAt);
 assert.ok(helpAt>=0&&loadAt>helpAt,"Telegram help is answered before connecting to Firebase");
