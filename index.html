@@ -511,7 +511,7 @@ function vSet(){
 }
 
 /* ---------- dialog transaksi ---------- */
-let editing=null;
+let editing=null,editingSnapshot=null;
 const opt=(l,sel)=>l.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("");
 function syncForm(cat,sub){
   const f=$("#fTx"),k=f.kind.value,special=k==="sv_in"||k==="sv_out",cats=k==="in"?catsOf("in"):catsOf("out");
@@ -532,7 +532,7 @@ function syncForm(cat,sub){
 }
 function openTx(id){
   const t=id?S.tx.find(x=>x.id===id):null,f=$("#fTx");editing=t?t.id:null;f.reset();
-  const o=S.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");f.acc.innerHTML=o;f.to.innerHTML=o;
+  editingSnapshot=t?JSON.stringify(t):null;const o=S.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");f.acc.innerHTML=o;f.to.innerHTML=o;
   f.kind.value=t?(isLegacySave(t)?"save":t.type):"out";
   f.date.value=t?t.date:today();f.acc.value=t?t.acc:S.accounts[0].id;
   f.to.value=t&&t.to?t.to:(S.accounts[1]||S.accounts[0]).id;
@@ -554,7 +554,7 @@ $("#fTx").addEventListener("submit",e=>{
   if(special&&!target)return toast("Pilih target tabungan terlebih dahulu");
   if(k==="save"&&!S.savings.some(x=>x.name===f.sub.value))return toast("Pilih target tabungan terlebih dahulu");
   const old=editing?S.tx.find(x=>x.id===editing):null;
-  if(editing&&!old)return ($("#dTx").close(),toast("Transaksi sudah tidak ada"));
+  if(editing&&!old)return ($("#dTx").close(),toast("Transaksi sudah tidak ada"));if(editing&&JSON.stringify(old)!==editingSnapshot)return toast("Transaksi berubah di perangkat lain. Tutup lalu buka kembali sebelum mengedit.");
   if(k==="out"&&f.cat.value==="Hutang"){
     const debt=S.debts.find(d=>d.name===f.sub.value);
     if(!debt)return toast("Pilih nama hutang untuk pembayaran");
@@ -582,7 +582,7 @@ $("#fTx").addEventListener("submit",e=>{
   else{const t={id:uid(),...o,src:"app"};S.tx.push(t);save();toast("Transaksi disimpan");afterAdd(t);}
   $("#dTx").close();render();
 });
-$("#txDel").addEventListener("click",()=>{if(!confirm("Hapus transaksi ini?"))return;S.tx=S.tx.filter(x=>x.id!==editing);save();$("#dTx").close();render();toast("Transaksi dihapus");});
+$("#txDel").addEventListener("click",()=>{const current=S.tx.find(x=>x.id===editing);if(!current)return ($("#dTx").close(),toast("Transaksi sudah tidak ada"));if(JSON.stringify(current)!==editingSnapshot)return toast("Transaksi berubah di perangkat lain. Tutup lalu buka kembali sebelum menghapus.");if(!confirm("Hapus transaksi ini?"))return;S.tx=S.tx.filter(x=>x.id!==editing);save();$("#dTx").close();render();toast("Transaksi dihapus");});
 
 /* ---------- dialog umum ---------- */
 function ask({title,fields,vals={},onSave,onDel}){
