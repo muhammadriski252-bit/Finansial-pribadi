@@ -57,7 +57,7 @@ const appEnd=html.indexOf("</script>",appStart);
 assert.ok(appEnd>appStart,"Application script must close");
 assert.doesNotThrow(()=>new Function(html.slice(appStart,appEnd)),"Application JavaScript must parse");
 const validatorStart=html.indexOf("function validBackup(d){");
-const validatorEnd=html.indexOf("\\nfunction load()",validatorStart);
+const validatorEnd=html.indexOf("\nfunction load()",validatorStart);
 assert.ok(validatorStart>=0&&validatorEnd>validatorStart,"Backup validator must exist");
 const validBackup=new Function(html.slice(validatorStart,validatorEnd)+";return validBackup;")();
 const sampleBackup={accounts:[{id:"cash",name:"Kas",opening:100000}],tx:[{id:"tx1",type:"out",date:"2026-12-06",acc:"cash",amount:25000}],savings:[{id:"sav",name:"Dana Darurat",target:1000000,current:200000}],debts:[{id:"debt",name:"KPR",remaining:500000}],budgets:{Harian:300000},setup:{cats:[{type:"out",name:"Harian",subs:["Makan"]}]}};
