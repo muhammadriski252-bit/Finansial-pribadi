@@ -5,14 +5,14 @@ import assert from "node:assert/strict";
 const source = fs.readFileSync("cloudflare/worker.mjs", "utf8");
 const exposed = source.replace(
   /export default\s*\{[\s\S]*?\n\s*\};\s*$/,
-  "globalThis.__test={bal,savBalance,totalSav,line,saldoText,sum,spent,parseTx};"
+  "globalThis.__test={bal,savBalance,totalSav,line,saldoText,sum,spent,parseTx,budgetRows,budLines,alertFor};"
 );
 assert.notEqual(exposed, source, "Worker exports should be isolated for helper tests");
 
 const context = { console, Intl, Date, Math, JSON, String, Number, Object, Array };
 vm.createContext(context);
 vm.runInContext(exposed, context);
-const { bal, savBalance, totalSav, line, saldoText, sum, spent, parseTx } = context.__test;
+const { bal, savBalance, totalSav, line, saldoText, sum, spent, parseTx, budgetRows, budLines, alertFor } = context.__test;
 
 const data = {
   accs: [
@@ -67,8 +67,22 @@ const transferData = {
 };
 assert.equal(bal(transferData, "cash"), 450_000, "Transfer reduces source pocket balance");
 assert.equal(bal(transferData, "bank"), 150_000, "Transfer increases destination pocket balance");
+const budgetData = {
+  bud: { "Harian|Makan": 100_000 },
+  tx: [{ type: "out", cat: "Harian", sub: "Makan", date: "2026-12-06", amount: 80_000 }]
+};
+assert.equal(budgetRows(budgetData, "2026-12")[0].actual, 80_000, "Telegram calculates actual spend for subcategory budgets");
+assert.match(budLines(budgetData, "2026-12").join(" "), /Harian · Makan/, "Telegram monthly summary shows subcategory budget usage");
+assert.match(alertFor(budgetData, budgetData.tx[0]), /80%/, "Telegram alerts at the same 80% subcategory threshold as the app");
+const categoryBudgetData = {
+  bud: { "Harian": 50_000, "Harian|Makan": 100_000 },
+  tx: [{ type: "out", cat: "Harian", sub: "Makan", date: "2026-12-06", amount: 80_000 }]
+};
+assert.match(alertFor(categoryBudgetData, categoryBudgetData.tx[0]), /terlampaui/, "Category budget takes priority over subcategory budget, matching the app");
+
 
 
 console.log("PASS: Telegram Worker categories match the finance app");
 console.log("PASS: Telegram Worker reads savings movements without counting them as income/expense");
 console.log("PASS: Telegram transfers debit and credit the same pockets as the finance app");
+console.log("PASS: Telegram category and subcategory budget alerts match the finance app");
