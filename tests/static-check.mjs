@@ -123,6 +123,8 @@ assert.match(html,/let editing=null,editingSnapshot=null/,"Transaction edit dial
 assert.match(html,/JSON\.stringify\(old\)!==editingSnapshot/,"Stale transaction edits must be rejected if another device changed the record");
 assert.match(html,/JSON\.stringify\(current\)!==editingSnapshot/,"Stale transaction deletes must be rejected if another device changed the record");
 console.log("PASS: Stale cross-device transaction edits and deletes are protected");
+assert.match(html,/@media\(max-width:600px\)\{\.datechip\{display:none\}#status\{display:inline/,"Mobile layout must keep Firebase sync status visible");
+console.log("PASS: Mobile Firebase sync status remains visible");
 console.log("PASS: Application JavaScript syntax");
 assert.doesNotThrow(()=>new Function(sw),"Service worker JavaScript must parse");
 console.log("PASS: Service worker JavaScript syntax");
