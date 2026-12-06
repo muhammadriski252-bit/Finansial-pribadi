@@ -643,7 +643,7 @@ function ask({title,fields,vals={},onSave,onDel}){
   const f=d.querySelector("form");
   f.onsubmit=e=>{
     e.preventDefault();const o={};
-    for(const x of fields){const v=f.elements[x.k].value.trim();if(x.req&&!v)return toast(x.l+" wajib diisi");o[x.k]=x.n?(v===""?0:parseAmt(v)):v;if(x.n&&Number.isNaN(o[x.k]))return toast("Nominal harus berupa angka");}
+    for(const x of fields){const v=f.elements[x.k].value.trim();if(x.req&&!v)return toast(x.l+" wajib diisi");o[x.k]=x.n?(v===""?0:parseAmt(v)):v;if(x.n&&!Number.isFinite(o[x.k]))return toast("Nominal harus berupa angka yang valid");}
     if(onSave(o)===false)return;save();d.close();render();
   };
   const del=f.querySelector("[data-del]");
@@ -656,7 +656,7 @@ const taken=(list,name,self)=>list.some(x=>x!==self&&x.name.toLowerCase()===name
 const F={name:{k:"name",l:"Nama",req:1}};
 function accForm(a){
   ask({title:a?"Ubah pocket":"Tambah pocket",fields:[F.name,{k:"opening",l:"Saldo awal (Rp)",n:1}],vals:a||{},
-    onSave:o=>{if(taken(S.accounts,o.name,a))return false;a?Object.assign(a,o):S.accounts.push({id:uid(),...o});},
+    onSave:o=>{if(badName(o.name)||taken(S.accounts,o.name,a))return false;a?Object.assign(a,o):S.accounts.push({id:uid(),...o});},
     onDel:a&&(()=>{if(S.accounts.length<2){toast("Minimal harus ada satu pocket");return false;}if(S.tx.some(t=>t.acc===a.id||t.to===a.id)){toast("Pocket masih dipakai transaksi");return false;}S.accounts=S.accounts.filter(x=>x!==a);})});
 }
 function catForm(type,c){
