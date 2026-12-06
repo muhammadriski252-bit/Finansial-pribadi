@@ -77,15 +77,15 @@ function parseAmt(s){
                                                                           return{key,cat,sub,limit:+limit,actual,label:sub?cat+" · "+sub:cat};
                                                                         });
                                                                       }
-                                                                      function budLines(d,ym){return budgetRows(d,ym).filter(x=>x.actual>=.8*x.limit).map(x=>\`\${x.actual>=x.limit?"🔴":"🟠"} \${esc(x.label)}: \${rp(x.actual)} dari \${rp(x.limit)} (\${Math.round(x.actual/x.limit*100)}%)\`);}
+                                                                      function budLines(d,ym){return budgetRows(d,ym).filter(x=>x.actual>=.8*x.limit).map(x=>`${x.actual>=x.limit?"🔴":"🟠"} ${esc(x.label)}: ${rp(x.actual)} dari ${rp(x.limit)} (${Math.round(x.actual/x.limit*100)}%)`);}
                                                                       function alertFor(d,t){
                                                                         if(t.type!=="out"||t.cat==="Tabungan")return"";
                                                                         const month=t.date.slice(0,7),catLimit=+(d.bud[t.cat]||0),subKey=t.cat+"|"+(t.sub||""),subLimit=+(d.bud[subKey]||0);
                                                                         const sub=catLimit>0?"":t.sub,limit=catLimit||subLimit;if(!(limit>0))return"";
                                                                         const rows=d.tx.filter(x=>x.type==="out"&&x.cat===t.cat&&x.date.startsWith(month)&&(!sub||x.sub===sub));
                                                                         const after=rows.reduce((n,x)=>n+(+x.amount||0),0),before=after-t.amount,label=sub?t.cat+" · "+sub:t.cat;
-                                                                        if(after>=limit&&before<limit)return \`🔴 Anggaran <b>\${esc(label)}</b> terlampaui: \${rp(after)} dari \${rp(limit)}.\`;
-                                                                        if(after>=.8*limit&&before<.8*limit)return \`🟠 Anggaran <b>\${esc(label)}</b> sudah \${Math.round(after/limit*100)}%: \${rp(after)} dari \${rp(limit)}.\`;
+                                                                        if(after>=limit&&before<limit)return `🔴 Anggaran <b>${esc(label)}</b> terlampaui: ${rp(after)} dari ${rp(limit)}.`;
+                                                                        if(after>=.8*limit&&before<.8*limit)return `🟠 Anggaran <b>${esc(label)}</b> sudah ${Math.round(after/limit*100)}%: ${rp(after)} dari ${rp(limit)}.`;
                                                                         return"";
                                                                       }
                                                                       function summaryMonth(d,env){
