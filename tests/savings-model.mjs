@@ -319,3 +319,20 @@ assert.equal(annualExpense[0],40,"January expense is assigned to January");
 assert.equal(annualExpense[11],70,"December expense is assigned to December");
 assert.equal(annualExpense.reduce((a,b)=>a+b,0),110,"Annual expense total equals the sum of its monthly columns");
 console.log("PASS: annual report month columns reconcile to yearly totals and exclude other years");
+
+
+const alertStart=html.indexOf("function budgetAlert(t){");
+const alertEnd=html.indexOf("function afterAdd(t){",alertStart);
+assert.ok(alertStart>=0&&alertEnd>alertStart,"App budget alert helper must exist");
+const makeBudgetAlert=new Function("S","isExp","inPeriod","sum","rp","esc",html.slice(alertStart,alertEnd)+";return budgetAlert;");
+const budgetAlertState={budgets:{Harian:50_000,"Harian|Makan":100_000},tx:[
+ {type:"out",cat:"Harian",sub:"Makan",date:"2026-12-06",amount:80_000}
+]};
+const appBudgetAlert=makeBudgetAlert(budgetAlertState,x=>x.type==="out",ym=>budgetAlertState.tx.filter(x=>x.date.startsWith(ym)),sum,n=>String(n),x=>String(x));
+assert.match(appBudgetAlert(budgetAlertState.tx[0]),/Budget <b>Harian<\/b>/,"App uses category-wide budget when both category and subcategory limits are stored");
+assert.doesNotMatch(appBudgetAlert(budgetAlertState.tx[0]),/Makan/,"App does not duplicate a subcategory alert under a category-wide budget");
+budgetAlertState.budgets={ "Harian|Makan":100_000 };
+assert.match(appBudgetAlert(budgetAlertState.tx[0]),/80%/,"App warns at the 80 percent subcategory threshold");
+budgetAlertState.tx[0].amount=100_000;
+assert.match(appBudgetAlert(budgetAlertState.tx[0]),/terlampaui/,"App warns when a subcategory budget is crossed");
+console.log("PASS: app budget alerts enforce category priority and 80/100 percent thresholds");
