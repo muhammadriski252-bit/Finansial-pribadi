@@ -46,6 +46,10 @@ const checks=[
   ["Savings deletion checks both linked and legacy records",/t\.savingsId===x\.id\|\|\(isLegacySave\(t\)&&t\.sub===x\.name\)/],
   ["Savings goal form rejects negative target and starting balance",/o\.target<0\|\|o\.current<0/],
   ["Debt form rejects negative starting balance",/o\.remaining<0/],
+
+  ["Monthly report clarifies Tagihan is included in Pengeluaran",/Tagihan \(termasuk pembayaran hutang\) sudah termasuk dalam total Pengeluaran/],
+  ["Annual report explains transfers are volume, not expenses",/Transfer antar-pocket ditampilkan sebagai volume perpindahan, bukan pengeluaran/],
+  ["Annual report defines net savings as deposits less withdrawals",/Tabungan adalah setoran dikurangi penarikan/],
   ["Telegram monthly report uses net savings",/Tabungan: <b>\$\{rp\(savingNet\(mt\)\)\}<\/b>/],
   ["PWA theme uses Grand Line colors",/theme-color" content="#071522"/],
   ["Firebase data path remains unchanged",/fin\/"\+user\.uid/],
