@@ -255,7 +255,7 @@ assert.match(html,/\.tw\{max-width:100%;overscroll-behavior-x:contain/,"Wide tab
 assert.match(html,/@media\(max-width:360px\)/,"Very narrow phones must receive a dedicated compact layout");
 assert.match(html,/\.bottom button\{min-height:44px\}/,"Mobile navigation controls must meet a comfortable touch target");
 console.log("PASS: Responsive layout, scrollable dialogs, and mobile touch targets");
-const shellMatch=sw.match(/const APP_SHELL = \[([\\s\\S]*?)\];/);
+const shellMatch=sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
 assert.ok(shellMatch,"Service worker must declare its offline app shell");
 const shellFiles=[...shellMatch[1].matchAll(/"([^"]+)"/g)].map(m=>m[1]);
 for(const asset of shellFiles){const path=asset==="./"?"index.html":asset.replace(/^\.\//,"");assert.ok(fs.existsSync(path),"PWA app-shell asset must exist: "+asset);}
