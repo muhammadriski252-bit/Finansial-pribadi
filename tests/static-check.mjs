@@ -77,8 +77,8 @@ const checks=[
   ["Firebase hides financial records after logout while preserving per-account recovery cache",/if\(!next\)\{[\s\S]*?fp-local-cache:\"\+owner[\s\S]*?S=norm\(\{\}\);try\{localStorage\.removeItem\(KEY\);localStorage\.removeItem\("fp-local-owner"\)/],
   ["Firebase reload restores only the cache owned by the signed-in UID",/if\(previous\|\|owner!==next\)\{[\s\S]*?fp-local-cache:\"\+next[\s\S]*?S=norm\(cached\|\|\{\}\)/],
   ["Firebase account switch restores the cache belonging to the destination UID",/if\(previous\|\|owner!==next\)\{[\s\S]*?fp-local-cache:\"\+next[\s\S]*?S=norm\(cached\|\|\{\}\)/],
-  ["Firebase same-UID reload preserves the current local cache",/else if\(localStorage\.getItem\("fp-local-owner"\)!==next\)\{S=norm\(\{\}\)/],
-  ["Firebase reload preserves local cache when owner UID already matches",/else if\(localStorage\.getItem\("fp-local-owner"\)!==next\)[\s\S]*?S=norm\(\{\}\)/],
+  ["Firebase same-UID reload preserves the current local cache",/if\(next!==previous\)\{[\s\S]*?if\(previous\|\|owner!==next\)\{/],
+  ["Firebase reload does not overwrite same-owner data before authentication restores it",/const previous=user\?\.uid\|\|null,next=u\?\.uid\|\|null,owner=localStorage\.getItem\("fp-local-owner"\)/],
   ["Firebase stores the last remote baseline per UID",/function rememberRemote\(\)[\s\S]*?fp-local-owner[\s\S]*?fp-cloud-base:/],
   ["Initial Firebase snapshot reapplies same-account offline edits",/const pending=remote\?changes\(\)\.u:cachedPending\(\)[\s\S]*?applyLocalPatch\(pending\)/],
 
