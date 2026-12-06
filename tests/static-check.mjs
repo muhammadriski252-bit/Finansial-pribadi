@@ -219,3 +219,7 @@ assert.match(html,/guard:guardRecord\(\(\)=>S\.accounts\.find\(x=>x\.id===a\?\.i
 assert.match(html,/guard:guardRecord\(\(\)=>S\.setup\.cats\.find\(x=>x\.type===type&&x\.name===c\?\.name\),c\)/,"Category edit and delete must guard against stale Firebase snapshots");
 assert.match(html,/guard:guardRecord\(\(\)=>S\[kind\]\.find\(y=>y\.id===x\?\.id\),x\)/,"Savings and debt edit/delete must guard against stale Firebase snapshots");
 console.log("PASS: Generic master-data forms reject stale edits and deletes");
+
+
+assert.match(html,/S=restored;if\(window\.fbPush&&!emptyDbBlocked\)window\.fbPush\(\);render\(\);toast\(emptyDbBlocked\?"Cadangan dipulihkan di perangkat\. Database Firebase akun ini masih kosong; data online belum diubah\."/,"Restoring a backup must not claim online sync when the empty-account safety lock blocks uploads");
+console.log("PASS: Backup restore reports local-only status while empty Firebase account is protected");
