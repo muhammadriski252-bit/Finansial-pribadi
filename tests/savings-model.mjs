@@ -296,3 +296,26 @@ assert.equal(sum(periodTotals("2026").filter(t=>t.type==="out")),100,"Annual exp
 assert.equal(sum(periodTotals("2026").filter(t=>t.type==="tf")),40,"Annual transfer volume remains separate");
 assert.equal(sum(periodTotals("2026").filter(t=>t.type==="sv_in")),20,"Annual savings movements remain separate from expenses");
 console.log("PASS: month and year period filters separate income, expenses, transfers, and savings");
+
+
+const annualStart=html.indexOf("const months=l=>",html.indexOf("function vAkum"));
+const annualEnd=html.indexOf("const monthsNet=",annualStart);
+assert.ok(annualStart>=0&&annualEnd>annualStart,"Annual report month aggregation must exist");
+const aggregateMonths=new Function("MN",html.slice(annualStart,annualEnd)+";return months;")([]);
+const annualRows=[
+ {date:"2026-01-02",amount:100,type:"in"},
+ {date:"2026-01-20",amount:40,type:"out"},
+ {date:"2026-06-12",amount:300,type:"in"},
+ {date:"2026-12-30",amount:70,type:"out"},
+ {date:"2025-12-30",amount:999,type:"in"}
+];
+const annualIncome=aggregateMonths(annualRows.filter(x=>x.type==="in"&&x.date.startsWith("2026")));
+const annualExpense=aggregateMonths(annualRows.filter(x=>x.type==="out"&&x.date.startsWith("2026")));
+assert.equal(annualIncome.length,12,"Annual report always has twelve month columns");
+assert.equal(annualIncome[0],100,"January income is assigned to January");
+assert.equal(annualIncome[5],300,"June income is assigned to June");
+assert.equal(annualIncome.reduce((a,b)=>a+b,0),400,"Annual income total equals the sum of its monthly columns");
+assert.equal(annualExpense[0],40,"January expense is assigned to January");
+assert.equal(annualExpense[11],70,"December expense is assigned to December");
+assert.equal(annualExpense.reduce((a,b)=>a+b,0),110,"Annual expense total equals the sum of its monthly columns");
+console.log("PASS: annual report month columns reconcile to yearly totals and exclude other years");
