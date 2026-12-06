@@ -391,7 +391,11 @@ function homeTop(){
 }
 function notices(){
   const m=today().slice(0,7),l=inPeriod(m),out=[];
-  for(const c of catsOf("out")){const b=budgetOf(c),v=sum(l.filter(t=>isExp(t)&&t.cat===c));if(b&&v>=.8*b)out.push([(v>=b?"🔴 ":"🟠 ")+"Anggaran "+c+": "+rp(v)+" dari "+rp(b),"budget"]);}
+  for(const c of catsOf("out")){
+    const categoryLimit=Number(S.budgets[c])||0;
+    if(categoryLimit>0){const v=sum(l.filter(t=>isExp(t)&&t.cat===c));if(v>=.8*categoryLimit)out.push([(v>=categoryLimit?"🔴 ":"🟠 ")+"Anggaran "+c+": "+rp(v)+" dari "+rp(categoryLimit),"budget"]);}
+    else for(const sub of subsOf("out",c)){const limit=Number(S.budgets[c+"|"+sub])||0;if(!limit)continue;const v=sum(l.filter(t=>isExp(t)&&t.cat===c&&t.sub===sub));if(v>=.8*limit)out.push([(v>=limit?"🔴 ":"🟠 ")+"Anggaran "+c+" · "+sub+": "+rp(v)+" dari "+rp(limit),"budget"]);}
+  }
   for(const a of S.accounts)if(bal(a.id)<0)out.push(["🔴 Saldo "+a.name+" minus: "+rp(bal(a.id)),"saldo"]);
   for(const d of S.debts)if(leftOf(d)>0&&d.note)out.push(["🏠 "+d.name+", sisa "+rp(leftOf(d))+". "+d.note,"debt"]);
   if(sum(l.filter(isExp))+savingNet(l)>sum(l.filter(isInc)))out.push(["🟠 Uang keluar bulan ini melebihi pemasukan","akum"]);
