@@ -235,7 +235,7 @@ function validBackup(d){
   if(!d.tx.every(x=>{
     if(!isObj(x)||typeof x.id!=="string"||!x.id.trim()||!["in","out","tf","sv_in","sv_out"].includes(x.type))return false;
     const date=String(x.date||""),stamp=Date.parse(date+"T00:00:00Z");
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==date)return false;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==date)return false;
     if(!finite(x.amount)||Number(x.amount)<=0||typeof x.acc!=="string"||!accountIds.has(x.acc))return false;
     if(x.type==="tf"&&(!x.to||!accountIds.has(x.to)||x.to===x.acc))return false;
     if((x.type==="sv_in"||x.type==="sv_out")&&!savingsIds.has(x.savingsId))return false;
