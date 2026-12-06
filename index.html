@@ -375,6 +375,12 @@ function catsOf(type){
   return l;
 }
 const subsOf=(type,cat)=>(S.setup.cats.find(c=>c.type===type&&c.name===cat)||{subs:[]}).subs;
+function validTxClassification(kind,cat,sub,categories,subcategories,old=null){
+  if(kind!=="in"&&kind!=="out")return true;
+  if(!categories.includes(cat))return false;
+  if(kind!=="out"||!sub)return true;
+  return subcategories.includes(sub)||!!(old&&old.cat===cat&&old.sub===sub);
+}
 const budgetOf=c=>S.budgets[c]||sum(subsOf("out",c),s=>S.budgets[c+"|"+s]);
 function budgetSpent(cat,list=S.tx){
   const expenses=list.filter(t=>isExp(t)&&t.cat===cat);
@@ -643,6 +649,8 @@ $("#fTx").addEventListener("submit",e=>{
   if(k==="save"&&!S.savings.some(x=>x.name===f.sub.value))return toast("Pilih target tabungan terlebih dahulu");
   const old=editing?S.tx.find(x=>x.id===editing):null;
   if(editing&&!old)return ($("#dTx").close(),toast("Transaksi sudah tidak ada"));if(editing&&JSON.stringify(old)!==editingSnapshot)return toast("Transaksi berubah di perangkat lain. Tutup lalu buka kembali sebelum mengedit.");
+  const validCategories=catsOf(k),validSubcategories=k==="out"?(f.cat.value==="Hutang"?S.debts.map(d=>d.name):subsOf("out",f.cat.value)):[];
+  if(!validTxClassification(k,f.cat.value,f.sub.value,validCategories,validSubcategories,old))return toast("Kategori atau sub-kategori tidak valid. Pilih ulang sebelum menyimpan.");
   if(k==="out"&&f.cat.value==="Hutang"){
     const debt=S.debts.find(d=>d.name===f.sub.value);
     if(!debt)return toast("Pilih nama hutang untuk pembayaran");
