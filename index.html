@@ -955,7 +955,7 @@ function listen(){
     // lalu dikirim sebagai patch sehingga perubahan Telegram lain tetap aman.
     applyLocalPatch(pending);
     if(Object.keys(pending).length)window.fbPush();
-    if(!S.accounts.length)S.accounts=[{id:uid(),name:"Tunai",opening:0}];
+    if(!S.accounts.length){S.accounts=[{id:uid(),name:"Tunai",opening:0}];window.fbPush&&window.fbPush();}
     try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
     render();
   },e=>{msg="Tidak bisa membaca database: "+e.message;paint();});
