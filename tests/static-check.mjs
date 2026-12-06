@@ -13,6 +13,7 @@ const checks=[
   ["Transaction form validates transfer destination",/Pocket tujuan tidak valid atau sama dengan pocket sumber/],
   ["Transaction form rejects unsupported transaction types",/Jenis transaksi tidak valid/],
   ["Firebase normalizes transaction types without defaulting unknown values to expense",/const type=normalizeTxType\(y\)/],
+  ["Firebase numeric sanitizer rejects non-finite values",/const num=v=>Number\.isFinite\(Number\(v\)\)\?Number\(v\):0/],
   ["Unknown Firebase transactions are visibly flagged for review",/t\.type==="unknown"\?"Perlu pemeriksaan"/],
   ["Transaction list can filter unknown types",/"Perlu pemeriksaan"\].map\(x=>chip/],
   ["Dashboard marks unknown transactions as review, not expense",/t\.type==="unknown"\?"unknown":"out"/],
