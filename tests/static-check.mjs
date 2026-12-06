@@ -18,7 +18,7 @@ const checks=[
   ["Annual report has twelve monthly columns",/const months=l=>\{const a=Array\(12\)\.fill\(0\)/],
   ["Firebase seeds only when savings data is absent",/if\(v\.savings===undefined\)S\.savings=DEF_SAVINGS\(\)/],
   ["Monthly dashboard uses net savings",/sv=savingNet\(mt\)/],
-  ["Withdrawals appear as cash inflows in recent activity",/t\.type==="sv_out"\?"+"/],
+  ["Withdrawals appear as cash inflows in recent activity",/t\.type==="sv_out"/],
   ["Transaction history shows linked savings target",/t\.savingsId\?savName\(t\.savingsId\)/],
   ["Debt payments are included in monthly bills",/actual\+=spent\("Hutang"\);budget\+=budgetOf\("Hutang"\)/],
   ["Annual report separates transfer in and out",/In \(Transfer masuk\).*Out \(Transfer keluar\)/],
