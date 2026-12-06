@@ -418,9 +418,10 @@ function vAkum(){
   const monthsNet=l=>{const a=Array(12).fill(0);for(const t of l)a[+t.date.slice(5,7)-1]+=savingDelta(t);return a;};
   const line=(name,l,cls)=>{const a=months(l);return row([name,rp(sum(a,x=>x)),...a.map(rp)],"",cls);};
   const block=(title,type,test)=>box(title,tbl(["Kategori","Total",...MN],[line("Total",yt.filter(test),"sum"),...catsOf(type).map(c=>line(esc(c),yt.filter(t=>test(t)&&t.cat===c)))]),"wide");
-  const I=months(yt.filter(isInc)),E=months(yt.filter(isExp)),V=monthsNet(yt.filter(isSave));
-  const arus=[["Income",I],["Expense",E],["Tabungan",V],["Sisa",I.map((v,i)=>v-E[i]-V[i])]].map(([n,a])=>[n,rp(sum(a,x=>x)),...a.map(rp)]);
-  return `${vDetail()}<div class="bar"><h2>Akumulasi data total</h2></div>${block("Income "+Y,"in",isInc)}${block("Expense "+Y,"out",isExp)}${box("Akumulasi arus kas "+Y,tbl(["Arus","Total",...MN],arus),"wide")}`;
+  const I=months(yt.filter(isInc)),E=months(yt.filter(isExp)),T=months(yt.filter(t=>t.type==="tf")),V=monthsNet(yt.filter(isSave));
+  const arus=[["Income",I],["Expense",E],["In (Transfer masuk)",T],["Out (Transfer keluar)",T],["Tabungan",V],["Sisa",I.map((v,i)=>v-E[i]-V[i])]].map(([n,a])=>[n,rp(sum(a,x=>x)),...a.map(rp)]);
+  const pockets=S.accounts.map((a,i)=>[String(i+1),esc(a.name),rp(bal(a.id))]);
+  return `${vDetail()}<div class="bar"><h2>Akumulasi data total</h2></div>${block("Income "+Y,"in",isInc)}${block("Expense "+Y,"out",isExp)}${box("Akumulasi arus kas "+Y,tbl(["Arus","Total",...MN],arus),"wide")}${box("Saldo seluruh pocket",tbl(["No","Pocket","Saldo"],pockets,["Total","",rp(cash())]),"wide")}`;
 }
 function vBudget(){
   const mt=inPeriod(period);
