@@ -24,7 +24,7 @@ function parseAmt(s){
             if(from.id===to.id)return{err:"Pocket asal dan tujuan harus berbeda."};
             return{type:"tf",amount,acc:from.id,to:to.id,desc:(transfer[4]||"Transfer antar pocket").trim(),cat:"Transfer"};
           }
-          const m=t.match(/^\\/?(keluar|masuk|beli|\\+|-)\\s*(.+)$/is);if(!m)return null;
+          const m=t.match(/^\/?(keluar|masuk|beli|\+|-)\s*(.+)$/is);if(!m)return null;
             const type=(m[1].toLowerCase()==="masuk"||m[1]==="+")?"in":"out";let rest=m[2].trim();
               const am=rest.match(/^(\d[\d.,]*\s*(?:rb|ribu|k|jt|juta)?)(?=\s|$)/i);
                 if(!am)return{err:"Nominal tidak terbaca. Contoh: keluar 25rb makan siang"};
