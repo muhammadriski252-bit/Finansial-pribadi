@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 const html=fs.readFileSync("index.html","utf8");
+const sw=fs.readFileSync("sw.js","utf8");
 const checks=[
   ["Dedicated deposit option",/value="sv_in">Setor tabungan/],
   ["Dedicated withdrawal option",/value="sv_out">Tarik tabungan/],
@@ -23,7 +24,9 @@ const checks=[
   ["Debt payments are included in monthly bills",/actual\+=spent\("Hutang"\);budget\+=budgetOf\("Hutang"\)/],
   ["Annual report separates transfer in and out",/In \(Transfer masuk\).*Out \(Transfer keluar\)/],
   ["Annual report includes pocket balances",/Saldo seluruh pocket/],
-  ["Debt repayment progress is shown",/Math\.round\(paidOf\(d\)\/d\.remaining\*100\)/]
+  ["Debt repayment progress is shown",/Math\.round\(paidOf\(d\)\/d\.remaining\*100\)/],
+  ["PWA service worker is registered",/navigator\.serviceWorker\.register\("\.\/sw\.js"/],
+  ["PWA uses a versioned offline shell",/grand-line-finance-v2/]
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
 const appStart=html.indexOf('"use strict";');
@@ -32,4 +35,6 @@ const appEnd=html.indexOf("</script>",appStart);
 assert.ok(appEnd>appStart,"Application script must close");
 assert.doesNotThrow(()=>new Function(html.slice(appStart,appEnd)),"Application JavaScript must parse");
 console.log("PASS: Application JavaScript syntax");
+assert.doesNotThrow(()=>new Function(sw),"Service worker JavaScript must parse");
+console.log("PASS: Service worker JavaScript syntax");
 console.log("All static checks passed.");
