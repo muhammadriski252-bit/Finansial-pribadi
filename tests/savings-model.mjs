@@ -190,5 +190,30 @@ budgetState.budgets.Harian=200_000;
 assert.equal(budgetModel.budgetSpent("Harian"),270_000,"A category-wide limit takes priority and tracks all category spending");
 console.log("PASS: monthly budget usage respects subcategory limits and category-wide priority");
 
+const reconciliationState={
+ accounts:[{id:"cash",opening:2_000_000},{id:"bank",opening:500_000}],
+ savings:[{id:"goal",name:"Dana Darurat",current:300_000}],
+ debts:[{id:"loan",name:"KPR",remaining:1_000_000}],
+ tx:[]
+};
+const reconciliation=build(reconciliationState,sum);
+const debtTotal=()=>sum(reconciliationState.debts,d=>reconciliation.leftOf(d));
+const netWorth=()=>reconciliation.bal("cash")+reconciliation.bal("bank")+reconciliation.totalSav()-debtTotal();
+const initialWorth=netWorth();
+reconciliationState.tx.push({id:"repay",type:"out",cat:"Hutang",sub:"KPR",acc:"cash",amount:125_000});
+assert.equal(reconciliation.bal("cash"),1_875_000,"Debt repayment decreases cash once");
+assert.equal(debtTotal(),875_000,"Debt repayment decreases outstanding debt by the same amount");
+assert.equal(netWorth(),initialWorth,"Debt repayment alone does not create a second net-worth loss");
+assert.equal(reconciliation.isExp(reconciliationState.tx[0]),true,"Debt repayment remains visible as an expense in cash-flow reporting");
+reconciliationState.tx[0].amount=75_000;
+assert.equal(reconciliation.bal("cash"),1_925_000,"Editing debt repayment restores the changed cash amount");
+assert.equal(debtTotal(),925_000,"Editing debt repayment recalculates outstanding debt");
+assert.equal(netWorth(),initialWorth,"Editing debt repayment preserves net worth");
+reconciliationState.tx=[];
+assert.equal(debtTotal(),1_000_000,"Deleting debt repayment restores original outstanding debt");
+assert.equal(netWorth(),initialWorth,"Deleting debt repayment restores cash and debt consistently");
+console.log("PASS: debt repayment cash-flow, outstanding balance, edit/delete, and net-worth reconciliation");
+
+
 
 
