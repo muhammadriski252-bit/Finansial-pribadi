@@ -648,7 +648,7 @@ const acts={
   bell:()=>{const n=notices();info("Notifikasi",n.length?n.map(([t,k])=>`<button data-tab="${k}" data-close style="text-align:left;border-radius:14px">${esc(t)}</button>`).join(""):'<p class="mut">Tidak ada peringatan.</p>');},
   profile:()=>info("Profil",`<p>${window.fbEmail?"Masuk sebagai <b>"+esc(window.fbEmail())+"</b>":"Belum masuk dengan Google."}</p><button class="pri" data-tab="set" data-close>Buka Pengaturan</button>`),
   addTx:()=>openTx(),editTx:id=>openTx(id),
-  delTx:id=>{if(!confirm("Hapus transaksi ini?"))return;S.tx=S.tx.filter(x=>x.id!==id);save();render();toast("Transaksi dihapus");},
+  delTx:id=>openTx(id),
   filt:id=>{filt.type=id;render();},
   addAcc:()=>accForm(),editAcc:id=>accForm(S.accounts.find(a=>a.id===id)),
   addCat:type=>catForm(type),editCat:i=>catForm(S.setup.cats[i].type,S.setup.cats[i]),
