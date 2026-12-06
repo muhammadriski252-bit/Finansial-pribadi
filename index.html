@@ -226,8 +226,9 @@ function norm(r){
   const d={accounts:[],tx:[],savings:[],debts:[],budgets:{},setup:{},tg:{token:"",chat:"",notifyTx:true,notifyBudget:true}};
   const o={...d,...src,
     accounts:rows(src.accounts).map(a=>({...a,opening:Number(a.opening??0)})),tx:rows(src.tx).map(t=>({...t,amount:Number(t.amount??0)})),
-    savings:Object.prototype.hasOwnProperty.call(src,"savings")?rows(src.savings):DEF_SAVINGS(),
-    debts:rows(src.debts),budgets:obj(src.budgets),
+    savings:(Object.prototype.hasOwnProperty.call(src,"savings")?rows(src.savings):DEF_SAVINGS()).map(x=>({...x,target:Number(x.target??0),current:Number(x.current??0)})),
+    debts:rows(src.debts).map(x=>({...x,remaining:Number(x.remaining??0)})),
+    budgets:Object.fromEntries(Object.entries(obj(src.budgets)).map(([k,v])=>[k,Number(v??0)])),
     tg:{...d.tg,...obj(src.tg)},setup:{...obj(src.setup)}};
   o.setup.cats=o.setup.cats?fixCats(o.setup.cats):DEF_CATS();
   if(!o.accounts.length)o.accounts=["Cash","BCA","BRI","Mandiri","BNI","CIMB","BSI","OVO","GoPay","DANA","ShopeePay"].map(n=>({id:uid(),name:n,opening:0}));
