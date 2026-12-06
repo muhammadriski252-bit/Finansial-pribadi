@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 620">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1689cf"/><stop offset=".55" stop-color="#56c6ef"/><stop offset="1" stop-color="#e9d69b"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#0879b5"/><stop offset="1" stop-color="#06284a"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#f2ce83"/><stop offset=".45" stop-color="#b97938"/><stop offset="1" stop-color="#63351d"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1800" height="620" fill="url(#sky)"/>
+<circle cx="1420" cy="120" r="76" fill="#ffe8a4" opacity=".8"/>
+<g fill="#fff" opacity=".65"><path d="M120 145q30-65 90-15 55-80 115 5 70-10 80 55H95q-20-25 25-45M1050 90q35-55 80-8 50-75 105 8 65-5 70 55H1020q-15-30 30-55"/></g>
+<path d="M0 380q180-80 360 0t360 0 360 0 360 0 360 0v240H0z" fill="url(#sea)"/>
+<g fill="none" stroke="#5ed3ee" stroke-width="12" opacity=".55"><path d="M0 425q110-45 220 0t220 0 220 0 220 0 220 0 220 0 220 0 220 0"/><path d="M0 500q130-38 260 0t260 0 260 0 260 0 260 0 260 0 260 0"/></g>
+<g transform="translate(690 90)">
+ <path d="M60 330h520l-70 85H150z" fill="#5d2c1a" stroke="#f0c77a" stroke-width="12"/>
+ <path d="M115 330q180 55 390 0" fill="none" stroke="#f6d28c" stroke-width="9"/>
+ <path d="M300 20v310M420 70v260" stroke="#63351d" stroke-width="18"/>
+ <path d="M300 35L85 270h215z" fill="#fff0c8" stroke="#7d4322" stroke-width="8"/>
+ <path d="M420 85L570 270H420z" fill="#f6dba2" stroke="#7d4322" stroke-width="8"/>
+ <path d="M310 45L560 180H310z" fill="#b93432" stroke="#f2d08b" stroke-width="7"/>
+ <path d="M285 35l35-30 35 30-35 30z" fill="#f3d078"/>
+ <path d="M450 130l45-45 45 45-45 45z" fill="#f7e7c6"/>
+ <path d="M120 285h340" stroke="#e7bb67" stroke-width="12"/>
+ <circle cx="330" cy="360" r="32" fill="#e8bd62" stroke="#512b1b" stroke-width="8"/>
+ <path d="M315 355q15-25 30 0M315 372q15 10 30 0" fill="none" stroke="#512b1b" stroke-width="7"/>
+</g>
+<g transform="translate(1470 330)" opacity=".8"><circle r="100" fill="#f3d59b" stroke="#6d3d22" stroke-width="12"/><circle r="78" fill="none" stroke="#9b5a2e" stroke-width="5" stroke-dasharray="7 8"/><path d="M0-78L18-12 78 0 18 18 0 78-18 18-78 0-18-12z" fill="#9b342e"/><circle r="16" fill="#f6e4b9"/></g>
+<path d="M0 575q260-60 520 0t520 0 520 0 520 0" fill="none" stroke="#8ee6f7" stroke-width="18" opacity=".45"/>
+</svg>
