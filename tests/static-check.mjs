@@ -209,6 +209,10 @@ const pendingForOther=makeCachedPending({uid:"uid-b"},cacheStorage,()=>localCach
 assert.deepEqual(pendingForOther,{},"Offline changes from one Google account must never be restored into another account");
 console.log("PASS: Same-account offline recovery and cross-account cache isolation");
 
+assert.match(html,/if\(!S\.accounts\.length\)\{S\.accounts=\[\{id:uid\(\),name:"Tunai",opening:0\}\];window\.fbPush&&window\.fbPush\(\);\}/,"A fallback pocket created for a non-empty legacy Firebase database must be synced online");
+console.log("PASS: Legacy Firebase accounts receive a persisted fallback pocket");
+
+
 
 assert.match(html,/@media\(max-width:600px\)\{\.datechip\{display:none\}#status\{display:inline/,"Mobile layout must keep Firebase sync status visible");
 console.log("PASS: Mobile Firebase sync status remains visible");
