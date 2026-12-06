@@ -248,7 +248,7 @@ console.log("All static checks passed.");
 
 
 const dateStart=html.indexOf("function validTxDate(date){");
-const dateEnd=html.indexOf("\\nfunction parseAmt(s){",dateStart);
+const dateEnd=html.indexOf("\nfunction parseAmt(s){",dateStart);
 assert.ok(dateStart>=0&&dateEnd>dateStart,"Transaction date validator must exist");
 const validTxDate=new Function(html.slice(dateStart,dateEnd)+";return validTxDate;")();
 assert.equal(validTxDate("2026-12-06"),true,"A real calendar date must be accepted");
