@@ -228,7 +228,7 @@ function validBackup(d){
   const finite=(v,def=0)=>Number.isFinite(Number(v??def));
   if(!isObj(d)||!Array.isArray(d.accounts)||!Array.isArray(d.tx))return false;
   if(!d.accounts.every(a=>isObj(a)&&typeof a.id==="string"&&a.id.trim()&&typeof a.name==="string"&&a.name.trim()&&finite(a.opening)))return false;
-  if(!d.tx.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&["in","out","tf","sv_in","sv_out"].includes(x.type)&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.date||""))&&finite(x.amount)&&Number(x.amount)>=0&&typeof x.acc==="string"&&x.acc.trim()))return false;
+  if(!d.tx.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&["in","out","tf","sv_in","sv_out"].includes(x.type)&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||""))&&finite(x.amount)&&Number(x.amount)>=0&&typeof x.acc==="string"&&x.acc.trim()))return false;
   if(d.savings!==undefined&&(!Array.isArray(d.savings)||!d.savings.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.target)&&finite(x.current))))return false;
   if(d.debts!==undefined&&(!Array.isArray(d.debts)||!d.debts.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.remaining))))return false;
   if(d.budgets!==undefined&&(!isObj(d.budgets)||!Object.values(d.budgets).every(v=>finite(v)&&Number(v)>=0)))return false;
