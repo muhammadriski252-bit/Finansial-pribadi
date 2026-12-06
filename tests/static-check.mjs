@@ -16,7 +16,10 @@ const checks=[
   ["PDF savings goals are preconfigured",/DEF_SAVINGS=\(\)=>\["Umrah","Haji","Rumah","Dana Darurat"\]/],
   ["Debt subcategories follow the reference",/subs:\["KPR","Pinjaman Lainnya","Hutang Lain"\]/],
   ["Annual report has twelve monthly columns",/const months=l=>\{const a=Array\(12\)\.fill\(0\)/],
-  ["Firebase seeds only when savings data is absent",/if\(v\.savings===undefined\)S\.savings=DEF_SAVINGS\(\)/]
+  ["Firebase seeds only when savings data is absent",/if\(v\.savings===undefined\)S\.savings=DEF_SAVINGS\(\)/],
+  ["Monthly dashboard uses net savings",/sv=savingNet\(mt\)/],
+  ["Withdrawals appear as cash inflows in recent activity",/t\.type==="sv_out"\?"+"/],
+  ["Transaction history shows linked savings target",/t\.savingsId\?savName\(t\.savingsId\)/]
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
 const appStart=html.indexOf('"use strict";');
