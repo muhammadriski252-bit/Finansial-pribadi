@@ -225,7 +225,7 @@ function norm(r){
   const rows=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==="object"&&!Array.isArray(x)):[];
   const d={accounts:[],tx:[],savings:[],debts:[],budgets:{},setup:{},tg:{token:"",chat:"",notifyTx:true,notifyBudget:true}};
   const o={...d,...src,
-    accounts:rows(src.accounts),tx:rows(src.tx),
+    accounts:rows(src.accounts).map(a=>({...a,opening:Number(a.opening??0)})),tx:rows(src.tx).map(t=>({...t,amount:Number(t.amount??0)})),
     savings:Object.prototype.hasOwnProperty.call(src,"savings")?rows(src.savings):DEF_SAVINGS(),
     debts:rows(src.debts),budgets:obj(src.budgets),
     tg:{...d.tg,...obj(src.tg)},setup:{...obj(src.setup)}};
