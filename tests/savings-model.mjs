@@ -48,6 +48,14 @@ assert.equal(m.bal("cash")+m.bal("bank"),cashBeforeTransfer+bankBeforeTransfer,"
 assert.equal(net(),worthBeforeTransfer,"Transfer preserves net worth");
 assert.equal(m.isExp(state.tx.at(-1)),false,"Transfer is not counted as an expense");
 console.log("PASS: transfer debits source, credits destination, and preserves total cash and net worth");
+const beforeUnknownCash=m.bal("cash"),beforeUnknownSavings=m.totalSav(),beforeUnknownNet=net();
+state.tx.push({id:"unknown",type:"unknown",sourceType:"mystery_type",acc:"cash",amount:123_000,cat:"Data lama"});
+assert.equal(m.bal("cash"),beforeUnknownCash,"Unknown transaction type must not change pocket balance");
+assert.equal(m.totalSav(),beforeUnknownSavings,"Unknown transaction type must not change savings");
+assert.equal(net(),beforeUnknownNet,"Unknown transaction type must not change net worth");
+assert.equal(m.isExp(state.tx.at(-1)),false,"Unknown transaction type must not count as expense");
+assert.equal(m.isInc(state.tx.at(-1)),false,"Unknown transaction type must not count as income");
+console.log("PASS: unknown transaction types are excluded from financial totals until reviewed");
 
 const normStart=html.indexOf("const DEF_CATS=");
 const normEnd=html.indexOf("function load(){",normStart);
