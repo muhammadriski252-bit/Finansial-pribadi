@@ -150,6 +150,46 @@ dialog{background:#102536;border-color:#d9b66a66}
 @media(min-width:1000px){.crew-strip{margin-left:16px;margin-right:16px}}
 @media(max-width:600px){.hero{height:250px}.hero div{left:16px;top:18px}.crew-strip{margin-left:4px;margin-right:4px}.crew-strip span{font-size:9px}}
 
+
+/* Responsive and accessible finishing pass */
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+button,[role="button"]{touch-action:manipulation}
+button:disabled,input:disabled,select:disabled{opacity:.58;cursor:not-allowed}
+.tw{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tw:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+table{min-width:max-content}
+dialog{max-height:min(88dvh,820px);overflow-y:auto;overscroll-behavior:contain}
+.dlg{min-height:0}
+.dlg .row{position:sticky;bottom:-20px;padding:10px 0 0;background:linear-gradient(0deg,var(--card) 78%,transparent);z-index:1}
+.bar{min-width:0}
+.bar select,.bar input{max-width:100%;min-width:0}
+.chips{min-width:0}
+.stat,.box,.grid>*{min-width:0}
+@media(max-width:600px){
+  main{padding:10px 10px calc(112px + env(safe-area-inset-bottom,0px))}
+  .top{padding:8px 10px;gap:6px}
+  .top h1{font-size:15px}
+  .bar{gap:8px}
+  .bar h2{font-size:17px;min-width:0}
+  .bar select,.bar input{flex:1 1 130px;width:100%}
+  input,select,textarea{font-size:16px}
+  .dlg{padding:16px}
+  .dlg .row{gap:6px}
+  .dlg .row button{flex:1 1 auto}
+  .bottom{left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  .bottom button{min-height:44px}
+  #toast{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:360px){
+  .status{max-width:78px}
+  .round{width:36px;height:36px}
+  .stats{gap:7px}
+  .stat{padding:11px}
+  .stat b{font-size:15px}
+  .bottom button{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
