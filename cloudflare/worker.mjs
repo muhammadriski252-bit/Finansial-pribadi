@@ -85,7 +85,10 @@ async function load(env){
                                                                       const line=(d,t)=>`${t.type==="in"?"🟢 Masuk":t.type==="out"&&t.cat==="Tabungan"?"🏦 Setor tabungan":t.type==="out"?"🔴 Keluar":t.type==="tf"?"🔁 Transfer":t.type==="sv_in"?"🏦 Setor tabungan":"🏦 Tarik tabungan"} <b>${rp(t.amount)}</b>, ${esc(t.desc||t.cat)} (${esc(t.cat)}, ${esc(accName(d,t.acc))}${t.savingsId?" • "+esc(savName(d,t.savingsId)):""}${t.type==="tf"?" ke "+esc(accName(d,t.to)):""})`;
                                                                       function latestTelegramTx(d){return d.tx.map((t,i)=>({t,i})).filter(x=>x.t.src==="telegram").sort((a,b)=>(Number(b.t.createdAt)||Date.parse(b.t.date)||0)-(Number(a.t.createdAt)||Date.parse(a.t.date)||0)||b.i-a.i)[0]?.t||null;}
                                                                       function budgetRows(d,ym){
-                                                                        return Object.entries(d.bud||{}).filter(([,limit])=>+limit>0).map(([key,limit])=>{
+                                                                        return Object.entries(d.bud||{}).filter(([key,limit])=>{
+                                                                          const [cat,sub]=key.split("|");
+                                                                          return +limit>0&&cat!=="Tabungan"&&(!sub||!(+d.bud[cat]>0));
+                                                                        }).map(([key,limit])=>{
                                                                           const [cat,sub]=key.split("|"),rows=d.tx.filter(t=>t.type==="out"&&t.cat===cat&&t.cat!=="Tabungan"&&t.date.startsWith(ym)&&(!sub||t.sub===sub));
                                                                           const actual=rows.reduce((n,t)=>n+(+t.amount||0),0);
                                                                           return{key,cat,sub,limit:+limit,actual,label:sub?cat+" · "+sub:cat};
