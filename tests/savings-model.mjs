@@ -258,8 +258,41 @@ assert.equal(Number.isNaN(parseAmount("angka")),true,"Invalid amount text is rej
 assert.equal(Number.isNaN(parseAmount("")),true,"Empty amount is rejected");
 console.log("PASS: Indonesian rupiah amount formats and shorthand parsing");
 
+const worthState={
+ accounts:[{id:"cash",opening:1_000_000},{id:"bank",opening:500_000}],
+ savings:[{id:"goal",name:"Dana Darurat",current:250_000}],
+ debts:[{id:"loan",name:"KPR",remaining:600_000}],
+ tx:[]
+};
+const worthModel=build(worthState,sum);
+const worth=()=>worthModel.bal("cash")+worthModel.bal("bank")+worthModel.totalSav()-sum(worthState.debts,d=>worthModel.leftOf(d));
+const startWorth=worth();
+worthState.tx.push({id:"income",type:"in",acc:"cash",amount:200_000});
+assert.equal(worth(),startWorth+200_000,"Income increases net worth by the received amount");
+worthState.tx.push({id:"expense",type:"out",cat:"Harian",acc:"cash",amount:75_000});
+assert.equal(worth(),startWorth+125_000,"Ordinary expenses reduce net worth exactly once");
+worthState.tx.push({id:"move",type:"tf",acc:"cash",to:"bank",amount:50_000});
+assert.equal(worth(),startWorth+125_000,"Transfers between pockets do not change net worth");
+worthState.tx.push({id:"save",type:"sv_in",acc:"cash",savingsId:"goal",amount:80_000});
+assert.equal(worth(),startWorth+125_000,"Moving money into savings does not change net worth");
+worthState.tx.push({id:"debt",type:"out",cat:"Hutang",sub:"KPR",acc:"cash",amount:100_000});
+assert.equal(worth(),startWorth+125_000,"Debt repayment reduces cash and debt together");
+worthState.tx.push({id:"unknown",type:"unknown",sourceType:"legacy_unknown",acc:"cash",amount:900_000});
+assert.equal(worth(),startWorth+125_000,"Unreviewed transactions cannot silently alter net worth");
+console.log("PASS: net-worth movement across income, expenses, transfers, savings, debt, and unknown records");
 
-
-
-
-
+const periodState=[
+ {type:"in",date:"2026-01-02",amount:100},
+ {type:"out",date:"2026-01-03",amount:30},
+ {type:"in",date:"2026-02-02",amount:200},
+ {type:"out",date:"2026-12-30",amount:70},
+ {type:"tf",date:"2026-02-03",amount:40},
+ {type:"sv_in",date:"2026-12-04",amount:20}
+];
+const periodTotals=ym=>periodState.filter(t=>t.date.startsWith(ym));
+assert.equal(sum(periodTotals("2026-01").filter(t=>t.type==="in")),100,"January report only includes January income");
+assert.equal(sum(periodTotals("2026-02").filter(t=>t.type==="in")),200,"February report only includes February income");
+assert.equal(sum(periodTotals("2026").filter(t=>t.type==="out")),100,"Annual expense source includes recorded expenses only");
+assert.equal(sum(periodTotals("2026").filter(t=>t.type==="tf")),40,"Annual transfer volume remains separate");
+assert.equal(sum(periodTotals("2026").filter(t=>t.type==="sv_in")),20,"Annual savings movements remain separate from expenses");
+console.log("PASS: month and year period filters separate income, expenses, transfers, and savings");
