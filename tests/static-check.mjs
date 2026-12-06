@@ -11,6 +11,7 @@ const checks=[
   ["Transaction form validates real calendar dates",/Tanggal transaksi tidak valid/],
   ["Transaction form requires an existing source pocket",/Pocket sumber tidak ditemukan/],
   ["Transaction form validates transfer destination",/Pocket tujuan tidak valid atau sama dengan pocket sumber/],
+  ["Transfer cannot exceed available source-pocket balance",/if\(k==="tf"&&amount>bal\(f\.acc\.value\)-accountDelta\(old,f\.acc\.value\)\)return toast\("Saldo pocket sumber tidak mencukupi untuk transfer ini"\)/],
   ["Transaction form rejects unsupported transaction types",/Jenis transaksi tidak valid/],
   ["Firebase normalizes transaction types without defaulting unknown values to expense",/const type=normalizeTxType\(y\)/],
   ["Firebase numeric sanitizer rejects non-finite values",/const num=v=>Number\.isFinite\(Number\(v\)\)\?Number\(v\):0/],
