@@ -18,6 +18,10 @@ const checks=[
   ["Firebase sync merges only changed paths after write",/remote=patchSnapshot\(remote,u\)/],
   ["Empty Firebase account blocks automatic local upload",/if\(!v\)\{[\s\S]*?emptyDbBlocked=true[\s\S]*?return;\s*\}\s*emptyDbBlocked=false/],
   ["Firebase push respects empty-account safety block",/window\.fbPush=\(\)=>\{if\(!db\|\|!user\|\|!remote\|\|emptyDbBlocked\)return/],
+  ["Firebase restores offline edits only for their original UID",/function cachedPending\(\)[\s\S]*?fp-local-owner[\s\S]*?fp-cloud-base:/],
+  ["Firebase stores the last remote baseline per UID",/function rememberRemote\(\)[\s\S]*?fp-local-owner[\s\S]*?fp-cloud-base:/],
+  ["Initial Firebase snapshot reapplies same-account offline edits",/const pending=remote\?changes\(\)\.u:cachedPending\(\)[\s\S]*?applyLocalPatch\(pending\)/],
+
 
     ["Local storage key remains unchanged",/finansial-pribadi-v2/],
   ["Restore preserves current Telegram settings",/S=norm\(\{\.\.\.d,tg:S\.tg\}\)/],
