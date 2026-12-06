@@ -1,4 +1,4 @@
-const CACHE_NAME = "grand-line-finance-v10";
+const CACHE_NAME = "grand-line-finance-v11";
 const APP_SHELL = [
   "./",
   "./index.html",
