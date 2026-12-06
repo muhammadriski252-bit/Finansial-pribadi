@@ -212,6 +212,22 @@ dialog{max-height:min(88dvh,820px);overflow-y:auto;overscroll-behavior:contain}
   .grid>.box:nth-child(3){grid-column:auto}
 }
 
+
+/* Corrective tablet/mobile layout: the screenshot viewport is wider than 699px */
+@media(max-width:1100px){
+  .hero{height:220px;min-height:220px;margin-bottom:-22px}
+  .hero::before{content:"⛵";display:block;position:absolute;right:4%;bottom:3%;z-index:1;font-size:clamp(100px,16vw,170px);line-height:1;color:#e8bd62;opacity:.24;filter:drop-shadow(0 10px 18px #0009);pointer-events:none}
+  .hero div{max-width:82%}
+  .crew-strip{margin:-18px 8px 14px}
+  .grid{grid-template-columns:minmax(0,1fr)!important}
+  .grid>.box{width:100%;min-width:0}
+}
+@media(max-width:520px){
+  .hero{height:205px;min-height:205px}
+  .hero b{font-size:clamp(21px,6vw,29px)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body>
