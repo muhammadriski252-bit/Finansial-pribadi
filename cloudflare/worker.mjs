@@ -1,0 +1,121 @@
+// Bot Telegram 24 jam untuk Finansial Pribadi (Cloudflare Worker + Firebase Realtime Database)
+const CO=["Makanan","Transportasi","Belanja","Tagihan","Kesehatan","Hiburan","Pendidikan","Lainnya"],CI=["Gaji","Bonus","Usaha","Lainnya"];
+const KW={Makanan:["makan","kopi","minum","bakso","nasi","sarapan","lunch","snack","warung","resto","jajan"],Transportasi:["bensin","ojek","grab","gojek","parkir","tol","bus","kereta","angkot","taksi"],Belanja:["belanja","baju","sepatu","shopee","tokopedia","market","indomaret","alfamart"],Tagihan:["listrik","pulsa","internet","wifi","token","cicilan","sewa","kos","pdam","air"],Kesehatan:["obat","dokter","apotek","klinik","vitamin"],Hiburan:["nonton","game","netflix","spotify","bioskop","wisata"],Pendidikan:["buku","kursus","spp","kuliah","les"],Gaji:["gaji"],Bonus:["bonus","thr"],Usaha:["jual","usaha","omzet"]};
+const rp=n=>(n<0?"-":"")+"Rp "+Math.round(Math.abs(n)).toLocaleString("id-ID");
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const today=env=>new Date(Date.now()+(+env.TZ_OFFSET||8)*36e5).toISOString().slice(0,10);
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const b64u=s=>s.replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+
+function parseAmt(s){
+  s=String(s).trim().toLowerCase();
+    const m=s.match(/^(\d+(?:[.,]\d+)*)\s*(rb|ribu|k|jt|juta)?$/);if(!m)return NaN;
+      if(m[2])return Math.round(parseFloat(m[1].replace(",","."))*(/^(jt|juta)$/.test(m[2])?1e6:1e3));
+        return parseInt(m[1].replace(/[.,]/g,""),10);
+        }
+        function guessCat(text,type){const low=" "+text.toLowerCase()+" ";for(const c of type==="in"?CI:CO)if((KW[c]||[]).some(k=>low.includes(k)))return c;return "Lainnya";}
+        function parseTx(t,accs){
+          const m=t.match(/^\/?(keluar|masuk|beli|\+|-)\s*(.+)$/is);if(!m)return null;
+            const type=(m[1].toLowerCase()==="masuk"||m[1]==="+")?"in":"out";let rest=m[2].trim();
+              const am=rest.match(/^(\d[\d.,]*\s*(?:rb|ribu|k|jt|juta)?)(?=\s|$)/i);
+                if(!am)return{err:"Nominal tidak terbaca. Contoh: keluar 25rb makan siang"};
+                  const amount=parseAmt(am[1]);if(!(amount>0))return{err:"Nominal tidak valid."};
+                    rest=rest.slice(am[0].length);let acc=accs[0];
+                      const at=rest.match(/(^|\s)@(\S+)/);
+                        if(at){const k=at[2].toLowerCase().replace(/[^a-z0-9]/g,"");
+                            const f=accs.find(a=>a.name.toLowerCase().replace(/[^a-z0-9]/g,"").startsWith(k));
+                                if(!f)return{err:"Akun tidak ditemukan. Akun yang ada: "+accs.map(a=>esc(a.name)).join(", ")};
+                                    acc=f;rest=rest.replace(at[0],"");}
+                                      let cat=null;const ht=rest.match(/(^|\s)#(\S+)/);
+                                        if(ht){cat=(type==="in"?CI:CO).find(c=>c.toLowerCase().startsWith(ht[2].toLowerCase()))||null;rest=rest.replace(ht[0],"");}
+                                          rest=rest.trim();return{type,amount,acc:acc.id,desc:rest,cat:cat||guessCat(rest,type)};
+                                          }
+
+                                          // --- akses Firebase Realtime Database dengan service account ---
+                                          async function token(env){
+                                            const sa=JSON.parse(env.SERVICE_ACCOUNT),now=Math.floor(Date.now()/1000);
+                                              const b=o=>b64u(btoa(JSON.stringify(o)));
+                                                const head=b({alg:"RS256",typ:"JWT"}),claim=b({iss:sa.client_email,scope:"https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600});
+                                                  const pem=sa.private_key.replace(/-----[^-]+-----|\s/g,"");
+                                                    const key=await crypto.subtle.importKey("pkcs8",Uint8Array.from(atob(pem),c=>c.charCodeAt(0)),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+                                                      const sig=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(head+"."+claim)));
+                                                        const jwt=head+"."+claim+"."+b64u(btoa(String.fromCharCode(...sig)));
+                                                          const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion="+jwt});
+                                                            return (await r.json()).access_token;
+                                                            }
+                                                            async function load(env){
+                                                              const tok=await token(env);
+                                                                const db=(p,method="GET",body)=>fetch(`${env.DB_URL}/fin/${env.OWNER_UID}${p}.json?access_token=${tok}`,{method,body:body===undefined?undefined:JSON.stringify(body)}).then(r=>r.json());
+                                                                  const v=(await db(""))||{},arr=o=>Object.values(o||{});
+                                                                    return{db,accs:arr(v.accounts),tx:arr(v.tx),savings:arr(v.savings),debts:arr(v.debts),bud:v.budgets||{}};
+                                                                    }
+
+                                                                    // --- perhitungan ---
+                                                                    function bal(d,id){const a=d.accs.find(x=>x.id===id);let b=a?+a.opening||0:0;
+                                                                      for(const t of d.tx){if(t.type==="in"&&t.acc===id)b+=t.amount;else if(t.type==="out"&&t.acc===id)b-=t.amount;else if(t.type==="tf"){if(t.acc===id)b-=t.amount;if(t.to===id)b+=t.amount;}else if(t.type==="sv_in"&&t.acc===id)b-=t.amount;else if(t.type==="sv_out"&&t.acc===id)b+=t.amount;}return b;}
+                                                                      const accName=(d,id)=>(d.accs.find(a=>a.id===id)||{name:"?"}).name;
+                                                                      const savName=(d,id)=>(d.savings.find(a=>a.id===id)||{name:"Tabungan"}).name;
+                                                                      const savBalance=(d,s)=>((+s.current||0)+d.tx.filter(t=>t.savingsId===s.id).reduce((n,t)=>n+(t.type==="sv_in"?(+t.amount||0):t.type==="sv_out"?-(+t.amount||0):0),0));
+                                                                      const totalSav=d=>d.savings.reduce((n,s)=>n+savBalance(d,s),0);
+                                                                      const sum=(l,ty)=>l.filter(t=>t.type===ty).reduce((s,t)=>s+t.amount,0);
+                                                                      function spent(d,ym){const o={};for(const t of d.tx)if(t.type==="out"&&t.date.startsWith(ym))o[t.cat]=(o[t.cat]||0)+t.amount;return o;}
+                                                                      const saldoText=d=>d.accs.map(a=>`${esc(a.name)}: <b>${rp(bal(d,a.id))}</b>`).join("\n")+`\nTotal akun: <b>${rp(d.accs.reduce((s,a)=>s+bal(d,a.id),0))}</b>\nTotal tabungan: <b>${rp(totalSav(d))}</b>`;
+                                                                      const line=(d,t)=>`${t.type==="in"?"🟢 Masuk":t.type==="out"?"🔴 Keluar":t.type==="tf"?"🔁 Transfer":t.type==="sv_in"?"🏦 Setor tabungan":"🏦 Tarik tabungan"} <b>${rp(t.amount)}</b>, ${esc(t.desc||t.cat)} (${esc(t.cat)}, ${esc(accName(d,t.acc))}${t.savingsId?" • "+esc(savName(d,t.savingsId)):""}${t.type==="tf"?" ke "+esc(accName(d,t.to)):""})`;
+                                                                      function budLines(d,ym){const sp=spent(d,ym);return CO.filter(c=>d.bud[c]>0&&(sp[c]||0)>=.8*d.bud[c]).map(c=>{const r=(sp[c]||0)/d.bud[c];return `${r>=1?"🔴":"🟠"} ${c}: ${rp(sp[c]||0)} dari ${rp(d.bud[c])} (${Math.round(r*100)}%)`;});}
+                                                                      function alertFor(d,t){
+                                                                        if(t.type!=="out"||!(d.bud[t.cat]>0))return"";const l=d.bud[t.cat],after=spent(d,t.date.slice(0,7))[t.cat]||0,before=after-t.amount;
+                                                                          if(after>=l&&before<l)return `🔴 Anggaran <b>${esc(t.cat)}</b> terlampaui: ${rp(after)} dari ${rp(l)}.`;
+                                                                            if(after>=.8*l&&before<.8*l)return `🟠 Anggaran <b>${esc(t.cat)}</b> sudah ${Math.round(after/l*100)}%: ${rp(after)} dari ${rp(l)}.`;return"";
+                                                                            }
+                                                                            function summaryMonth(d,env){
+                                                                              const ym=today(env).slice(0,7),mt=d.tx.filter(t=>t.date.startsWith(ym)),inc=sum(mt,"in"),out=sum(mt,"out");
+                                                                                const top=Object.entries(spent(d,ym)).sort((a,b)=>b[1]-a[1]).slice(0,3),bl=budLines(d,ym);
+                                                                                  const name=new Date(ym+"-01T00:00:00Z").toLocaleDateString("id-ID",{month:"long",year:"numeric",timeZone:"UTC"});
+                                                                                    return `📊 <b>Ringkasan ${name}</b>\nPemasukan: <b>${rp(inc)}</b>\nPengeluaran: <b>${rp(out)}</b>\nSelisih: <b>${rp(inc-out)}</b>`+
+                                                                                        (top.length?"\n\n<b>Pengeluaran terbesar</b>\n"+top.map(([c,v])=>`${esc(c)}: ${rp(v)}`).join("\n"):"")+(bl.length?"\n\n<b>Anggaran</b>\n"+bl.join("\n"):"")+"\n\n<b>Saldo akun dan tabungan</b>\n"+saldoText(d)+"\n\n<b>Rincian tabungan</b>\n"+(d.savings.length?d.savings.map(s=>`${esc(s.name)}: <b>${rp(savBalance(d,s))}</b>`).join("\n"):"Belum ada target tabungan");
+                                                                                        }
+                                                                                        function summaryToday(d,env){
+                                                                                          const dt=today(env),l=d.tx.filter(t=>t.date===dt);
+                                                                                            return `📅 <b>Ringkasan hari ini</b>\n${l.length} transaksi\nPemasukan: <b>${rp(sum(l,"in"))}</b>\nPengeluaran: <b>${rp(sum(l,"out"))}</b>`+(l.length?"\n\n"+l.map(t=>line(d,t)).join("\n"):"")+"\n\n<b>Saldo akun dan tabungan</b>\n"+saldoText(d)+"\n\n<b>Rincian tabungan</b>\n"+(d.savings.length?d.savings.map(s=>`${esc(s.name)}: <b>${rp(savBalance(d,s))}</b>`).join("\n"):"Belum ada target tabungan");
+                                                                                            }
+                                                                                            const HELP=`<b>Catat cepat</b>\nkeluar 25rb makan siang\nmasuk 5jt gaji @BCA\n-15000 parkir #Transportasi\n\n<b>Perintah</b>\n/saldo, /hariini, /ringkasan, /terakhir, /undo\n\nNominal: 25000, 25.000, 25rb, atau 1,5jt. @akun memilih akun, #kategori memilih kategori.`;
+
+                                                                                            const send=(env,chat,text)=>fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:chat,text,parse_mode:"HTML",disable_web_page_preview:true})});
+
+                                                                                            async function handle(env,up){
+                                                                                              const m=up.message;if(!m||!m.text)return;
+                                                                                                const id=m.chat.id,text=m.text.trim(),first=text.toLowerCase().split(/\s+/)[0].replace(/@\w+$/,"");
+                                                                                                  if(!env.CHAT_ID){if(first==="/start")await send(env,id,`Halo! Chat ID Anda: <code>${id}</code>\nSimpan sebagai secret CHAT_ID di Worker, lalu deploy ulang.`);return;}
+                                                                                                    if(String(id)!==String(env.CHAT_ID))return;
+                                                                                                      const say=t=>send(env,id,t),d=await load(env);
+                                                                                                        switch(first){
+                                                                                                            case "/start":case "/bantuan":case "/help":return say("Halo! Saya mencatat keuangan Anda.\n\n"+HELP);
+                                                                                                                case "/saldo":return say("💰 <b>Saldo akun</b>\n"+saldoText(d));
+                                                                                                                    case "/hariini":return say(summaryToday(d,env));
+                                                                                                                        case "/ringkasan":return say(summaryMonth(d,env));
+                                                                                                                            case "/terakhir":{const l=[...d.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);return say(l.length?"🧾 <b>5 transaksi terakhir</b>\n"+l.map(t=>line(d,t)).join("\n"):"Belum ada transaksi.");}
+                                                                                                                                case "/undo":{const l=d.tx.filter(t=>t.src==="telegram").pop();if(!l)return say("Tidak ada catatan dari Telegram yang bisa dibatalkan.");
+                                                                                                                                      await d.db("/tx/"+l.id,"DELETE");return say("↩️ Dibatalkan: "+line(d,l));}
+                                                                                                                                        }
+                                                                                                                                          if(!d.accs.length)return say("Belum ada akun. Buat akun dulu di aplikasi web.");
+                                                                                                                                            const p=parseTx(text,d.accs);
+                                                                                                                                              if(!p)return say("Pesan tidak dikenali. Coba: <code>keluar 25rb makan siang</code>\nKetik /bantuan untuk daftar perintah.");
+                                                                                                                                                if(p.err)return say("⚠️ "+p.err);
+                                                                                                                                                  const t={id:uid(),date:today(env),type:p.type,acc:p.acc,to:"",cat:p.cat,desc:p.desc||p.cat,amount:p.amount,note:"",src:"telegram"};
+                                                                                                                                                    await d.db("/tx/"+t.id,"PUT",t);d.tx.push(t);
+                                                                                                                                                      const al=alertFor(d,t);
+                                                                                                                                                        return say("✅ Tercatat\n"+line(d,t)+`\nSaldo ${esc(accName(d,t.acc))}: <b>${rp(bal(d,t.acc))}</b>`+(al?"\n\n"+al:""));
+                                                                                                                                                        }
+
+                                                                                                                                                        export default{
+                                                                                                                                                          async fetch(req,env,ctx){
+                                                                                                                                                              if(new URL(req.url).pathname!=="/telegram"||req.method!=="POST")return new Response("ok");
+                                                                                                                                                                  if(req.headers.get("X-Telegram-Bot-Api-Secret-Token")!==env.WEBHOOK_SECRET)return new Response("forbidden",{status:403});
+                                                                                                                                                                      const up=await req.json();ctx.waitUntil(handle(env,up).catch(e=>console.error(e)));
+                                                                                                                                                                          return new Response("ok");
+                                                                                                                                                                            },
+                                                                                                                                                                              async scheduled(ev,env,ctx){
+                                                                                                                                                                                  if(!env.CHAT_ID)return;
+                                                                                                                                                                                      ctx.waitUntil((async()=>{const d=await load(env);await send(env,env.CHAT_ID,summaryToday(d,env));})().catch(e=>console.error(e)));
+                                                                                                                                                                                        }
+                                                                                                                                                                                        };
