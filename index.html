@@ -218,7 +218,7 @@ function normalizeTxType(raw){
   if(/^(out|keluar|expense|pengeluaran|beli)/.test(y))return "out";
   return "unknown";
 }
-window.fpNormalizeTxType=normalizeTxType;
+
 function norm(r){
   const src=r&&typeof r==="object"&&!Array.isArray(r)?r:{};
   const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
@@ -779,7 +779,7 @@ const num=v=>Number(v)||0;
 const FIX={
   accounts:a=>({...a,name:String(a.name??"Akun"),opening:num(a.opening)}),
   tx:t=>{const y=String(t.type??"").toLowerCase();
-    const type=window.fpNormalizeTxType(y);
+    const type=normalizeTxType(y);
     return {...t,type,...(type==="unknown"?{sourceType:String(t.sourceType??t.type??"(kosong)")}:{}),date:String(t.date??"").slice(0,10)||today(),amount:Math.abs(num(t.amount)),acc:t.acc??"",to:t.to??"",cat:String(t.cat||"Lainnya"),desc:String(t.desc??""),note:String(t.note??"")};},
   savings:x=>({...x,name:String(x.name??"Tabungan"),target:num(x.target),current:num(x.current)}),
   debts:x=>({...x,name:String(x.name??"Utang"),remaining:num(x.remaining),note:String(x.note??"")})
