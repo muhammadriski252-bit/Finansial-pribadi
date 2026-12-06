@@ -114,6 +114,9 @@ console.log("PASS: backup validator accepts legacy/current data and rejects malf
 
 assert.match(html,/runTransaction\(target,current=>current===null\?payload:undefined\)/,"Empty Firebase initialization must use an atomic create-only transaction");
 assert.match(html,/id="fbInit"/,"A visible confirmation action must be available when the account database is empty");
+assert.match(html,/window\.addEventListener\("online",\(\)=>\{if\(user&&remote&&!emptyDbBlocked\)/,"Pending Firebase changes must retry when the browser reconnects");
+assert.match(html,/window\.addEventListener\("offline",\(\)=>\{msg=/,"The app must explain that offline edits remain saved locally");
+assert.match(html,/navigator\.onLine\?"● Online":"● Offline — tersimpan di perangkat"/,"The connection indicator must distinguish online and offline states");
 assert.match(html,/if\(!confirm\("Pastikan akun Google dan data perangkat benar\./,"Initializing an empty account must require explicit user confirmation");
 console.log("PASS: Empty Firebase accounts can be initialized only after confirmation and only if still empty");
 console.log("PASS: Application JavaScript syntax");
