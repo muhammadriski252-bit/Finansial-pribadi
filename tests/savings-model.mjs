@@ -72,6 +72,13 @@ assert.equal(legacy.tx[0].amount,25000,"Legacy string transaction amount is conv
 const legacySavings=normalize.norm({accounts:[],tx:[],savings:[{id:"old-save",name:"Darurat",target:"500000",current:"120000"}]});
 assert.equal(legacySavings.savings[0].target,500000,"Legacy string savings target is converted to a number");
 assert.equal(legacySavings.savings[0].current,120000,"Legacy string savings balance is converted to a number");
+const malformedNumbers=normalize.norm({accounts:[{id:"bad-cash",name:"Kas",opening:"bukan angka"}],tx:[{id:"bad-tx",type:"out",amount:"rusak"}],savings:[{id:"bad-save",name:"Dana",target:"x",current:"y"}],debts:[{id:"bad-debt",name:"Utang",remaining:"z"}],budgets:{Harian:"abc"}});
+assert.equal(malformedNumbers.accounts[0].opening,0,"Malformed account opening safely becomes zero");
+assert.equal(malformedNumbers.tx[0].amount,0,"Malformed transaction amount safely becomes zero");
+assert.equal(malformedNumbers.savings[0].target,0,"Malformed savings target safely becomes zero");
+assert.equal(malformedNumbers.savings[0].current,0,"Malformed savings balance safely becomes zero");
+assert.equal(malformedNumbers.debts[0].remaining,0,"Malformed debt balance safely becomes zero");
+assert.equal(malformedNumbers.budgets.Harian,0,"Malformed budget safely becomes zero");
 assert.equal(legacy.debts[0].remaining,900000,"Legacy string debt balance is converted to a number");
 assert.equal(legacy.budgets.Harian,100000,"Legacy string budget is converted to a number");
 const malformed=normalize.norm({accounts:null,tx:"broken",savings:null,debts:{bad:true},budgets:[],setup:null,tg:"broken"});
