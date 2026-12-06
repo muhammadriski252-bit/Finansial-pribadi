@@ -255,6 +255,17 @@ assert.match(html,/\.tw\{max-width:100%;overscroll-behavior-x:contain/,"Wide tab
 assert.match(html,/@media\(max-width:360px\)/,"Very narrow phones must receive a dedicated compact layout");
 assert.match(html,/\.bottom button\{min-height:44px\}/,"Mobile navigation controls must meet a comfortable touch target");
 console.log("PASS: Responsive layout, scrollable dialogs, and mobile touch targets");
+const shellMatch=sw.match(/const APP_SHELL = \[([\\s\\S]*?)\];/);
+assert.ok(shellMatch,"Service worker must declare its offline app shell");
+const shellFiles=[...shellMatch[1].matchAll(/"([^"]+)"/g)].map(m=>m[1]);
+for(const asset of shellFiles){const path=asset==="./"?"index.html":asset.replace(/^\.\//,"");assert.ok(fs.existsSync(path),"PWA app-shell asset must exist: "+asset);}
+const manifest=JSON.parse(fs.readFileSync("manifest.webmanifest","utf8"));
+assert.equal(manifest.name,"Grand Line Finance — Finansial Pribadi","PWA manifest must use the current application name");
+for(const icon of manifest.icons){assert.ok(fs.existsSync(icon.src),"PWA manifest icon must exist: "+icon.src);}
+assert.match(sw,/request\.mode === "navigate"[\s\S]*?caches\.match\("\.\/index\.html"\)/,"Offline navigation must fall back to the cached app shell");
+assert.match(sw,/key\.startsWith\("grand-line-finance-"\)/,"Activation must clean up older app cache versions");
+assert.match(html,/<link rel="manifest" href="manifest\.webmanifest">/,"Application must reference its PWA manifest");
+console.log("PASS: PWA shell assets, manifest icons, offline fallback, and cache cleanup");
 
 assert.match(html,/onSave:o=>\{if\(badName\(o\.name\)\|\|taken\(S\.accounts,o\.name,a\)\)/,"Pocket names must reject Firebase-invalid key characters");
 assert.match(html,/x\.n&&!Number\.isFinite\(o\[x\.k\]\)/,"Generic forms must reject non-finite numeric values");
