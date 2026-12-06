@@ -26,7 +26,8 @@ const checks=[
   ["Annual report includes pocket balances",/Saldo seluruh pocket/],
   ["Debt repayment progress is shown",/Math\.round\(paidOf\(d\)\/d\.remaining\*100\)/],
   ["PWA service worker is registered",/navigator\.serviceWorker\.register\("\.\/sw\.js"/],
-  ["PWA uses a versioned offline shell",/grand-line-finance-v2/]
+  ["PWA uses a versioned offline shell",/grand-line-finance-v2/],
+  ["Theme does not depend on a missing banner image",!/banner\\.jpg/]
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
 const appStart=html.indexOf('"use strict";');
