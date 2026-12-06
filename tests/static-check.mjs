@@ -9,6 +9,8 @@ const checks=[
   ["Deposit checks source pocket balance",/Saldo pocket sumber tidak mencukupi/],
   ["Withdrawal checks savings balance",/Saldo tabungan tidak mencukupi/],
   ["Transaction form validates real calendar dates",/Tanggal transaksi tidak valid/],
+  ["Transaction amount must be finite and greater than zero",/if\(!Number\.isFinite\(amount\)\|\|!\(amount>0\)\)return toast\("Nominal harus berupa angka lebih dari 0"\)/],
+  ["Transaction form checks stale edits before changing records",/JSON\.stringify\(old\)!==editingSnapshot/],
   ["Transaction form requires an existing source pocket",/Pocket sumber tidak ditemukan/],
   ["Transaction form validates transfer destination",/Pocket tujuan tidak valid atau sama dengan pocket sumber/],
   ["Transfer cannot exceed available source-pocket balance",/if\(k==="tf"&&amount>bal\(f\.acc\.value\)-accountDelta\(old,f\.acc\.value\)\)return toast\("Saldo pocket sumber tidak mencukupi untuk transfer ini"\)/],
