@@ -43,7 +43,7 @@ const checks=[
   ["Telegram monthly report uses net savings",/Tabungan: <b>\$\{rp\(savingNet\(mt\)\)\}<\/b>/],
   ["PWA theme uses Grand Line colors",/theme-color" content="#071522"/],
   ["Firebase data path remains unchanged",/fin\/"\+user\.uid/],
-  ["Local storage write failures are surfaced to the user",/function save\(\)\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(S\)\)\}catch\(e\)\{toast\("Penyimpanan perangkat gagal: "\+e\.message\)\}/],
+  ["Local storage write failures are surfaced to the user",/function save\(\)\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(S\)\);\}catch\(e\)\{toast\("Penyimpanan perangkat gagal: "\+e\.message\);\}/],
   ["Sync is retried when the user returns to the visible tab",/addEventListener\("visibilitychange",\(\)=>\{if\(document\.visibilityState==="visible"&&user&&remote&&!emptyDbBlocked&&navigator\.onLine\)/],
 
   ["Firebase patch merge preserves unrelated remote changes",/function patchSnapshot\(base,u\)[\s\S]*?out\[k\]\[id\]=value/],
