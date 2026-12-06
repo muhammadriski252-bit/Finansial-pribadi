@@ -34,6 +34,12 @@ const checks=[
   ["Budget notice spending is measured per subcategory",/t\.cat===c&&t\.sub===sub/],
   ["Account deletion is blocked while used as source or transfer destination",/S\.tx\.some\(t=>t\.acc===a\.id\|\|t\.to===a\.id\)/],
   ["The last account cannot be deleted",/S\.accounts\.length<2/],
+  ["Account deletion checks both transaction source and transfer destination",/S\.tx\.some\(t=>t\.acc===a\.id\|\|t\.to===a\.id\)/],
+  ["Savings deletion checks linked transaction IDs and legacy records",/t\.savingsId===x\.id\|\|\(isLegacySave\(t\)&&t\.sub===x\.name\)/],
+  ["Renaming a savings or debt goal preserves legacy transaction references",/if\(x\)\{for\(const t of S\.tx\)if\(match\(t\)\)t\.sub=o\.name;Object\.assign\(x,o\);\}/],
+  ["Category deletion is blocked while transaction history exists",/if\(S\.tx\.some\(t=>t\.type===type&&t\.cat===c\.name\)\)/],
+  ["Removing a subcategory used by a transaction is blocked",/removedInUse\.length\)\{toast\("Sub-kategori masih dipakai transaksi:/],
+
   ["A subcategory used by transaction history cannot be removed",/removedInUse\.length\)\{toast\("Sub-kategori masih dipakai transaksi:/],
   ["Budgets are cleared when unused subcategories are removed",/key\.startsWith\(c\.name\+"\|"\)&&!subs\.includes\(key\.slice\(c\.name\.length\+1\)\)/],
   ["Renaming a debt keeps its payment history linked",/if\(match\(t\)\)t\.sub=o\.name/],
