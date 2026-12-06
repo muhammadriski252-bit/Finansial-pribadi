@@ -22,7 +22,8 @@ const checks=[
   ["Transaction history shows linked savings target",/t\.savingsId\?savName\(t\.savingsId\)/],
   ["Debt payments are included in monthly bills",/actual\+=spent\("Hutang"\);budget\+=budgetOf\("Hutang"\)/],
   ["Annual report separates transfer in and out",/In \(Transfer masuk\).*Out \(Transfer keluar\)/],
-  ["Annual report includes pocket balances",/Saldo seluruh pocket/]
+  ["Annual report includes pocket balances",/Saldo seluruh pocket/],
+  ["Debt repayment progress is shown",/Math\.round\(paidOf\(d\)\/d\.remaining\*100\)/]
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
 const appStart=html.indexOf('"use strict";');
