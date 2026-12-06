@@ -12,6 +12,9 @@ assert.ok(source.includes('Authorization:"Bearer "+tok'), "Firebase access token
 assert.ok(!source.includes("?access_token="), "Firebase access token is not placed in the request URL");
 assert.ok(source.includes("if(!r.ok||!data.access_token)"), "OAuth failures are surfaced instead of returning an empty token");
 assert.ok(source.includes("Firebase Realtime Database gagal:"), "Firebase HTTP errors are surfaced instead of appearing as empty account data");
+assert.ok(source.includes('!env.WEBHOOK_SECRET||req.headers.get("X-Telegram-Bot-Api-Secret-Token")!==env.WEBHOOK_SECRET'), "Telegram webhook rejects requests when the secret is missing or mismatched");
+assert.ok(source.includes('try{up=await req.json();}catch{return new Response("bad request",{status:400});}'), "Malformed Telegram webhook JSON is rejected cleanly");
+
 
 
 const context = { console, Intl, Date, Math, JSON, String, Number, Object, Array };
