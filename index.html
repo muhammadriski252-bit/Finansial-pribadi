@@ -260,7 +260,7 @@ function validBackup(d){
 }
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r)return norm(r);}catch(e){}return norm({});}
 let S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(window.fbPush)window.fbPush();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast("Penyimpanan perangkat gagal: "+e.message);}if(window.fbPush)window.fbPush();}
 
 /* ---------- perhitungan ---------- */
 const accName=id=>(S.accounts.find(a=>a.id===id)||{name:"(pocket dihapus)"}).name;
@@ -955,6 +955,7 @@ window.fbRender=()=>{
 connect();
 window.addEventListener("online",()=>{if(user&&remote&&!emptyDbBlocked){msg="Koneksi kembali. Menyinkronkan perubahan...";paint();window.fbPush();}else paint();});
 window.addEventListener("offline",()=>{msg="Offline. Perubahan tetap disimpan di perangkat dan akan dicoba lagi saat koneksi kembali.";paint();});
+window.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&user&&remote&&!emptyDbBlocked&&navigator.onLine){msg="Memeriksa sinkronisasi...";paint();window.fbPush();}});
 if("serviceWorker" in navigator && location.protocol==="https:"){
   window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}));
 }
