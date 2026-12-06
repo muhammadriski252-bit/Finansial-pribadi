@@ -67,6 +67,9 @@ assert.equal(parseTx("keluar 25rb makan siang", accounts).cat, "Harian", "Telegr
 assert.equal(parseTx("keluar 80rb listrik", accounts).cat, "Tagihan", "Telegram bill entries use the app Tagihan category");
 assert.equal(parseTx("masuk 5jt gaji", accounts).cat, "Gaji Pokok", "Telegram salary entries use the app Gaji Pokok category");
 assert.equal(parseTx("masuk 2jt jasa freelance", accounts).cat, "Freelance", "Telegram freelance entries use the app Freelance category");
+const overflowAmount="9".repeat(400);
+assert.ok(parseTx("keluar "+overflowAmount+" makan",accounts).err,"Telegram expense parser rejects amounts that overflow JavaScript numbers");
+assert.ok(parseTx("masuk "+overflowAmount+" gaji",accounts).err,"Telegram income parser rejects amounts that overflow JavaScript numbers");
 const transferAccounts = [
   { id: "cash", name: "Tunai", opening: 500_000 },
   { id: "bank", name: "BCA", opening: 100_000 }
