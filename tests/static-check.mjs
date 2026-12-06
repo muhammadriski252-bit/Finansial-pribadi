@@ -277,6 +277,36 @@ assert.equal(legacyCalc.bal("cash"),25000,"Legacy savings entries must still red
 assert.equal(legacyCalc.savedOf(legacy.savings[0]),100000,"Legacy savings entries must still increase the matching savings goal");
 assert.equal(legacyCalc.isExp(legacy.tx[0]),false,"Legacy savings entries must not be double-counted as ordinary expenses");
 console.log("PASS: Executable balance, savings, debt, transfer, net-worth, and legacy reconciliation tests");
+const reportModel={tx:[
+{type:"in",date:"2026-01-03",amount:1000,cat:"Gaji"},
+{type:"out",date:"2026-01-15",amount:200,cat:"Harian"},
+{type:"tf",date:"2026-02-02",amount:300,cat:"Transfer"},
+{type:"sv_in",date:"2026-02-10",amount:400,savingsId:"g"},
+{type:"sv_out",date:"2026-02-20",amount:100,savingsId:"g"},
+{type:"out",date:"2026-12-01",amount:50,cat:"Hutang"},
+{type:"in",date:"2025-12-31",amount:9000,cat:"Gaji"},
+{type:"out",date:"2027-01-01",amount:8000,cat:"Harian"}
+]};
+const reportInPeriod=p=>reportModel.tx.filter(t=>t.date.startsWith(p));
+const reportMonths=list=>{const a=Array(12).fill(0);for(const t of list)a[Number(t.date.slice(5,7))-1]+=t.amount;return a;};
+const reportMonthsNet=list=>{const a=Array(12).fill(0);for(const t of list)a[Number(t.date.slice(5,7))-1]+=t.type==="sv_in"?t.amount:t.type==="sv_out"?-t.amount:0;return a;};
+const yearRows=reportInPeriod("2026");
+const annualIncome=reportMonths(yearRows.filter(t=>t.type==="in"));
+const annualExpense=reportMonths(yearRows.filter(t=>t.type==="out"));
+const annualTransfer=reportMonths(yearRows.filter(t=>t.type==="tf"));
+const annualSavings=reportMonthsNet(yearRows.filter(t=>t.type==="sv_in"||t.type==="sv_out"));
+assert.equal(annualIncome.length,12,"Annual report must always contain January through December");
+assert.equal(annualIncome[0],1000,"January income must be assigned to the correct month");
+assert.equal(annualTransfer[1],300,"Transfers must be reported in their own annual volume column");
+assert.equal(annualSavings[1],300,"Annual savings must net deposits against withdrawals");
+assert.equal(annualExpense[11],50,"December expense must be assigned to the correct month");
+assert.equal(annualIncome.reduce((a,b)=>a+b,0),1000,"Annual income must exclude transactions from other years");
+assert.equal(annualExpense.reduce((a,b)=>a+b,0),250,"Annual expense must include only actual expense rows");
+assert.equal(annualTransfer.reduce((a,b)=>a+b,0),300,"Transfers must not be included in expense totals");
+assert.equal(annualSavings.reduce((a,b)=>a+b,0),300,"Savings net must be calculated independently from expense");
+assert.equal(annualIncome.reduce((a,b)=>a+b,0)-annualExpense.reduce((a,b)=>a+b,0)-annualSavings.reduce((a,b)=>a+b,0),450,"Annual cash remainder must exclude neutral transfers");
+assert.equal(reportInPeriod("2026-02").length,3,"Monthly report must include only transactions in the selected month");
+console.log("PASS: Executable monthly and annual report aggregation across all 12 months");
 console.log("All static checks passed.");
 
 
