@@ -478,9 +478,12 @@ function vAkum(){
 }
 function vBudget(){
   const mt=inPeriod(period);
-  const inp=(k,l)=>`<label>${l}<input data-bud="${esc(k)}" inputmode="decimal" value="${S.budgets[k]||""}" placeholder="0"></label>`;
-  return `<div class="bar"><h2>Budget bulanan</h2>${yearSel()}${monthSel()}</div><p class="mut">Isi budget per sub-kategori, atau satu angka untuk seluruh kategori. Angka kategori dipakai lebih dulu. Kosongkan bila tanpa batas.</p>
-  <div class="grid">${catsOf("out").map(c=>box(esc(c),`<div class="set" style="padding:0">${inp(c,"Seluruh "+esc(c))}${subsOf("out",c).map(s=>inp(c+"|"+s,esc(s))+`<small class="mut">Terpakai ${monthName(period)}: ${rp(sum(mt.filter(t=>isExp(t)&&t.cat===c&&t.sub===s)))}</small>`).join("")}<span class="mut">Total kategori terpakai ${monthName(period)}: ${rp(sum(mt.filter(t=>isExp(t)&&t.cat===c)))}</span></div>`)).join("")}</div>
+  const inp=(k,l,disabled=false)=>`<label>${l}<input data-bud="${esc(k)}" inputmode="decimal" value="${S.budgets[k]||""}" placeholder="0" ${disabled?"disabled":""}></label>`;
+  return `<div class="bar"><h2>Budget bulanan</h2>${yearSel()}${monthSel()}</div><p class="mut">Pilih satu cara untuk tiap kategori: isi budget seluruh kategori, atau kosongkan lalu isi budget per sub-kategori. Jika budget seluruh kategori diisi, kolom sub-kategori dinonaktifkan sementara dan nilainya tetap tersimpan.</p>
+  <div class="grid">${catsOf("out").map(c=>{
+    const categoryHasLimit=Number(S.budgets[c])>0;
+    return box(esc(c),`<div class="set" style="padding:0">${inp(c,"Seluruh "+esc(c))}${categoryHasLimit?'<small class="mut">Mode budget seluruh kategori aktif. Kosongkan nilainya untuk mengaktifkan budget sub-kategori.</small>':""}${subsOf("out",c).map(s=>inp(c+"|"+s,esc(s),categoryHasLimit)+`<small class="mut">Terpakai ${monthName(period)}: ${rp(sum(mt.filter(t=>isExp(t)&&t.cat===c&&t.sub===s)))}</small>`).join("")}<span class="mut">Total kategori terpakai ${monthName(period)}: ${rp(sum(mt.filter(t=>isExp(t)&&t.cat===c)))}</span></div>`);
+  }).join("")}</div>
   <button class="pri" data-act="budSave">Simpan budget</button>`;
 }
 function vGoal(){
