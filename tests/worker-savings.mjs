@@ -5,14 +5,14 @@ import assert from "node:assert/strict";
 const source = fs.readFileSync("cloudflare/worker.mjs", "utf8");
 const exposed = source.replace(
   /export default\s*\{[\s\S]*?\n\s*\};\s*$/,
-  "globalThis.__test={bal,savBalance,totalSav,line,saldoText,sum,spent};"
+  "globalThis.__test={bal,savBalance,totalSav,line,saldoText,sum,spent,parseTx};"
 );
 assert.notEqual(exposed, source, "Worker exports should be isolated for helper tests");
 
 const context = { console, Intl, Date, Math, JSON, String, Number, Object, Array };
 vm.createContext(context);
 vm.runInContext(exposed, context);
-const { bal, savBalance, totalSav, line, saldoText, sum, spent } = context.__test;
+const { bal, savBalance, totalSav, line, saldoText, sum, spent, parseTx } = context.__test;
 
 const data = {
   accs: [
@@ -45,4 +45,12 @@ assert.match(line(data, data.tx[0]), /Setor tabungan/, "Deposit is labeled corre
 assert.match(line(data, data.tx[1]), /Tarik tabungan/, "Withdrawal is labeled correctly");
 assert.match(saldoText(data), /Total tabungan/, "Telegram balance summary includes savings");
 
+
+const accounts = [{ id: "cash", name: "Tunai", opening: 0 }];
+assert.equal(parseTx("keluar 25rb makan siang", accounts).cat, "Harian", "Telegram food entries use the app Harian category");
+assert.equal(parseTx("keluar 80rb listrik", accounts).cat, "Tagihan", "Telegram bill entries use the app Tagihan category");
+assert.equal(parseTx("masuk 5jt gaji", accounts).cat, "Gaji Pokok", "Telegram salary entries use the app Gaji Pokok category");
+assert.equal(parseTx("masuk 2jt jasa freelance", accounts).cat, "Freelance", "Telegram freelance entries use the app Freelance category");
+
+console.log("PASS: Telegram Worker categories match the finance app");
 console.log("PASS: Telegram Worker reads savings movements without counting them as income/expense");
