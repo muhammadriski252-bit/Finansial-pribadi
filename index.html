@@ -783,6 +783,9 @@ window.fbRender=()=>{
   const c=document.getElementById("fbCopy");if(c)c.onclick=()=>navigator.clipboard.writeText(user.uid).then(()=>toast("UID disalin"));
 };
 connect();
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}));
+}
 </script>
 </body>
 </html>
