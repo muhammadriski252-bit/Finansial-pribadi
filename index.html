@@ -856,7 +856,7 @@ function connect(){
   const raw=localStorage.getItem(CK);if(!raw)return;
   try{
     const app=initializeApp(JSON.parse(raw));auth=getAuth(app);db=getDatabase(app);
-    onAuthStateChanged(auth,u=>{user=u;if(u)listen();else{remote=null;if(unsub){unsub();unsub=null;}}paint();});
+    onAuthStateChanged(auth,u=>{const next=u?.uid||null;if(next&&localStorage.getItem("fp-local-owner")!==next){clearTimeout(timer);timer=null;remote=null;S=norm({});try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}user=u;if(u)listen();else{remote=null;if(unsub){unsub();unsub=null;}}paint();});
   }catch(e){msg="Konfigurasi tidak valid: "+e.message;}
 }
 function paint(){const s=document.getElementById("status");s.textContent=user?"● Online":"Lokal";s.classList.toggle("on",!!user);if(typeof tab!=="undefined"&&tab==="set")window.fbRender();}
