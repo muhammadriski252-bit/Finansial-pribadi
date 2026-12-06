@@ -180,6 +180,14 @@ console.log("PASS: Firebase path-level patches preserve unrelated remote records
 
 assert.match(html,/@media\(max-width:600px\)\{\.datechip\{display:none\}#status\{display:inline/,"Mobile layout must keep Firebase sync status visible");
 console.log("PASS: Mobile Firebase sync status remains visible");
+
+assert.match(html,/@media\(max-width:600px\)\{[\s\S]*?input,select,textarea\{font-size:16px\}/,"Mobile form controls must use readable text sizing and avoid iOS zoom");
+assert.match(html,/dialog\{max-height:min\(88dvh,820px\);overflow-y:auto/,"Long dialogs must remain scrollable within short screens");
+assert.match(html,/\.tw\{max-width:100%;overscroll-behavior-x:contain/,"Wide tables must scroll within their own container");
+assert.match(html,/@media\(max-width:360px\)/,"Very narrow phones must receive a dedicated compact layout");
+assert.match(html,/\.bottom button\{min-height:44px\}/,"Mobile navigation controls must meet a comfortable touch target");
+console.log("PASS: Responsive layout, scrollable dialogs, and mobile touch targets");
+
 assert.ok(html.includes("const numeric=v=>{const n=Number(v??0);return Number.isFinite(n)?n:0;}")&&html.includes("opening:numeric(a.opening)")&&html.includes("amount:numeric(t.amount)")&&html.includes("target:numeric(x.target)")&&html.includes("current:numeric(x.current)")&&html.includes("remaining:numeric(x.remaining)")&&html.includes("[k,numeric(v)]"),"Legacy and malformed numeric fields must be normalized before calculations");
 console.log("PASS: Application JavaScript syntax");
 assert.doesNotThrow(()=>new Function(sw),"Service worker JavaScript must parse");
