@@ -206,12 +206,14 @@ const DEF_CATS=()=>[
   {type:"in",name:"Gaji Pokok",subs:[]},{type:"in",name:"Bisnis",subs:[]},{type:"in",name:"Freelance",subs:[]},{type:"in",name:"Lain-lain",subs:[]},
   {type:"out",name:"Harian",subs:["Makan","Transportasi","Edukasi","Hiburan"]},
   {type:"out",name:"Tagihan",subs:["Listrik","Sewa Rumah","KPR","Hiburan","Sekolah Anak","Asuransi","Gym","Lain-lain"]},
-  {type:"out",name:"Hutang",subs:[]},{type:"out",name:"Lain-lain",subs:[]}];
+  {type:"out",name:"Hutang",subs:["KPR","Pinjaman Lainnya","Hutang Lain"]},{type:"out",name:"Lain-lain",subs:[]}];
+const DEF_SAVINGS=()=>["Umrah","Haji","Rumah","Dana Darurat"].map(name=>({id:uid(),name,target:0,current:0}));
 const fixCats=l=>Object.values(l||{}).filter(c=>c&&c.name).map(c=>({type:c.type==="in"?"in":"out",name:String(c.name),subs:Object.values(c.subs||{}).map(String)}));
 function norm(r){
   const d={accounts:[],tx:[],savings:[],debts:[],budgets:{},setup:{},tg:{token:"",chat:"",notifyTx:true,notifyBudget:true}};
   const o={...d,...r,tg:{...d.tg,...(r.tg||{})},setup:{...(r.setup||{})}};
   o.setup.cats=o.setup.cats?fixCats(o.setup.cats):DEF_CATS();
+  if(!Object.prototype.hasOwnProperty.call(r,"savings"))o.savings=DEF_SAVINGS();
   if(!o.accounts.length)o.accounts=["Cash","BCA","BRI","Mandiri","BNI","CIMB","BSI","OVO","GoPay","DANA","ShopeePay"].map(n=>({id:uid(),name:n,opening:0}));
   return o;
 }
@@ -423,7 +425,7 @@ function vBudget(){
 function vGoal(){
   return `<div class="bar"><h2>Tabungan</h2><button class="pri" data-act="addSav">+ Tambah tabungan</button></div>
   ${box("Tabungan",tbl(["Nama","Target","Terkumpul","Tercapai"],S.savings.map(s=>row([esc(s.name),s.target?rp(s.target):"-",rp(savedOf(s)),s.target?Math.round(savedOf(s)/s.target*100)+"%":"-"],`data-act="editSav" data-id="${esc(s.id)}" tabindex="0"`))),"wide")}
-  <p class="mut">Menambah tabungan: Catat transaksi, tipe “Setor tabungan”.</p>`;
+  <p class="mut">Target awal tersedia: Umrah, Haji, Rumah, dan Dana Darurat. Gunakan Catat transaksi untuk setor atau tarik; target yang sudah dipakai transaksi tidak dapat dihapus.</p>`;
 }
 function vDebt(){
   return `<div class="bar"><h2>Hutang</h2><button class="pri" data-act="addDebt">+ Tambah hutang</button></div>
@@ -735,10 +737,12 @@ function listen(){
     const v=snap.val();
     if(!v){remote={};flush();return;} // database kosong: unggah data perangkat ini
     for(const k of LISTS)S[k]=fromDb(k,v[k]);
+    if(v.savings===undefined)S.savings=DEF_SAVINGS();
     S.budgets=v.budgets||{};
     if(v.setup)S.setup={...v.setup,cats:v.setup.cats?fixCats(v.setup.cats):S.setup.cats};
     remote=snapshotOf();
-    if(!v.setup){delete remote.setup;window.fbPush&&setTimeout(()=>window.fbPush(),0);}
+    if(v.savings===undefined)delete remote.savings;
+    if(!v.setup||v.savings===undefined){if(!v.setup)delete remote.setup;window.fbPush&&setTimeout(()=>window.fbPush(),0);}
     if(!S.accounts.length)S.accounts=[{id:uid(),name:"Tunai",opening:0}];
     try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
     render();
