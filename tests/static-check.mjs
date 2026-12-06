@@ -12,7 +12,11 @@ const checks=[
   ["Telegram monthly report uses net savings",/Tabungan: <b>\$\{rp\(savingNet\(mt\)\)\}<\/b>/],
   ["PWA theme uses Grand Line colors",/theme-color" content="#071522"/],
   ["Firebase data path remains unchanged",/fin\/"\+user\.uid/],
-  ["Local storage key remains unchanged",/finansial-pribadi-v2/]
+  ["Local storage key remains unchanged",/finansial-pribadi-v2/],
+  ["PDF savings goals are preconfigured",/DEF_SAVINGS=\(\)=>\["Umrah","Haji","Rumah","Dana Darurat"\]/],
+  ["Debt subcategories follow the reference",/subs:\["KPR","Pinjaman Lainnya","Hutang Lain"\]/],
+  ["Annual report has twelve monthly columns",/const months=l=>\{const a=Array\(12\)\.fill\(0\)/],
+  ["Firebase seeds only when savings data is absent",/if\(v\.savings===undefined\)S\.savings=DEF_SAVINGS\(\)/]
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
 const appStart=html.indexOf('"use strict";');
