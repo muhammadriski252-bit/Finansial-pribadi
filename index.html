@@ -225,14 +225,25 @@ function norm(r){
 }
 function validBackup(d){
   const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
-  const finite=(v,def=0)=>Number.isFinite(Number(v??def));
+  const finite=v=>Number.isFinite(Number(v??0));
+  const unique=list=>new Set(list.map(x=>x.id)).size===list.length;
   if(!isObj(d)||!Array.isArray(d.accounts)||!Array.isArray(d.tx))return false;
-  if(!d.accounts.every(a=>isObj(a)&&typeof a.id==="string"&&a.id.trim()&&typeof a.name==="string"&&a.name.trim()&&finite(a.opening)))return false;
-  if(!d.tx.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&["in","out","tf","sv_in","sv_out"].includes(x.type)&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||""))&&finite(x.amount)&&Number(x.amount)>=0&&typeof x.acc==="string"&&x.acc.trim()))return false;
-  if(d.savings!==undefined&&(!Array.isArray(d.savings)||!d.savings.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.target)&&finite(x.current))))return false;
-  if(d.debts!==undefined&&(!Array.isArray(d.debts)||!d.debts.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.remaining))))return false;
+  if(!d.accounts.every(a=>isObj(a)&&typeof a.id==="string"&&a.id.trim()&&typeof a.name==="string"&&a.name.trim()&&finite(a.opening))||!unique(d.accounts))return false;
+  const accountIds=new Set(d.accounts.map(a=>a.id));
+  if(d.savings!==undefined&&(!Array.isArray(d.savings)||!d.savings.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.target)&&finite(x.current))||!unique(d.savings)))return false;
+  const savingsIds=new Set((d.savings||[]).map(x=>x.id));
+  if(!d.tx.every(x=>{
+    if(!isObj(x)||typeof x.id!=="string"||!x.id.trim()||!["in","out","tf","sv_in","sv_out"].includes(x.type))return false;
+    const date=String(x.date||""),stamp=Date.parse(date+"T00:00:00Z");
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==date)return false;
+    if(!finite(x.amount)||Number(x.amount)<=0||typeof x.acc!=="string"||!accountIds.has(x.acc))return false;
+    if(x.type==="tf"&&(!x.to||!accountIds.has(x.to)||x.to===x.acc))return false;
+    if((x.type==="sv_in"||x.type==="sv_out")&&!savingsIds.has(x.savingsId))return false;
+    return true;
+  })||!unique(d.tx))return false;
+  if(d.debts!==undefined&&(!Array.isArray(d.debts)||!d.debts.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.remaining))||!unique(d.debts)))return false;
   if(d.budgets!==undefined&&(!isObj(d.budgets)||!Object.values(d.budgets).every(v=>finite(v)&&Number(v)>=0)))return false;
-  if(d.setup!==undefined&&(!isObj(d.setup)||(d.setup.cats!==undefined&&(!Array.isArray(d.setup.cats)||!d.setup.cats.every(c=>isObj(c)&&typeof c.name==="string"&&c.name.trim()&&Array.isArray(c.subs))))))return false;
+  if(d.setup!==undefined&&(!isObj(d.setup)||(d.setup.cats!==undefined&&(!Array.isArray(d.setup.cats)||!d.setup.cats.every(c=>isObj(c)&&typeof c.name==="string"&&c.name.trim()&&(c.subs===undefined||Array.isArray(c.subs)&&c.subs.every(x=>typeof x==="string")))))))return false;
   return true;
 }
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r)return norm(r);}catch(e){}return norm({});}
