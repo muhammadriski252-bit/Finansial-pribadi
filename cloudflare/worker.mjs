@@ -85,9 +85,10 @@ async function load(env){
                                                                       const line=(d,t)=>`${t.type==="in"?"🟢 Masuk":t.type==="out"&&t.cat==="Tabungan"?"🏦 Setor tabungan":t.type==="out"?"🔴 Keluar":t.type==="tf"?"🔁 Transfer":t.type==="sv_in"?"🏦 Setor tabungan":"🏦 Tarik tabungan"} <b>${rp(t.amount)}</b>, ${esc(t.desc||t.cat)} (${esc(t.cat)}, ${esc(accName(d,t.acc))}${t.savingsId?" • "+esc(savName(d,t.savingsId)):""}${t.type==="tf"?" ke "+esc(accName(d,t.to)):""})`;
                                                                       function latestTelegramTx(d){return d.tx.map((t,i)=>({t,i})).filter(x=>x.t.src==="telegram").sort((a,b)=>(Number(b.t.createdAt)||Date.parse(b.t.date)||0)-(Number(a.t.createdAt)||Date.parse(a.t.date)||0)||b.i-a.i)[0]?.t||null;}
                                                                       function budgetRows(d,ym){
-                                                                        return Object.entries(d.bud||{}).filter(([key,limit])=>{
+                                                                        const budgets=d.bud||{};
+                                                                        return Object.entries(budgets).filter(([key,limit])=>{
                                                                           const [cat,sub]=key.split("|");
-                                                                          return +limit>0&&cat!=="Tabungan"&&(!sub||!(+d.bud[cat]>0));
+                                                                          return +limit>0&&cat!=="Tabungan"&&(!sub||!(+budgets[cat]>0));
                                                                         }).map(([key,limit])=>{
                                                                           const [cat,sub]=key.split("|"),rows=d.tx.filter(t=>t.type==="out"&&t.cat===cat&&t.cat!=="Tabungan"&&t.date.startsWith(ym)&&(!sub||t.sub===sub));
                                                                           const actual=rows.reduce((n,t)=>n+(+t.amount||0),0);
@@ -97,7 +98,7 @@ async function load(env){
                                                                       function budLines(d,ym){return budgetRows(d,ym).filter(x=>x.actual>=.8*x.limit).map(x=>`${x.actual>=x.limit?"🔴":"🟠"} ${esc(x.label)}: ${rp(x.actual)} dari ${rp(x.limit)} (${Math.round(x.actual/x.limit*100)}%)`);}
                                                                       function alertFor(d,t){
                                                                         if(t.type!=="out"||t.cat==="Tabungan")return"";
-                                                                        const month=t.date.slice(0,7),catLimit=+(d.bud[t.cat]||0),subKey=t.cat+"|"+(t.sub||""),subLimit=+(d.bud[subKey]||0);
+                                                                        const budgets=d.bud||{},month=t.date.slice(0,7),catLimit=+(budgets[t.cat]||0),subKey=t.cat+"|"+(t.sub||""),subLimit=+(budgets[subKey]||0);
                                                                         const sub=catLimit>0?"":t.sub,limit=catLimit||subLimit;if(!(limit>0))return"";
                                                                         const rows=d.tx.filter(x=>x.type==="out"&&x.cat===t.cat&&x.date.startsWith(month)&&(!sub||x.sub===sub));
                                                                         const after=rows.reduce((n,x)=>n+(+x.amount||0),0),before=after-t.amount,label=sub?t.cat+" · "+sub:t.cat;
