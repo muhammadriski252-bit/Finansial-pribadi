@@ -7,7 +7,7 @@ const end=html.indexOf("// kategori dari Setup",start);
 assert.ok(start>=0&&end>start,"Savings calculation helpers must exist in the app");
 const modelSource=html.slice(start,end);
 const sum=(list,fn=x=>x.amount)=>list.reduce((n,x)=>n+(fn(x)||0),0);
-const build=new Function("S","sum",modelSource+";return {bal,savedOf,savingNet,isSave,isInc,isExp,totalSav,debtProgress};");
+const build=new Function("S","sum",modelSource+";return {bal,savedOf,savingNet,isSave,isInc,isExp,totalSav,debtProgress,debtPaid,paidOf,leftOf};");
 const state={
   accounts:[{id:"cash",opening:1_000_000},{id:"bank",opening:0}],
   savings:[{id:"emergency",name:"Dana Darurat",current:200_000}],
@@ -82,3 +82,17 @@ const debtModel=build(debtState,sum);
 assert.equal(debtModel.debtProgress({name:"KPR",remaining:1000000}),100,"Debt progress must cap at 100 percent when payments exceed original debt");
 assert.equal(debtModel.debtProgress({name:"KPR",remaining:0}),0,"Debt with zero original balance must not show an infinite progress value");
 console.log("PASS: debt progress is capped and handles zero-value debt");
+const repaymentState={accounts:[],savings:[],tx:[
+ {id:"p1",type:"out",cat:"Hutang",sub:"KPR",amount:300_000},
+ {id:"p2",type:"out",cat:"Hutang",sub:"KPR",amount:100_000},
+ {id:"other",type:"out",cat:"Hutang",sub:"Pinjaman Lainnya",amount:900_000}
+]};
+const repayment=build(repaymentState,sum),kpr={name:"KPR",remaining:1_000_000};
+assert.equal(repayment.debtPaid(kpr),400_000,"Debt paid total includes only matching debt payments");
+assert.equal(repayment.debtPaid(kpr,repaymentState.tx,repaymentState.tx[0]),100_000,"Editing excludes the previous version of the payment");
+assert.equal(repayment.leftOf(kpr),600_000,"Outstanding debt reflects recorded payments");
+repaymentState.tx[0].amount=250_000;
+assert.equal(repayment.leftOf(kpr),650_000,"Editing a payment recalculates remaining debt");
+repaymentState.tx=repaymentState.tx.filter(t=>t.id!=="p2");
+assert.equal(repayment.leftOf(kpr),750_000,"Deleting a payment restores the outstanding debt");
+console.log("PASS: debt repayment edits and deletions recalculate outstanding balances");
