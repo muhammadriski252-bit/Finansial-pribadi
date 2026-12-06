@@ -1,36 +1,80 @@
-# Finansial Pribadi — versi awal
+# Grand Line Finance — Finansial Pribadi
 
-Aplikasi PWA responsif untuk Android dan desktop. Antarmuka menggunakan bahasa Indonesia dan rupiah.
+Aplikasi pencatatan keuangan pribadi berbahasa Indonesia dengan tema Grand Line / One Piece. Aplikasi utama berupa PWA statis untuk desktop dan ponsel.
 
-## Fitur yang sudah ada
-- Dashboard saldo akun, pemasukan/pengeluaran bulan ini, tabungan, utang, dan net worth.
-- Catat pemasukan/pengeluaran, tanggal, akun, kategori, deskripsi, nominal, dan catatan.
-- Daftar akun awal dari template: Cash, bank, dan e-wallet.
-- Tambah akun dengan saldo awal.
-- Simpan data lokal di browser, ekspor CSV, backup/pulihkan JSON.
-- Service worker untuk shell aplikasi offline.
-- Konektor awal Google Apps Script untuk sinkronisasi snapshot ke sheet terpisah `App_Transactions` dan `App_Accounts`.
+## Fitur aplikasi
 
-## Jalankan lokal
-PWA membutuhkan localhost atau HTTPS. Untuk uji cepat, jalankan server statis di folder ini, misalnya:
-`python -m http.server 8000`
-Lalu buka `http://localhost:8000`.
+- Dashboard saldo pocket, tabungan, sisa hutang, kekayaan bersih, dan grafik arus kas.
+- Pencatatan pemasukan, pengeluaran, transfer antar-pocket, setoran tabungan, dan penarikan tabungan.
+- Master pocket, kategori, subkategori, target tabungan, dan hutang.
+- Anggaran kategori/subkategori dengan peringatan penggunaan.
+- Laporan bulanan, akumulasi tahunan Januari–Desember, dan ekspor CSV.
+- Backup/pemulihan data JSON. Token dan Chat ID Telegram tidak disertakan dalam file backup.
+- Penyimpanan lokal browser; sinkronisasi lintas perangkat melalui Firebase Realtime Database dan Google Authentication.
+- Integrasi Telegram opsional melalui Cloudflare Worker.
 
-## Hubungkan Google Sheets
-1. Buat Google Spreadsheet baru (disarankan salinan/cadangan, jangan gunakan file master sebelum backup).
-2. Dari spreadsheet pilih Extensions > Apps Script.
-3. Tempel isi `Code.gs`, simpan, lalu jalankan `setup()` sekali dan berikan izin.
-4. Di Apps Script > Project Settings > Script Properties, buat `API_KEY` dengan nilai acak panjang. `SPREADSHEET_ID` diisi otomatis oleh setup.
-5. Deploy > New deployment > Web app. Execute as: Me. Who has access: pilih sesuai kebutuhan dan kebijakan akun Anda. Salin URL `/exec`.
-6. Di aplikasi buka Pengaturan, masukkan URL dan API key, lalu Simpan konfigurasi dan Sinkronkan sekarang.
+## Menjalankan aplikasi
 
-## Catatan penting sebelum penggunaan nyata
-- Ini starter MVP, bukan aplikasi finansial produksi yang sudah diaudit.
-- Data lokal browser belum terenkripsi khusus oleh aplikasi; lindungi perangkat dan akun Google.
-- Sinkronisasi awal adalah snapshot satu arah dari perangkat aktif ke sheet. Jangan gunakan bersamaan dari beberapa perangkat karena belum ada merge konflik atau sinkronisasi dua arah.
-- API key yang dimasukkan ke browser dapat dilihat oleh pengguna perangkat/browser tersebut. Gunakan hanya untuk spreadsheet pribadi dan jangan membagikan URL/kunci.
-- Tab `App_Transactions` dan `App_Accounts` terpisah agar tidak merusak sheet template/skrip WhatsApp yang sudah ada.
-- Kategori dan subkategori di tahap ini adalah daftar awal yang dapat dikembangkan. Fitur tabungan, utang, transfer antar akun, anggaran, PIN, dan sinkronisasi dua arah masih tahap berikutnya.
-- Skrip WhatsApp yang diberikan tetap terpisah; jangan menimpa kode tersebut dengan `Code.gs` ini.
+PWA membutuhkan HTTPS atau localhost. Untuk menjalankan server statis lokal:
 
-Update publikasi aplikasi
+```sh
+python -m http.server 8000
+```
+
+Buka `http://localhost:8000`.
+
+Untuk memasang PWA, buka aplikasi melalui HTTPS di browser yang mendukung instalasi aplikasi web, lalu gunakan pilihan instalasi browser.
+
+## Firebase
+
+Aplikasi memakai Firebase Authentication (Google) dan Firebase Realtime Database. Masukkan konfigurasi Web App Firebase melalui menu Pengaturan. Database disimpan di bawah `fin/<UID>`.
+
+Atur Firebase Realtime Database Rules agar pengguna hanya dapat membaca dan menulis node UID miliknya sendiri. Contoh dasar:
+
+```json
+{
+  "rules": {
+    "fin": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}
+```
+
+Tinjau aturan tersebut dan sesuaikan dengan kebutuhan proyek sebelum penggunaan nyata. Jangan membuka akses baca/tulis database untuk publik.
+
+## Telegram Worker (opsional)
+
+Kode Worker berada di `cloudflare/worker.mjs`. Deploy sebagai Cloudflare Worker terpisah dan atur variabel/secret berikut di dashboard Cloudflare:
+
+- `BOT_TOKEN`: token bot Telegram.
+- `CHAT_ID`: ID chat Telegram yang diizinkan menerima perintah dan ringkasan.
+- `DB_URL`: URL Firebase Realtime Database.
+- `OWNER_UID`: UID Google pemilik data yang dibaca bot.
+- `SERVICE_ACCOUNT`: JSON service account Google yang memiliki akses yang diperlukan ke database.
+- `WEBHOOK_SECRET`: secret token untuk memvalidasi webhook Telegram.
+- `TZ_OFFSET`: offset zona waktu dalam jam; default kode adalah UTC+8.
+
+Set webhook Telegram ke endpoint Worker dengan path `/telegram` dan kirim secret token yang sama dengan `WEBHOOK_SECRET`. Atur Cron Trigger bila ingin memakai ringkasan terjadwal. Worker adalah layanan terpisah; keberadaan kodenya di repository tidak berarti Worker sudah dideploy atau webhook sudah aktif.
+
+## Penyimpanan dan batasan
+
+- Data lokal browser tidak dienkripsi khusus oleh aplikasi. Amankan perangkat dan akun Google, terutama pada perangkat bersama.
+- Sinkronisasi Firebase memerlukan koneksi internet. Mode lokal dapat dipakai tanpa sinkronisasi, tetapi data pada perangkat tidak otomatis tersedia di perangkat lain.
+- Perubahan bersamaan pada catatan yang sama belum memakai sistem konflik tingkat lanjut; perubahan lokal yang tertunda dapat menang atas catatan yang sama dari snapshot server.
+- Kode Worker dan pemeriksaan otomatis tidak menggantikan pengujian langsung pada Firebase, Cloudflare, Telegram, atau browser produksi.
+- Jangan membagikan konfigurasi rahasia, token bot, private key service account, atau file cadangan kepada orang lain.
+
+## Pemeriksaan otomatis
+
+Jalankan pemeriksaan dari root repository:
+
+```sh
+node tests/static-check.mjs
+node tests/worker-savings.mjs
+```
+
+Pemeriksaan ini menguji aturan perhitungan, validasi data, sinkronisasi tingkat kode, Worker Telegram, dan struktur PWA. Hasilnya bukan bukti bahwa layanan eksternal sudah tersambung di lingkungan produksi.
