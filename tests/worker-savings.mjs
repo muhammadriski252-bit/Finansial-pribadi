@@ -51,6 +51,24 @@ assert.equal(parseTx("keluar 25rb makan siang", accounts).cat, "Harian", "Telegr
 assert.equal(parseTx("keluar 80rb listrik", accounts).cat, "Tagihan", "Telegram bill entries use the app Tagihan category");
 assert.equal(parseTx("masuk 5jt gaji", accounts).cat, "Gaji Pokok", "Telegram salary entries use the app Gaji Pokok category");
 assert.equal(parseTx("masuk 2jt jasa freelance", accounts).cat, "Freelance", "Telegram freelance entries use the app Freelance category");
+const transferAccounts = [
+  { id: "cash", name: "Tunai", opening: 500_000 },
+  { id: "bank", name: "BCA", opening: 100_000 }
+];
+const parsedTransfer = parseTx("transfer 50rb dari @Tunai ke @BCA biaya sekolah", transferAccounts);
+assert.equal(parsedTransfer.type, "tf", "Telegram transfer uses the app transfer type");
+assert.equal(parsedTransfer.acc, "cash", "Telegram transfer debits the source pocket");
+assert.equal(parsedTransfer.to, "bank", "Telegram transfer credits the destination pocket");
+assert.equal(parsedTransfer.amount, 50_000, "Telegram transfer parses amount suffixes");
+assert.equal(parseTx("transfer 50rb dari @Tunai ke @Tunai", transferAccounts).err !== undefined, true, "Telegram rejects transfer to the same pocket");
+const transferData = {
+  accs: transferAccounts,
+  tx: [{ id: "tf", type: parsedTransfer.type, acc: parsedTransfer.acc, to: parsedTransfer.to, amount: parsedTransfer.amount }]
+};
+assert.equal(bal(transferData, "cash"), 450_000, "Transfer reduces source pocket balance");
+assert.equal(bal(transferData, "bank"), 150_000, "Transfer increases destination pocket balance");
+
 
 console.log("PASS: Telegram Worker categories match the finance app");
 console.log("PASS: Telegram Worker reads savings movements without counting them as income/expense");
+console.log("PASS: Telegram transfers debit and credit the same pockets as the finance app");
