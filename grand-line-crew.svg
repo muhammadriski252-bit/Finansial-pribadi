@@ -1,80 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 620" role="img" aria-label="Kru petualang bajak laut orisinal berlayar di lautan">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 620">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0875b9"/><stop offset=".58" stop-color="#52bde5"/><stop offset="1" stop-color="#f5d49a"/></linearGradient>
- <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#087eb5"/><stop offset="1" stop-color="#041b38"/></linearGradient>
- <linearGradient id="sail" x2="1" y2="1"><stop stop-color="#fff5d9"/><stop offset="1" stop-color="#d5b77e"/></linearGradient>
- <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#c98945"/><stop offset="1" stop-color="#542d1c"/></linearGradient>
- <filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#061329"/><stop offset=".42" stop-color="#183e63"/><stop offset=".72" stop-color="#b66b48"/><stop offset="1" stop-color="#f0bd76"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#1a5573"/><stop offset="1" stop-color="#031326"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#fff0c3"/><stop offset=".72" stop-color="#e4ae64"/><stop offset="1" stop-color="#b56e3f" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sail" x2="1" y2="1"><stop stop-color="#e5d3aa"/><stop offset="1" stop-color="#7d705f"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#f6d58b"/><stop offset="1" stop-color="#8b5628"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
 </defs>
 <rect width="1800" height="620" fill="url(#sky)"/>
-<circle cx="1470" cy="110" r="75" fill="#fff0b2" opacity=".8"/>
-<g fill="#fff" opacity=".55"><path d="M80 110q40-80 120-20 60-70 120 4 80-5 95 65H60q-25-25 20-49M1230 80q40-70 100-12 55-75 115 4 70-8 95 60h-330q-20-25 20-52"/></g>
-<path d="M0 370q180-60 360 0t360 0 360 0 360 0 360 0v250H0z" fill="url(#sea)"/>
-<g fill="none" stroke="#67d6ef" stroke-width="12" opacity=".5"><path d="M0 430q130-55 260 0t260 0 260 0 260 0 260 0 260 0 260 0"/><path d="M0 510q150-40 300 0t300 0 300 0 300 0 300 0 300 0"/></g>
-<!-- distant islands -->
-<path d="M0 365l120-95 60 34 95-90 80 130 90 30zM1380 370l100-120 70 42 90-85 160 163z" fill="#24634d" opacity=".8"/>
-<g transform="translate(520 85)">
- <ellipse cx="380" cy="470" rx="430" ry="38" fill="#00152b" opacity=".4" filter="url(#shadow)"/>
- <!-- ship -->
- <path d="M80 390h700l-95 115H185z" fill="url(#wood)" stroke="#4c2819" stroke-width="14"/>
- <path d="M130 405q300 60 600 0" fill="none" stroke="#f3c77d" stroke-width="12"/>
- <path d="M350 50v350M540 110v290" stroke="#62351e" stroke-width="19"/>
- <path d="M345 65L105 330h240z" fill="url(#sail)" stroke="#744323" stroke-width="10"/>
- <path d="M550 125L765 330H550z" fill="#f6e4bc" stroke="#744323" stroke-width="10"/>
- <path d="M360 75L735 245H360z" fill="#9a3540" stroke="#744323" stroke-width="9"/>
- <circle cx="445" cy="405" r="46" fill="#e5ba68" stroke="#60351f" stroke-width="10"/>
- <path d="M445 365v80M405 405h80M417 377l56 56M473 377l-56 56" stroke="#70401f" stroke-width="8"/>
+<circle cx="900" cy="145" r="180" fill="url(#moon)"/>
+<circle cx="900" cy="145" r="105" fill="#ffe2a4" opacity=".85"/>
+<g fill="#07162a" opacity=".65"><path d="M0 300l130-80 75 55 130-130 130 155 95-70 130 90H0z"/><path d="M1300 330l110-105 80 42 120-150 100 135 90-55v160z"/></g>
+<path d="M0 365q160-50 320 0t320 0 320 0 320 0 320 0 200 0v255H0z" fill="url(#sea)"/>
+<g fill="none" stroke="#9bc0c5" opacity=".28"><path stroke-width="5" d="M0 420q120-35 240 0t240 0 240 0 240 0 240 0 240 0 240 0"/><path stroke-width="3" d="M0 490q150-28 300 0t300 0 300 0 300 0 300 0 300 0"/></g>
+<!-- distant sailing ship -->
+<g transform="translate(1300 72)" opacity=".95" fill="#06172b" stroke="#b98a55" stroke-width="6">
+ <path d="M20 335h350l-55 75H75z"/><path d="M120 70v265M265 25v310" stroke-width="13"/>
+ <path d="M115 80L20 290h95zM128 95l125 190H128zM260 35l-85 220h85zM274 55l115 210H274z" fill="url(#sail)"/>
+ <path d="M125 130l120 120H125z" fill="#7d2932"/>
+ <path d="M40 345q160 35 310 0" fill="none" stroke="#e0b66f" stroke-width="10"/>
 </g>
-<!-- crew original stylized characters -->
-<g stroke="#182638" stroke-width="9" stroke-linejoin="round">
- <!-- captain at center -->
- <g transform="translate(820 105)">
-  <path d="M-90 255q-100 60-105 230h390q-10-175-110-230z" fill="#b64b3c"/>
-  <path d="M-82 65q0-100 90-110 100 10 100 110l-22 105H-62z" fill="#d7a66a"/>
-  <path d="M-110 54q115-105 230 0l-25 30h-180z" fill="#183f58"/>
-  <path d="M-40 10h85" stroke="#e5bd69" stroke-width="18"/>
-  <path d="M-40 130q40 35 85 0" fill="none" stroke="#472a24" stroke-width="10"/>
-  <circle cx="-36" cy="94" r="11" fill="#182638"/><circle cx="45" cy="94" r="11" fill="#182638"/>
-  <path d="M-20 168q30 30 65 0" fill="none" stroke="#fff1d2" stroke-width="9"/>
-  <path d="M-90 270l-70 100 75 15 70-90M90 270l80 100-75 15-75-90" fill="#d7a66a"/>
+<!-- main ship -->
+<g transform="translate(470 185)">
+ <path d="M20 290h820l-115 118H145z" fill="#101c2a" stroke="#b98b50" stroke-width="12"/>
+ <path d="M80 300q340 55 690 0" fill="none" stroke="#d3a766" stroke-width="9"/>
+ <path d="M280 30v280M535 5v305" stroke="#172234" stroke-width="18"/>
+ <path d="M270 40L65 260h205z" fill="url(#sail)" stroke="#8e704b" stroke-width="8"/>
+ <path d="M290 52L520 250H290z" fill="#b7a27e" stroke="#8e704b" stroke-width="8"/>
+ <path d="M545 15L820 260H545z" fill="url(#sail)" stroke="#8e704b" stroke-width="8"/>
+ <path d="M295 65L530 165H295z" fill="#7c3036" stroke="#8e704b" stroke-width="7"/>
+ <path d="M530 5v-48" stroke="#d4ae6d" stroke-width="8"/>
+ <path d="M530-40l35 20-35 20z" fill="#a52e34"/>
+ <circle cx="410" cy="300" r="43" fill="#b17c43" stroke="#1b2430" stroke-width="10"/>
+ <circle cx="410" cy="300" r="27" fill="none" stroke="#e4c17d" stroke-width="6"/>
+ <path d="M410 265v70m-35-35h70m-60-25 50 50m0-50-50 50" stroke="#e4c17d" stroke-width="5"/>
+</g>
+<!-- crew silhouettes, distinct adult proportions -->
+<g fill="#071322" stroke="#071322" stroke-linejoin="round">
+ <g transform="translate(805 180)">
+  <path d="M-58 115q-55 45-68 235h255q-12-175-82-235z"/>
+  <path d="M-78 90q-8-88 75-100 85 12 80 100l-20 55H-55z"/>
+  <path d="M-125 0q120-65 250 0l-24 18h-205z" fill="#101c2b" stroke="#b88c54" stroke-width="6"/>
+  <path d="M-58 150l-88 90 40 18 95-72m45-36 90 95-40 16-80-70" stroke="#071322" stroke-width="26"/>
+  <path d="M-5 115v65" stroke="#b68a52" stroke-width="7"/>
  </g>
- <!-- navigator left -->
- <g transform="translate(565 185)">
-  <path d="M-105 225q-55 75-70 205h310q-15-150-95-205z" fill="#286d82"/>
-  <path d="M-80 75q10-110 100-100 90 10 90 110l-30 85H-50z" fill="#b96d43"/>
-  <path d="M-90 70q25-120 135-100l55 70-30 35q-75-45-160 25z" fill="#542d25"/>
-  <circle cx="-25" cy="120" r="10" fill="#17283a"/><circle cx="52" cy="120" r="10" fill="#17283a"/>
-  <path d="M-20 175q35 25 70 0" fill="none" stroke="#472a24" stroke-width="9"/>
-  <path d="M-85 255l-75 105M80 255l70 105" fill="none" stroke="#d59a70" stroke-width="32"/>
-  <circle cx="0" cy="205" r="25" fill="#f0c56d"/>
+ <g transform="translate(590 250)">
+  <path d="M-50 90q-55 35-70 195h230q-8-145-75-195z"/>
+  <path d="M-68 55q-2-75 68-85 70 10 68 85l-18 48h-100z"/>
+  <path d="M-75 55q5-95 100-100l30 30-18 24-100 5z"/>
+  <path d="M-15 120l-95 75m145-75 85 90" stroke-width="22"/>
  </g>
- <!-- engineer right -->
- <g transform="translate(1115 180)">
-  <path d="M-110 220q-75 80-80 210h350q-10-155-100-210z" fill="#4e7652"/>
-  <path d="M-85 70q0-100 95-100 95 0 95 100l-25 95H-60z" fill="#9c6c45"/>
-  <path d="M-100 45q35-110 150-70l35 65-45 15-100-10z" fill="#2c4850"/>
-  <circle cx="-35" cy="115" r="12" fill="#17283a"/><circle cx="48" cy="115" r="12" fill="#17283a"/>
-  <path d="M-20 170q35 25 70 0" fill="none" stroke="#472a24" stroke-width="9"/>
-  <path d="M-75 250l-75 110M75 250l70 110" fill="none" stroke="#b47c55" stroke-width="34"/>
-  <circle cx="50" cy="45" r="25" fill="#e5bd6a"/><circle cx="50" cy="45" r="12" fill="#253b4a"/>
+ <g transform="translate(1035 245)">
+  <path d="M-52 90q-55 40-70 190h235q-10-145-78-190z"/>
+  <path d="M-65 50q0-80 68-85 72 5 72 85l-20 55h-100z"/>
+  <path d="M-85 40q25-95 125-65l20 40-22 15-100-5z"/>
+  <path d="M-5 120l-80 90m130-90 85 90" stroke-width="22"/>
  </g>
- <!-- lookout small left -->
- <g transform="translate(330 275)">
-  <path d="M-85 165q-60 65-65 180h260q-8-130-75-180z" fill="#7b4d89"/>
-  <path d="M-65 60q5-85 75-85 75 0 75 85l-25 70h-100z" fill="#d39a6a"/>
-  <path d="M-75 55q25-90 110-65l20 40-40 10z" fill="#293b56"/>
-  <circle cx="-20" cy="92" r="9" fill="#17283a"/><circle cx="35" cy="92" r="9" fill="#17283a"/>
-  <path d="M-15 130q25 18 50 0" fill="none" stroke="#472a24" stroke-width="8"/>
+ <g transform="translate(420 315)">
+  <path d="M-45 75q-45 30-55 155h195q-5-110-65-155z"/>
+  <path d="M-58 45q0-65 58-70 60 5 60 70l-16 45h-88z"/>
+  <path d="M-65 25q18-80 110-50l15 32-25 12z"/>
  </g>
- <!-- musician right -->
- <g transform="translate(1370 260)">
-  <path d="M-85 180q-55 60-60 170h255q-10-125-75-170z" fill="#493b70"/>
-  <path d="M-70 60q0-80 75-80 75 0 75 80l-25 75h-95z" fill="#c38b61"/>
-  <path d="M-85 50q15-100 110-80l50 55-40 20-95-5z" fill="#5b355d"/>
-  <circle cx="-22" cy="95" r="9" fill="#17283a"/><circle cx="35" cy="95" r="9" fill="#17283a"/>
-  <path d="M-10 130q25 20 48 0" fill="none" stroke="#472a24" stroke-width="8"/>
-  <path d="M-55 230l-70 80M55 230l70 80" fill="none" stroke="#c38b61" stroke-width="28"/>
+ <g transform="translate(1245 315)">
+  <path d="M-45 75q-45 30-55 155h195q-5-110-65-155z"/>
+  <path d="M-58 45q0-65 58-70 60 5 60 70l-16 45h-88z"/>
+  <path d="M-65 25q18-80 110-50l15 32-25 12z"/>
  </g>
 </g>
-<g fill="#fff4d7" font-family="Georgia,serif" text-anchor="middle"><text x="900" y="585" font-size="30" font-weight="bold" letter-spacing="8">THE GRAND LINE VOYAGERS</text></g>
+<g fill="#e9c47d" opacity=".9"><path d="M100 100l12 25 27 4-20 18 5 26-24-13-24 13 5-26-20-18 27-4z"/><path d="M1600 180l8 17 19 3-14 13 4 19-17-9-17 9 3-19-13-13 19-3z"/></g>
+<rect width="1800" height="620" fill="#061329" opacity=".13"/>
+<text x="900" y="578" text-anchor="middle" fill="#f5d89b" font-family="Georgia,serif" font-size="26" letter-spacing="9">GRAND LINE • BEYOND THE HORIZON</text>
 </svg>
