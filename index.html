@@ -798,7 +798,7 @@ render();
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getDatabase,ref,onValue,update,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-const CK="fp-firebase-config";let db,auth,user=null,timer,msg="",unsub=null,emptyDbBlocked=false;
+const CK="fp-firebase-config";let db,auth,user=null,timer,msg="",unsub=null,emptyDbBlocked=false,retryDelay=5000;
 let remote=null; // isi database terakhir; null = belum dimuat, jangan menulis apa pun
 const LISTS=["accounts","tx","savings","debts"];
 const clean=o=>JSON.parse(JSON.stringify(o));
@@ -875,10 +875,10 @@ function flush(){
   update(ref(db,"fin/"+user.uid),u).then(()=>{
     // Terapkan hanya jalur yang dikirim; jangan mengganti snapshot penuh yang
     // mungkin sudah menerima perubahan Telegram selama permintaan berlangsung.
-    remote=patchSnapshot(remote,u);rememberRemote();
+    remote=patchSnapshot(remote,u);rememberRemote();retryDelay=5000;
     msg="Tersinkron.";paint();
     if(Object.keys(changes().u).length)window.fbPush();
-  }).catch(e=>{msg="Gagal menyimpan online: "+e.message;paint();});
+  }).catch(e=>{msg="Gagal menyimpan online: "+e.message;paint();if(navigator.onLine&&!emptyDbBlocked){const wait=retryDelay;retryDelay=Math.min(retryDelay*2,60000);clearTimeout(timer);timer=setTimeout(()=>window.fbPush(),wait);}});
 }
 window.fbPush=()=>{if(!db||!user||!remote||emptyDbBlocked)return;clearTimeout(timer);timer=setTimeout(flush,400);};
 function listen(){
