@@ -96,6 +96,20 @@ const categoryBudgetData = {
 };
 assert.match(alertFor(categoryBudgetData, categoryBudgetData.tx[0]), /terlampaui/, "Category budget takes priority over subcategory budget, matching the app");
 
+const categoryPriorityRows=budgetRows(categoryBudgetData,"2026-12");
+assert.equal(categoryPriorityRows.length,1,"Telegram summary shows only the category budget when category-wide budget is active");
+assert.equal(categoryPriorityRows[0].key,"Harian","Telegram category-wide budget suppresses retained subcategory budget rows");
+const legacySavingsBudgetData={
+  bud:{"Tabungan|Dana Darurat":100_000,"Harian|Makan":50_000},
+  tx:[
+    {type:"out",cat:"Tabungan",sub:"Dana Darurat",date:"2026-12-06",amount:80_000},
+    {type:"out",cat:"Harian",sub:"Makan",date:"2026-12-06",amount:40_000}
+  ]
+};
+assert.deepEqual(budgetRows(legacySavingsBudgetData,"2026-12").map(x=>x.key),["Harian"],"Legacy savings records are never presented as expense budget usage");
+assert.equal(budLines(legacySavingsBudgetData,"2026-12").length,0,"Legacy savings do not trigger Telegram expense budget alerts");
+
+
 
 
 console.log("PASS: Telegram Worker categories match the finance app");
