@@ -74,6 +74,8 @@ const checks=[
   ["Empty Firebase account blocks automatic local upload",/if\(!v\)\{[\s\S]*?emptyDbBlocked=true[\s\S]*?return;\s*\}\s*emptyDbBlocked=false/],
   ["Firebase push respects empty-account safety block",/window\.fbPush=\(\)=>\{if\(!db\|\|!user\|\|!remote\|\|emptyDbBlocked\)return/],
   ["Firebase restores offline edits only for their original UID",/function cachedPending\(\)[\s\S]*?fp-local-owner[\s\S]*?fp-cloud-base:/],
+  ["Firebase hides financial records after logout while preserving per-account recovery cache",/if\(!next\)\{[\s\S]*?fp-local-cache:\"\+owner[\s\S]*?S=norm\(\{\}\);try\{localStorage\.removeItem\(KEY\);localStorage\.removeItem\("fp-local-owner"\)/],
+  ["Firebase reload restores only the cache owned by the signed-in UID",/if\(previous\|\|owner!==next\)\{[\s\S]*?fp-local-cache:\"\+next[\s\S]*?S=norm\(cached\|\|\{\}\)/],
   ["Firebase account switch restores the cache belonging to the destination UID",/if\(previous\)\{let cached=null;try\{cached=JSON\.parse\(localStorage\.getItem\("fp-local-cache:"\+next\)\|\|"null"\);\}catch\(e\)\{\}S=norm\(cached\|\|\{\}\);if\(cached\)\{try\{localStorage\.setItem\("fp-local-owner",next\);\}catch\(e\)\{\}\}/],
   ["Firebase same-UID reload preserves the current local cache",/else if\(localStorage\.getItem\("fp-local-owner"\)!==next\)\{S=norm\(\{\}\)/],
   ["Firebase reload preserves local cache when owner UID already matches",/else if\(localStorage\.getItem\("fp-local-owner"\)!==next\)[\s\S]*?S=norm\(\{\}\)/],
