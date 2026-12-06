@@ -83,7 +83,7 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover{background:var(--track)}
 .list-r small{color:var(--mut)}
 .list-r>b{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}
 .list-r button{width:34px;min-height:34px;padding:0;background:none;color:var(--mut)}
-.k-in{color:var(--in)}.k-out{color:var(--out)}.k-save,.k-tf{color:#6cb6ff}
+.k-in{color:var(--in)}.k-out{color:var(--out)}.k-save,.k-tf{color:#6cb6ff}.k-unknown{color:var(--warn)}
 @media(max-width:480px){.list-r{gap:8px}.list-r>i{display:none}}
 .sumr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--mut)}
 .sumr b{color:var(--tx)}.sumr b.in{color:var(--in)}.sumr b.out{color:var(--out)}.sumr:last-child{border:0}
@@ -377,9 +377,9 @@ function homeTop(){
   const line=(l,v,cls="")=>`<div class="sumr"><span>${l}</span><b class="${cls}">${rp(v)}</b></div>`;
   const rest=inc-exp-sv;
   const goals=S.savings.length?S.savings.slice(0,4).map(g=>{const v=savedOf(g),p=g.target?Math.round(v/g.target*100):0;return `<div><b>${esc(g.name)}</b><div class="mut" style="font-size:13px">${rp(v)}${g.target?" / "+rp(g.target)+" · "+p+"%":""}</div><div class="bar-p"><u style="width:${Math.min(100,Math.max(0,p))}%"></u></div></div>`;}).join(""):'<p class="mut">Belum ada target tabungan.</p>';
-  const cls=t=>t.type==="in"?"in":t.type==="tf"?"tf":isSave(t)?"save":"out";
-  const ik={in:"down",out:"up",save:"goal",tf:"tx"};
-  const recent=sorted(S.tx).slice(0,5).map(t=>{const c=cls(t);return `<div class="list-r"><i class="k-${c}">${ico(ik[c])}</i><div><b>${esc(t.desc||t.cat)}</b><small>${fmtDate(t.date)} · ${esc(accName(t.acc))}${t.savingsId?" · "+esc(savName(t.savingsId)):""}</small></div><b class="k-${c}">${c==="in"||t.type==="sv_out"?"+":c==="tf"?"":"-"}${rp(t.amount)}</b><span style="white-space:nowrap"><button data-act="editTx" data-id="${esc(t.id)}" aria-label="Ubah">${ico("edit")}</button><button data-act="delTx" data-id="${esc(t.id)}" aria-label="Hapus">${ico("del")}</button></span></div>`;}).join("")||'<p class="mut">Belum ada transaksi.</p>';
+  const cls=t=>t.type==="in"?"in":t.type==="tf"?"tf":isSave(t)?"save":t.type==="unknown"?"unknown":"out";
+  const ik={in:"down",out:"up",save:"goal",tf:"tx",unknown:"bell"};
+  const recent=sorted(S.tx).slice(0,5).map(t=>{const c=cls(t);return `<div class="list-r"><i class="k-${c}">${ico(ik[c])}</i><div><b>${esc(t.desc||t.cat)}</b><small>${fmtDate(t.date)} · ${esc(accName(t.acc))}${t.savingsId?" · "+esc(savName(t.savingsId)):""}</small></div><b class="k-${c}">${c==="unknown"?"? ":c==="in"||t.type==="sv_out"?"+":c==="tf"?"":"-"}${rp(t.amount)}</b><span style="white-space:nowrap"><button data-act="editTx" data-id="${esc(t.id)}" aria-label="Ubah">${ico("edit")}</button><button data-act="delTx" data-id="${esc(t.id)}" aria-label="Hapus">${ico("del")}</button></span></div>`;}).join("")||'<p class="mut">Belum ada transaksi.</p>';
   const status=!mt.length?["Belum ada catatan bulan ini","Mulai dari satu transaksi."]:rest<0?["Perlu diperhatikan","Uang keluar dan setoran melebihi pemasukan bulan ini."]:["Arus kas bulan ini positif","Pemasukan masih lebih besar dari uang keluar dan setoran."];
   return `<div class="hero"><div><span class="hero-kicker">☠ GRAND LINE FINANCE • NAKAMA JOURNAL</span><b>Petualangan Mengelola Keuangan</b><span class="hero-date">${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>
   <div class="crew-strip" aria-label="Kru Topi Jerami"><span>🏴‍☠️ THE STRAW HAT CREW</span><b>👒 Luffy</b><b>⚔️ Zoro</b><b>🧭 Nami</b><b>🎯 Usopp</b><b>🍳 Sanji</b><b>🦌 Chopper</b><b>📚 Robin</b><b>🔧 Franky</b><b>🎻 Brook</b><b>🌊 Jinbe</b></div>
