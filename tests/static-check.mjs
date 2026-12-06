@@ -182,6 +182,38 @@ assert.equal(Object.hasOwn(deleted.tx,"old"),false,"A local deletion must remove
 assert.equal(deleted.tx.new.amount,25,"Deleting one record must preserve other transactions");
 console.log("PASS: Firebase path-level patches preserve unrelated remote records and isolate deletions");
 
+const applyStart=html.indexOf("function applyLocalPatch(u){");
+const applyEnd=html.indexOf("function changes(){",applyStart);
+assert.ok(applyStart>=0&&applyEnd>applyStart,"Firebase local patch helper must exist");
+const applyLocalPatch=new Function("LISTS","S",html.slice(applyStart,applyEnd)+";return applyLocalPatch;")(
+  ["accounts","tx","savings","debts"],
+  {accounts:[{id:"cash",opening:100},{id:"bank",opening:200}],tx:[{id:"old",amount:10}],savings:[],debts:[],budgets:{Harian:500},setup:{theme:"dark"}}
+);
+const localState={accounts:[{id:"cash",opening:100},{id:"bank",opening:200}],tx:[{id:"old",amount:10}],savings:[],debts:[],budgets:{Harian:500},setup:{theme:"dark"}};
+const applyPatch=new Function("LISTS","S",html.slice(applyStart,applyEnd)+";return applyLocalPatch;")(["accounts","tx","savings","debts"],localState);
+applyPatch({"accounts/cash":{id:"cash",opening:175},"tx/old":null,"tx/new":{id:"new",amount:35},"budgets/Harian":700,"setup/theme":"light"});
+assert.equal(localState.accounts.find(x=>x.id==="cash").opening,175,"Local pocket edits must apply to app state");
+assert.equal(localState.accounts.find(x=>x.id==="bank").opening,200,"Applying a local patch must preserve unrelated pockets");
+assert.deepEqual(localState.tx,[{id:"new",amount:35}],"Local transaction additions and deletions must apply without replacing unrelated records");
+assert.equal(localState.budgets.Harian,700,"Budget patches must update only their own key");
+assert.equal(localState.setup.theme,"light","Setup patches must update only their own key");
+console.log("PASS: Firebase pending local patches apply by record without erasing unrelated local data");
+
+const pendingStart=html.indexOf("function cachedPending(){");
+const pendingEnd=html.indexOf("function rememberRemote(){",pendingStart);
+assert.ok(pendingStart>=0&&pendingEnd>pendingStart,"Firebase cached pending-change helper must exist");
+const pendingSource=html.slice(pendingStart,pendingEnd);
+const makeCachedPending=new Function("user","localStorage","snapshotOf","LISTS",pendingSource+";return cachedPending;");
+const baseCache={accounts:{cash:{id:"cash",opening:100},bank:{id:"bank",opening:200}},tx:{old:{id:"old",amount:10}},savings:{},debts:{},budgets:{Harian:500},setup:{theme:"dark"}};
+const localCache={accounts:{cash:{id:"cash",opening:150},bank:{id:"bank",opening:200}},tx:{new:{id:"new",amount:25}},savings:{},debts:{},budgets:{Harian:650},setup:{theme:"light"}};
+const cacheStorage={getItem:key=>key==="fp-local-owner"?"uid-a":key==="fp-cloud-base:uid-a"?JSON.stringify(baseCache):null};
+const pendingForA=makeCachedPending({uid:"uid-a"},cacheStorage,()=>localCache,["accounts","tx","savings","debts"])();
+assert.deepEqual(pendingForA,{"accounts/cash":{id:"cash",opening:150},"tx/old":null,"tx/new":{id:"new",amount:25},"budgets/Harian":650,"setup/theme":"light"},"Same-account offline edits, additions, and deletions must be recovered as granular patches");
+const pendingForOther=makeCachedPending({uid:"uid-b"},cacheStorage,()=>localCache,["accounts","tx","savings","debts"])();
+assert.deepEqual(pendingForOther,{},"Offline changes from one Google account must never be restored into another account");
+console.log("PASS: Same-account offline recovery and cross-account cache isolation");
+
+
 assert.match(html,/@media\(max-width:600px\)\{\.datechip\{display:none\}#status\{display:inline/,"Mobile layout must keep Firebase sync status visible");
 console.log("PASS: Mobile Firebase sync status remains visible");
 
