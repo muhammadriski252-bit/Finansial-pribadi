@@ -747,6 +747,28 @@ const FIX={
 const fromDb=(k,o)=>Object.entries(o||{}).filter(([,x])=>x&&typeof x==="object").map(([id,x])=>FIX[k]({...x,id}));
 const snapshotOf=()=>clean({...Object.fromEntries(LISTS.map(k=>[k,Object.fromEntries(S[k].map(x=>[x.id,x]))])),budgets:S.budgets,setup:S.setup});
 // Hanya kirim bagian yang berubah, supaya catatan dari bot tidak tertimpa
+function patchSnapshot(base,u){
+  const out=clean(base||{});
+  for(const [path,value] of Object.entries(u)){
+    const [k,id]=path.split("/");
+    out[k]={...(out[k]||{})};
+    if(value===null)delete out[k][id];else out[k][id]=value;
+  }
+  return out;
+}
+function applyLocalPatch(u){
+  for(const [path,value] of Object.entries(u)){
+    const [k,id]=path.split("/");
+    if(LISTS.includes(k)){
+      const items=Object.fromEntries(S[k].map(x=>[x.id,x]));
+      if(value===null)delete items[id];else items[id]=value;
+      S[k]=Object.values(items);
+    }else{
+      S[k]={...(S[k]||{})};
+      if(value===null)delete S[k][id];else S[k][id]=value;
+    }
+  }
+}
 function changes(){
   const now=snapshotOf(),u={};
   for(const k of [...LISTS,"budgets","setup"]){
@@ -759,18 +781,24 @@ function changes(){
 function flush(){
   clearTimeout(timer);timer=null;
   if(!db||!user||!remote)return;
-  const {u,now}=changes();if(!Object.keys(u).length)return;
+  const {u}=changes();if(!Object.keys(u).length)return;
   update(ref(db,"fin/"+user.uid),u).then(()=>{
-    remote=now;msg="Tersinkron.";paint();
+    // Terapkan hanya jalur yang dikirim; jangan mengganti snapshot penuh yang
+    // mungkin sudah menerima perubahan Telegram selama permintaan berlangsung.
+    remote=patchSnapshot(remote,u);
+    msg="Tersinkron.";paint();
+    if(Object.keys(changes().u).length)window.fbPush();
   }).catch(e=>{msg="Gagal menyimpan online: "+e.message;paint();});
 }
 window.fbPush=()=>{if(!db||!user||!remote)return;clearTimeout(timer);timer=setTimeout(flush,400);};
 function listen(){
   if(unsub)unsub();remote=null;
   unsub=onValue(ref(db,"fin/"+user.uid),snap=>{
-    if(timer)flush(); // kirim dulu perubahan lokal yang belum terkirim
     const v=snap.val();
     if(!v){remote={};flush();return;} // database kosong: unggah data perangkat ini
+    // Simpan perubahan lokal yang belum ada pada snapshot Firebase sebelum
+    // menerapkan data terbaru dari bot/perangkat lain.
+    const pending=remote?changes().u:{};
     for(const k of LISTS)S[k]=fromDb(k,v[k]);
     if(v.savings===undefined)S.savings=DEF_SAVINGS();
     S.budgets=v.budgets||{};
@@ -778,6 +806,10 @@ function listen(){
     remote=snapshotOf();
     if(v.savings===undefined)delete remote.savings;
     if(!v.setup||v.savings===undefined){if(!v.setup)delete remote.setup;window.fbPush&&setTimeout(()=>window.fbPush(),0);}
+    // Perubahan lokal yang belum terkirim menang atas nilai lama dari snapshot,
+    // lalu dikirim sebagai patch sehingga perubahan Telegram lain tetap aman.
+    applyLocalPatch(pending);
+    if(Object.keys(pending).length)window.fbPush();
     if(!S.accounts.length)S.accounts=[{id:uid(),name:"Tunai",opening:0}];
     try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
     render();
