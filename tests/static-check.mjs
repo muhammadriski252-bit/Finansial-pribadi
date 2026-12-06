@@ -27,7 +27,7 @@ const checks=[
   ["Debt repayment progress is shown",/Math\.round\(paidOf\(d\)\/d\.remaining\*100\)/],
   ["PWA service worker is registered",/navigator\.serviceWorker\.register\("\.\/sw\.js"/],
   ["Budget alert checks category budget independently",/categoryLimit=Number\(S\.budgets\[t\.cat\]\)/],
-  ["Budget alert checks the transaction subcategory",/subLimit=Number\\(S\\.budgets\\[/],
+  ["Budget alert checks the transaction subcategory",/subLimit=Number\(S\.budgets\[/],
   ["Budget screen shows actual subcategory spending",/t\.sub===s\)\)\)\}\}\<\/small\>/]
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
