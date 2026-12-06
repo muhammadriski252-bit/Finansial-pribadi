@@ -297,6 +297,12 @@ function catsOf(type){
 }
 const subsOf=(type,cat)=>(S.setup.cats.find(c=>c.type===type&&c.name===cat)||{subs:[]}).subs;
 const budgetOf=c=>S.budgets[c]||sum(subsOf("out",c),s=>S.budgets[c+"|"+s]);
+function budgetSpent(cat,list=S.tx){
+  const expenses=list.filter(t=>isExp(t)&&t.cat===cat);
+  if(Number(S.budgets[cat])>0)return sum(expenses);
+  const keys=Object.keys(S.budgets).filter(k=>k.startsWith(cat+"|")&&Number(S.budgets[k])>0);
+  return sum(keys,k=>sum(expenses.filter(t=>(t.sub||"")===k.slice(cat.length+1))));
+}
 const sorted=l=>[...l].sort((a,b)=>b.date.localeCompare(a.date));
 
 /* ---------- komponen ---------- */
@@ -407,7 +413,7 @@ function vDetail(){
   const mt=inPeriod(period),inc=sum(mt.filter(isInc)),exp=sum(mt.filter(isExp)),sv=savingNet(mt);
   const c=cash(),sa=totalSav(),de=totalDebt();
   const outCats=catsOf("out"),spent=(cat,sub)=>sum(mt.filter(t=>isExp(t)&&t.cat===cat&&(sub===undefined||(t.sub||"")===sub)));
-  const bTot=sum(outCats,budgetOf),bUsed=sum(outCats.filter(budgetOf),x=>spent(x)),bp=bTot?Math.round(bUsed/bTot*100):0;
+  const bTot=sum(outCats,budgetOf),bUsed=sum(outCats.filter(budgetOf),x=>budgetSpent(x,mt)),bp=bTot?Math.round(bUsed/bTot*100):0;
   const parts=outCats.map(x=>[x,spent(x)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   if(!S.accounts.some(a=>a.id===pocket))pocket=S.accounts[0].id;
   const bt=v=>v?rp(v):"-";
