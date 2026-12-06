@@ -12,7 +12,7 @@ const checks=[
   ["Transaction form requires an existing source pocket",/Pocket sumber tidak ditemukan/],
   ["Transaction form validates transfer destination",/Pocket tujuan tidak valid atau sama dengan pocket sumber/],
   ["Transaction form rejects unsupported transaction types",/Jenis transaksi tidak valid/],
-  ["Firebase normalizes transaction types without defaulting unknown values to expense",/window\.fpNormalizeTxType\(y\)/],
+  ["Firebase normalizes transaction types without defaulting unknown values to expense",/const type=normalizeTxType\(y\)/],
   ["Unknown Firebase transactions are visibly flagged for review",/t\.type==="unknown"\?"Perlu pemeriksaan"/],
   ["Transaction list can filter unknown types",/"Perlu pemeriksaan"\].map\(x=>chip/],
   ["Goal deletion is blocked while referenced",/Target ini masih dipakai transaksi setor\/tarik/],
