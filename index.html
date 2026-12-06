@@ -228,6 +228,13 @@ dialog{max-height:min(88dvh,820px);overflow-y:auto;overscroll-behavior:contain}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+
+/* Final dashboard breakpoint: include high-DPI tablets whose CSS viewport differs from screenshot pixels */
+@media screen and (max-width:1400px){
+  .wrap .grid{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+  .wrap .grid>.box{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;grid-column:auto!important}
+}
+
 </style>
 </head>
 <body>
