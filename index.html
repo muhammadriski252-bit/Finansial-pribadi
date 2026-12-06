@@ -223,12 +223,13 @@ function norm(r){
   const src=r&&typeof r==="object"&&!Array.isArray(r)?r:{};
   const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
   const rows=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==="object"&&!Array.isArray(x)):[];
+  const numeric=v=>{const n=numeric(v);return Number.isFinite(n)?n:0;};
   const d={accounts:[],tx:[],savings:[],debts:[],budgets:{},setup:{},tg:{token:"",chat:"",notifyTx:true,notifyBudget:true}};
   const o={...d,...src,
-    accounts:rows(src.accounts).map(a=>({...a,opening:Number(a.opening??0)})),tx:rows(src.tx).map(t=>({...t,amount:Number(t.amount??0)})),
-    savings:(Object.prototype.hasOwnProperty.call(src,"savings")?rows(src.savings):DEF_SAVINGS()).map(x=>({...x,target:Number(x.target??0),current:Number(x.current??0)})),
-    debts:rows(src.debts).map(x=>({...x,remaining:Number(x.remaining??0)})),
-    budgets:Object.fromEntries(Object.entries(obj(src.budgets)).map(([k,v])=>[k,Number(v??0)])),
+    accounts:rows(src.accounts).map(a=>({...a,opening:numeric(a.opening)})),tx:rows(src.tx).map(t=>({...t,amount:numeric(t.amount)})),
+    savings:(Object.prototype.hasOwnProperty.call(src,"savings")?rows(src.savings):DEF_SAVINGS()).map(x=>({...x,target:numeric(x.target),current:numeric(x.current)})),
+    debts:rows(src.debts).map(x=>({...x,remaining:numeric(x.remaining)})),
+    budgets:Object.fromEntries(Object.entries(obj(src.budgets)).map(([k,v])=>[k,numeric(v)])),
     tg:{...d.tg,...obj(src.tg)},setup:{...obj(src.setup)}};
   o.setup.cats=o.setup.cats?fixCats(o.setup.cats):DEF_CATS();
   if(!o.accounts.length)o.accounts=["Cash","BCA","BRI","Mandiri","BNI","CIMB","BSI","OVO","GoPay","DANA","ShopeePay"].map(n=>({id:uid(),name:n,opening:0}));
@@ -236,7 +237,7 @@ function norm(r){
 }
 function validBackup(d){
   const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
-  const finite=v=>Number.isFinite(Number(v??0));
+  const finite=v=>Number.isFinite(numeric(v));
   const unique=list=>new Set(list.map(x=>x.id)).size===list.length;
   if(!isObj(d)||!Array.isArray(d.accounts)||!Array.isArray(d.tx))return false;
   if(!d.accounts.every(a=>isObj(a)&&typeof a.id==="string"&&a.id.trim()&&typeof a.name==="string"&&a.name.trim()&&finite(a.opening))||!unique(d.accounts))return false;
