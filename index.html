@@ -889,9 +889,9 @@ const num=v=>Number.isFinite(Number(v))?Number(v):0;
 // Rapikan data dari database (mis. dari bot) agar tampilan tidak error
 const FIX={
   accounts:a=>({...a,name:String(a.name??"Akun"),opening:num(a.opening)}),
-  tx:t=>{const y=String(t.type??"").toLowerCase();
-    const type=normalizeTxType(y);
-    return {...t,type,...(type==="unknown"?{sourceType:String(t.sourceType??t.type??"(kosong)")}:{}),date:String(t.date??"").slice(0,10)||today(),amount:Math.abs(num(t.amount)),acc:t.acc??"",to:t.to??"",cat:String(t.cat||"Lainnya"),desc:String(t.desc??""),note:String(t.note??"")};},
+  tx:t=>{const y=String(t.type??"").toLowerCase(),rawDate=String(t.date??""),date=rawDate.slice(0,10),dateOk=validTxDate(date);
+    const type=dateOk?normalizeTxType(y):"unknown",note=String(t.note??""),dateNote=dateOk?"":"Tanggal asal tidak valid: "+(rawDate||"(kosong)");
+    return {...t,type,...(type==="unknown"?{sourceType:String(t.sourceType??t.type??"(kosong)")} :{}),date:dateOk?date:today(),amount:Math.abs(num(t.amount)),acc:t.acc??"",to:t.to??"",cat:String(t.cat||"Lainnya"),desc:String(t.desc??""),note:dateNote?[note,dateNote].filter(Boolean).join(" | "):note};},
   savings:x=>({...x,name:String(x.name??"Tabungan"),target:num(x.target),current:num(x.current)}),
   debts:x=>({...x,name:String(x.name??"Utang"),remaining:num(x.remaining),note:String(x.note??"")})
 };
