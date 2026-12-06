@@ -148,3 +148,15 @@ assert.equal(lifecycle.bal("p1")+lifecycle.bal("p2")+lifecycle.totalSav(),initia
 assert.equal(initialCash,1_000_000,"Opening balances aggregate correctly");
 console.log("PASS: opening balances and income, expense, transfer, deposit, withdrawal edit/delete lifecycle");
 
+const accountAudit={accounts:[{id:"stable-id",name:"Tunai",opening:400_000}],savings:[],tx:[]};
+const accountModel=build(accountAudit,sum);
+assert.equal(accountModel.bal("stable-id"),400_000,"Pocket starts with its opening balance");
+accountAudit.accounts[0].opening=650_000;
+assert.equal(accountModel.bal("stable-id"),650_000,"Editing opening balance changes pocket balance by the opening-balance difference");
+accountAudit.accounts[0].name="Kas Utama";
+assert.equal(accountModel.bal("stable-id"),650_000,"Renaming a pocket preserves its balance because transactions reference stable IDs");
+accountAudit.tx.push({id:"old-entry",type:"out",acc:"stable-id",amount:50_000});
+assert.equal(accountModel.bal("stable-id"),600_000,"Existing transactions remain attached after pocket rename");
+console.log("PASS: pocket opening-balance edits and renames preserve transaction linkage");
+
+
