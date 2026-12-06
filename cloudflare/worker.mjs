@@ -70,13 +70,25 @@ function parseAmt(s){
                                                                       function spent(d,ym){const o={};for(const t of d.tx)if(t.type==="out"&&t.cat!=="Tabungan"&&t.date.startsWith(ym))o[t.cat]=(o[t.cat]||0)+t.amount;return o;}
                                                                       const saldoText=d=>d.accs.map(a=>`${esc(a.name)}: <b>${rp(bal(d,a.id))}</b>`).join("\n")+`\nTotal akun: <b>${rp(d.accs.reduce((s,a)=>s+bal(d,a.id),0))}</b>\nTotal tabungan: <b>${rp(totalSav(d))}</b>`;
                                                                       const line=(d,t)=>`${t.type==="in"?"🟢 Masuk":t.type==="out"&&t.cat==="Tabungan"?"🏦 Setor tabungan":t.type==="out"?"🔴 Keluar":t.type==="tf"?"🔁 Transfer":t.type==="sv_in"?"🏦 Setor tabungan":"🏦 Tarik tabungan"} <b>${rp(t.amount)}</b>, ${esc(t.desc||t.cat)} (${esc(t.cat)}, ${esc(accName(d,t.acc))}${t.savingsId?" • "+esc(savName(d,t.savingsId)):""}${t.type==="tf"?" ke "+esc(accName(d,t.to)):""})`;
-                                                                      function budLines(d,ym){const sp=spent(d,ym);return CO.filter(c=>d.bud[c]>0&&(sp[c]||0)>=.8*d.bud[c]).map(c=>{const r=(sp[c]||0)/d.bud[c];return `${r>=1?"🔴":"🟠"} ${c}: ${rp(sp[c]||0)} dari ${rp(d.bud[c])} (${Math.round(r*100)}%)`;});}
+                                                                      function budgetRows(d,ym){
+                                                                        return Object.entries(d.bud||{}).filter(([,limit])=>+limit>0).map(([key,limit])=>{
+                                                                          const [cat,sub]=key.split("|"),rows=d.tx.filter(t=>t.type==="out"&&t.cat===cat&&t.cat!=="Tabungan"&&t.date.startsWith(ym)&&(!sub||t.sub===sub));
+                                                                          const actual=rows.reduce((n,t)=>n+(+t.amount||0),0);
+                                                                          return{key,cat,sub,limit:+limit,actual,label:sub?cat+" · "+sub:cat};
+                                                                        });
+                                                                      }
+                                                                      function budLines(d,ym){return budgetRows(d,ym).filter(x=>x.actual>=.8*x.limit).map(x=>\`\${x.actual>=x.limit?"🔴":"🟠"} \${esc(x.label)}: \${rp(x.actual)} dari \${rp(x.limit)} (\${Math.round(x.actual/x.limit*100)}%)\`);}
                                                                       function alertFor(d,t){
-                                                                        if(t.type!=="out"||!(d.bud[t.cat]>0))return"";const l=d.bud[t.cat],after=spent(d,t.date.slice(0,7))[t.cat]||0,before=after-t.amount;
-                                                                          if(after>=l&&before<l)return `🔴 Anggaran <b>${esc(t.cat)}</b> terlampaui: ${rp(after)} dari ${rp(l)}.`;
-                                                                            if(after>=.8*l&&before<.8*l)return `🟠 Anggaran <b>${esc(t.cat)}</b> sudah ${Math.round(after/l*100)}%: ${rp(after)} dari ${rp(l)}.`;return"";
-                                                                            }
-                                                                            function summaryMonth(d,env){
+                                                                        if(t.type!=="out"||t.cat==="Tabungan")return"";
+                                                                        const month=t.date.slice(0,7),catLimit=+(d.bud[t.cat]||0),subKey=t.cat+"|"+(t.sub||""),subLimit=+(d.bud[subKey]||0);
+                                                                        const sub=catLimit>0?"":t.sub,limit=catLimit||subLimit;if(!(limit>0))return"";
+                                                                        const rows=d.tx.filter(x=>x.type==="out"&&x.cat===t.cat&&x.date.startsWith(month)&&(!sub||x.sub===sub));
+                                                                        const after=rows.reduce((n,x)=>n+(+x.amount||0),0),before=after-t.amount,label=sub?t.cat+" · "+sub:t.cat;
+                                                                        if(after>=limit&&before<limit)return \`🔴 Anggaran <b>\${esc(label)}</b> terlampaui: \${rp(after)} dari \${rp(limit)}.\`;
+                                                                        if(after>=.8*limit&&before<.8*limit)return \`🟠 Anggaran <b>\${esc(label)}</b> sudah \${Math.round(after/limit*100)}%: \${rp(after)} dari \${rp(limit)}.\`;
+                                                                        return"";
+                                                                      }
+                                                                      function summaryMonth(d,env){
                                                                               const ym=today(env).slice(0,7),mt=d.tx.filter(t=>t.date.startsWith(ym)),inc=sum(mt,"in"),out=sum(mt,"out");
                                                                                 const top=Object.entries(spent(d,ym)).sort((a,b)=>b[1]-a[1]).slice(0,3),bl=budLines(d,ym);
                                                                                   const name=new Date(ym+"-01T00:00:00Z").toLocaleDateString("id-ID",{month:"long",year:"numeric",timeZone:"UTC"});
