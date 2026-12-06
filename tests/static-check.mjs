@@ -29,7 +29,7 @@ const checks=[
   ["PWA uses a versioned offline shell",/grand-line-finance-v2/],
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
-assert.doesNotMatch(html,/banner\\.jpg/,"Theme must not reference missing banner.jpg");
+assert.equal(html.includes("banner.jpg"),false,"Theme must not reference missing banner.jpg");
 console.log("PASS: Theme does not depend on a missing banner image");
 const appStart=html.indexOf('"use strict";');
 assert.ok(appStart>=0,"Application script must exist");
