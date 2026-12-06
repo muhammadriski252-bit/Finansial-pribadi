@@ -40,3 +40,22 @@ assert.equal(m.savedOf(state.savings[0]),550_000,"Legacy savings transactions re
 assert.equal(m.isExp(state.tx.at(-1)),false,"Legacy savings are not expenses");
 
 console.log("PASS: linked savings deposit, withdrawal, edits, net worth, and legacy compatibility");
+const normStart=html.indexOf("const DEF_CATS=");
+const normEnd=html.indexOf("function load(){",normStart);
+assert.ok(normStart>=0&&normEnd>normStart,"Data normalization helpers must exist");
+const normalize=new Function("uid",html.slice(normStart,normEnd)+";return {norm,DEF_SAVINGS};")(()=> "generated-id");
+const legacy=normalize.norm({accounts:[{id:"old-cash",name:"Kas",opening:250000}],tx:[{id:"old-tx",type:"out",cat:"Harian",amount:25000}],debts:[{id:"loan",name:"KPR",remaining:900000}],budgets:{"Harian":100000}});
+assert.equal(legacy.accounts[0].id,"old-cash","Legacy account is retained");
+assert.equal(legacy.tx[0].id,"old-tx","Legacy transaction is retained");
+assert.equal(legacy.debts[0].id,"loan","Legacy debt is retained");
+assert.equal(legacy.savings.length,4,"Missing savings list receives the four default goals");
+assert.equal(legacy.budgets.Harian,100000,"Legacy category budget is retained");
+const malformed=normalize.norm({accounts:null,tx:"broken",savings:null,debts:{bad:true},budgets:[],setup:null,tg:"broken"});
+assert.equal(malformed.accounts.length,11,"Invalid account list falls back to standard pockets");
+assert.deepEqual(malformed.tx,[],"Invalid transaction container is safely normalized");
+assert.deepEqual(malformed.savings,[],"Explicit empty or invalid savings data is not replaced with new goals");
+assert.deepEqual(malformed.debts,[],"Invalid debt container is safely normalized");
+assert.deepEqual(malformed.budgets,{},"Invalid budgets are safely normalized");
+assert.deepEqual(normalize.norm(null).tx,[],"Null database snapshot is safely normalized");
+console.log("PASS: legacy migration and malformed database data normalization");
+
