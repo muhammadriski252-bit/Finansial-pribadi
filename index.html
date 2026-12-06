@@ -778,6 +778,28 @@ function changes(){
   }
   return {u,now};
 }
+function cachedPending(){
+  if(!user||localStorage.getItem("fp-local-owner")!==user.uid)return{};
+  try{
+    const base=JSON.parse(localStorage.getItem("fp-cloud-base:"+user.uid)||"null");
+    if(!base)return{};
+    const now=snapshotOf(),u={};
+    for(const k of [...LISTS,"budgets","setup"]){
+      const before=base[k]||{},after=now[k]||{};
+      for(const id of new Set([...Object.keys(before),...Object.keys(after)]))
+        if(JSON.stringify(before[id])!==JSON.stringify(after[id]))u[k+"/"+id]=after[id]??null;
+    }
+    return u;
+  }catch(e){return{};}
+}
+function rememberRemote(){
+  if(!user||!remote)return;
+  try{
+    localStorage.setItem("fp-local-owner",user.uid);
+    localStorage.setItem("fp-cloud-base:"+user.uid,JSON.stringify(remote));
+  }catch(e){}
+}
+
 function flush(){
   clearTimeout(timer);timer=null;
   if(!db||!user||!remote||emptyDbBlocked)return;
@@ -785,7 +807,7 @@ function flush(){
   update(ref(db,"fin/"+user.uid),u).then(()=>{
     // Terapkan hanya jalur yang dikirim; jangan mengganti snapshot penuh yang
     // mungkin sudah menerima perubahan Telegram selama permintaan berlangsung.
-    remote=patchSnapshot(remote,u);
+    remote=patchSnapshot(remote,u);rememberRemote();
     msg="Tersinkron.";paint();
     if(Object.keys(changes().u).length)window.fbPush();
   }).catch(e=>{msg="Gagal menyimpan online: "+e.message;paint();});
@@ -805,7 +827,7 @@ function listen(){
     emptyDbBlocked=false;
     // Simpan perubahan lokal yang belum ada pada snapshot Firebase sebelum
     // menerapkan data terbaru dari bot/perangkat lain.
-    const pending=remote?changes().u:{};
+    const pending=remote?changes().u:cachedPending();
     for(const k of LISTS)S[k]=fromDb(k,v[k]);
     if(v.savings===undefined)S.savings=DEF_SAVINGS();
     S.budgets=v.budgets||{};
@@ -813,6 +835,7 @@ function listen(){
     remote=snapshotOf();
     if(v.savings===undefined)delete remote.savings;
     if(!v.setup||v.savings===undefined){if(!v.setup)delete remote.setup;window.fbPush&&setTimeout(()=>window.fbPush(),0);}
+    rememberRemote();
     // Perubahan lokal yang belum terkirim menang atas nilai lama dari snapshot,
     // lalu dikirim sebagai patch sehingga perubahan Telegram lain tetap aman.
     applyLocalPatch(pending);
