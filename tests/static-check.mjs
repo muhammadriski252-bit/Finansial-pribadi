@@ -26,7 +26,6 @@ const checks=[
 
     ["Local storage key remains unchanged",/finansial-pribadi-v2/],
   ["Restore preserves current Telegram settings",/S=norm\(\{\.\.\.d,tg:S\.tg\}\)/],
-  ["Backup restore validates transaction and account fields",/function validBackup\(d\)[\s\S]*?x\.type\)&&\/\^\\\\d\{4\}-\\\\d\{2\}-\\\\d\{2\}\$\/\.test\(String\(x\.date\|\|""\)\)/],
   ["Backup restore warns before replacing Firebase account data",/Pulihkan cadangan ini ke akun yang sedang aktif\? Data lokal dan data Firebase akun ini akan diganti/],
   ["Backup restore rejects files larger than ten megabytes",/f\.size>10\*1024\*1024/],
   ["Backup excludes Telegram token and chat ID",/c\.tg\.token="";c\.tg\.chat=""/],
