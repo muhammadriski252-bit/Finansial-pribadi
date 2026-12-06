@@ -247,6 +247,16 @@ console.log("PASS: Service worker JavaScript syntax");
 console.log("All static checks passed.");
 
 
+const dateStart=html.indexOf("function validTxDate(date){");
+const dateEnd=html.indexOf("\\nfunction parseAmt(s){",dateStart);
+assert.ok(dateStart>=0&&dateEnd>dateStart,"Transaction date validator must exist");
+const validTxDate=new Function(html.slice(dateStart,dateEnd)+";return validTxDate;")();
+assert.equal(validTxDate("2026-12-06"),true,"A real calendar date must be accepted");
+assert.equal(validTxDate("2024-02-29"),true,"A leap-day date must be accepted");
+assert.equal(validTxDate("2026-02-29"),false,"An impossible leap-day date must be rejected");
+assert.equal(validTxDate("2026-02-31"),false,"An impossible calendar date must be rejected");
+assert.equal(validTxDate("06-12-2026"),false,"A non-ISO date must be rejected");
+assert.equal(validTxDate(""),false,"An empty date must be rejected");
 const amountStart=html.indexOf("function parseAmt(s){");
 const amountEnd=html.indexOf("\n}",amountStart)+2;
 assert.ok(amountStart>=0&&amountEnd>amountStart,"Amount parser must exist");
