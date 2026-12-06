@@ -245,6 +245,38 @@ assert.ok(html.includes("const numeric=v=>{const n=Number(v??0);return Number.is
 console.log("PASS: Application JavaScript syntax");
 assert.doesNotThrow(()=>new Function(sw),"Service worker JavaScript must parse");
 console.log("PASS: Service worker JavaScript syntax");
+const calcStart=html.indexOf("const isLegacySave=t=>");
+const calcEnd=html.indexOf("// kategori dari Setup",calcStart);
+assert.ok(calcStart>=0&&calcEnd>calcStart,"Core balance calculation functions must exist");
+const calcSource=html.slice(calcStart,calcEnd);
+const makeCalculations=new Function("S","sum",calcSource+";return {isLegacySave,isSave,isInc,isExp,savingDelta,savingNet,bal,cash,savedOf,debtPaid,paidOf,leftOf,totalSav,totalDebt};");
+const model={accounts:[{id:"cash",opening:1000000},{id:"bank",opening:500000}],savings:[{id:"goal-1",name:"Dana Darurat",target:1000000,current:200000}],debts:[{id:"debt-1",name:"KPR",remaining:800000}],tx:[
+{id:"income",type:"in",acc:"cash",amount:1000000,date:"2026-12-01"},
+{id:"expense",type:"out",acc:"cash",amount:200000,date:"2026-12-02",cat:"Harian"},
+{id:"debt-pay",type:"out",acc:"cash",amount:100000,date:"2026-12-03",cat:"Hutang",sub:"KPR"},
+{id:"deposit",type:"sv_in",acc:"cash",amount:300000,date:"2026-12-04",savingsId:"goal-1"},
+{id:"withdraw",type:"sv_out",acc:"bank",amount:50000,date:"2026-12-05",savingsId:"goal-1"},
+{id:"transfer",type:"tf",acc:"cash",to:"bank",amount:70000,date:"2026-12-06",cat:"Transfer"}
+]};
+const calc=makeCalculations(model,(list,fn=x=>x.amount)=>list.reduce((n,x)=>n+(fn(x)||0),0));
+assert.equal(calc.bal("cash"),1330000,"Cash balance must include income, expenses, debt payments, savings deposits, and outgoing transfer exactly once");
+assert.equal(calc.bal("bank"),620000,"Bank balance must include savings withdrawal and incoming transfer");
+assert.equal(calc.cash(),1950000,"Transfers between pockets must not change total cash");
+assert.equal(calc.savedOf(model.savings[0]),450000,"Savings balance must equal starting balance plus deposits less withdrawals");
+assert.equal(calc.totalSav(),450000,"Total savings must use the derived goal balance");
+assert.equal(calc.paidOf(model.debts[0]),100000,"Debt payment history must be counted once");
+assert.equal(calc.leftOf(model.debts[0]),700000,"Outstanding debt must subtract payment history from starting debt");
+assert.equal(calc.totalDebt(),700000,"Total debt must use outstanding balances");
+assert.equal(calc.savingNet(model.tx),250000,"Net savings must be deposits less withdrawals");
+assert.equal(calc.cash()+calc.totalSav()-calc.totalDebt(),1700000,"Net worth must reconcile after income, expense, debt payment, savings, and transfer");
+const beforeNetWorth=1500000+200000-800000;
+assert.equal((calc.cash()+calc.totalSav()-calc.totalDebt())-beforeNetWorth,800000,"Net-worth change must equal income less ordinary expenses; debt payment and internal transfers must be neutral");
+const legacy={accounts:[{id:"cash",opening:100000}],savings:[{id:"legacy",name:"Umrah",target:0,current:25000}],debts:[],tx:[{id:"legacy-save",type:"out",acc:"cash",amount:75000,cat:"Tabungan",sub:"Umrah"}]};
+const legacyCalc=makeCalculations(legacy,(list,fn=x=>x.amount)=>list.reduce((n,x)=>n+(fn(x)||0),0));
+assert.equal(legacyCalc.bal("cash"),25000,"Legacy savings entries must still reduce pocket cash");
+assert.equal(legacyCalc.savedOf(legacy.savings[0]),100000,"Legacy savings entries must still increase the matching savings goal");
+assert.equal(legacyCalc.isExp(legacy.tx[0]),false,"Legacy savings entries must not be double-counted as ordinary expenses");
+console.log("PASS: Executable balance, savings, debt, transfer, net-worth, and legacy reconciliation tests");
 console.log("All static checks passed.");
 
 
