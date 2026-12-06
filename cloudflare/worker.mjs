@@ -46,7 +46,7 @@ function parseAmt(s){
   if(!sa.client_email||!sa.private_key)throw new Error("SERVICE_ACCOUNT belum lengkap.");
   const now=Math.floor(Date.now()/1000),b=o=>b64u(btoa(JSON.stringify(o)));
   const head=b({alg:"RS256",typ:"JWT"}),claim=b({iss:sa.client_email,scope:"https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600});
-  const pem=sa.private_key.replace(/-----[^-]+-----|\\s/g,"");
+  const pem=sa.private_key.replace(/-----[^-]+-----|\s/g,"");
   const key=await crypto.subtle.importKey("pkcs8",Uint8Array.from(atob(pem),c=>c.charCodeAt(0)),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
   const sig=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(head+"."+claim)));
   const jwt=head+"."+claim+"."+b64u(btoa(String.fromCharCode(...sig)));
@@ -57,7 +57,7 @@ function parseAmt(s){
 }
 async function load(env){
   if(!env.DB_URL||!env.OWNER_UID)throw new Error("DB_URL atau OWNER_UID belum diatur.");
-  const tok=await token(env),base=env.DB_URL.replace(/\\/+$/,"");
+  const tok=await token(env),base=env.DB_URL.replace(/\/+$/,"");
   const db=async(p,method="GET",body)=>{
     const hasBody=body!==undefined,r=await fetch(`${base}/fin/${encodeURIComponent(env.OWNER_UID)}${p}.json`,{
       method,headers:{Authorization:"Bearer "+tok,...(hasBody?{"Content-Type":"application/json"}:{})},
