@@ -344,7 +344,7 @@ function homeTop(){
   return `<div class="hero"><div><span class="hero-kicker">☠ GRAND LINE FINANCE • NAKAMA JOURNAL</span><b>Petualangan Mengelola Keuangan</b><span class="hero-date">${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>
   <div class="crew-strip" aria-label="Kru Topi Jerami"><span>🏴‍☠️ THE STRAW HAT CREW</span><b>👒 Luffy</b><b>⚔️ Zoro</b><b>🧭 Nami</b><b>🎯 Usopp</b><b>🍳 Sanji</b><b>🦌 Chopper</b><b>📚 Robin</b><b>🔧 Franky</b><b>🎻 Brook</b><b>🌊 Jinbe</b></div>
   <div class="stats">${card("s1","saldo","Total saldo",0)}${card("s2","goal","Tabungan",1)}${card("s3","debt","Total hutang",2)}${card("s4","crown","Kekayaan bersih",3)}</div>
-  <div class="grid">${box(ico("akum")+"Grafik 6 bulan",sixMonths())}${box(ico("calendar")+"Ringkasan "+monthName(period),line("Total pemasukan",inc)+line("Total pengeluaran",exp)+line("Setor tabungan",sv)+line("Selisih",rest,rest<0?"out":"in"))}${box(ico("goal")+"Target tabungan",goals+'<button class="more" data-tab="goal">Lihat semua →</button>')}</div>
+  <div class="grid">${box(ico("akum")+"Grafik 6 bulan",sixMonths())}${box(ico("calendar")+"Ringkasan "+monthName(period),line("Total pemasukan",inc)+line("Total pengeluaran",exp)+line("Tabungan bersih",sv)+line("Selisih",rest,rest<0?"out":"in"))}${box(ico("goal")+"Target tabungan",goals+'<button class="more" data-tab="goal">Lihat semua →</button>')}</div>
   <div class="recent">${box(ico("tx")+"Transaksi terbaru",recent+'<button class="more" data-tab="tx">Lihat semua →</button>',"wide")}</div>
   ${box(status[0],`<p>${status[1]}</p><button class="pri" data-tab="akum">Lihat laporan lengkap</button>`,"wide")}`;
 }
