@@ -11,8 +11,12 @@ const checks=[
   ["Goal deletion is blocked while referenced",/Target ini masih dipakai transaksi setor\/tarik/],
   ["Telegram monthly report uses net savings",/Tabungan: <b>\$\{rp\(savingNet\(mt\)\)\}<\/b>/],
   ["PWA theme uses Grand Line colors",/theme-color" content="#071522"/],
-  ["Firebase data path remains unchanged",/fin\/\+user\.uid/],
+  ["Firebase data path remains unchanged",/fin\/"\+user\.uid/],
   ["Local storage key remains unchanged",/finansial-pribadi-v2/]
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
+const appScript=[...html.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)].find(x=>x[2].includes('"use strict"'));
+assert.ok(appScript,"Application script must exist");
+assert.doesNotThrow(()=>new Function(appScript[2]),"Application JavaScript must parse");
+console.log("PASS: Application JavaScript syntax");
 console.log("All static checks passed.");
