@@ -14,6 +14,8 @@ const checks=[
   ["PWA theme uses Grand Line colors",/theme-color" content="#071522"/],
   ["Firebase data path remains unchanged",/fin\/"\+user\.uid/],
   ["Local storage key remains unchanged",/finansial-pribadi-v2/],
+  ["Restore preserves current Telegram settings",/S=norm\(\{\.\.\.d,tg:S\.tg\}\)/],
+  ["Backup excludes Telegram token and chat ID",/c\.tg\.token="";c\.tg\.chat=""/],
   ["PDF savings goals are preconfigured",/DEF_SAVINGS=\(\)=>\["Umrah","Haji","Rumah","Dana Darurat"\]/],
   ["Debt subcategories follow the reference",/subs:\["KPR","Pinjaman Lainnya","Hutang Lain"\]/],
   ["Annual report has twelve monthly columns",/const months=l=>\{const a=Array\(12\)\.fill\(0\)/],
