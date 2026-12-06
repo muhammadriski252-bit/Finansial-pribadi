@@ -282,7 +282,8 @@ function bal(id){
 const cash=()=>sum(S.accounts,a=>bal(a.id));
 const savName=id=>(S.savings.find(x=>x.id===id)||{name:"(tabungan tidak ditemukan)"}).name;
 const savedOf=s=>(s.current||0)+sum(S.tx.filter(t=>isLegacySave(t)&&t.sub===s.name),t=>t.amount)+sum(S.tx.filter(t=>t.savingsId===s.id),t=>t.type==="sv_in"?t.amount:t.type==="sv_out"?-t.amount:0);
-const paidOf=d=>sum(S.tx.filter(t=>t.type==="out"&&t.cat==="Hutang"&&t.sub===d.name));
+const debtPaid=(d,list=S.tx,exclude=null)=>sum(list.filter(t=>t!==exclude&&t.type==="out"&&t.cat==="Hutang"&&t.sub===d.name));
+const paidOf=d=>debtPaid(d);
 const leftOf=d=>Math.max(0,(d.remaining||0)-paidOf(d));
 const debtProgress=d=>d.remaining>0?Math.min(100,Math.round(paidOf(d)/d.remaining*100)):0;
 const totalSav=()=>sum(S.savings,savedOf);
@@ -550,6 +551,12 @@ $("#fTx").addEventListener("submit",e=>{
   if(k==="save"&&!S.savings.some(x=>x.name===f.sub.value))return toast("Pilih target tabungan terlebih dahulu");
   const old=editing?S.tx.find(x=>x.id===editing):null;
   if(editing&&!old)return ($("#dTx").close(),toast("Transaksi sudah tidak ada"));
+  if(k==="out"&&f.cat.value==="Hutang"){
+    const debt=S.debts.find(d=>d.name===f.sub.value);
+    if(!debt)return toast("Pilih nama hutang untuk pembayaran");
+    const outstanding=Math.max(0,(debt.remaining||0)-debtPaid(debt,S.tx,old));
+    if(amount>outstanding)return toast("Pembayaran melebihi sisa hutang: "+rp(outstanding));
+  }
   const accountDelta=(t,id)=>{
     if(!t)return 0;
     if(t.type==="in"&&t.acc===id)return t.amount;
