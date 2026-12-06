@@ -1,43 +1,60 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 620">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#071629"/><stop offset=".55" stop-color="#153955"/><stop offset="1" stop-color="#b47a4b"/></linearGradient>
- <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#245d78"/><stop offset="1" stop-color="#06182a"/></linearGradient>
- <linearGradient id="sail" x2="1" y2="1"><stop stop-color="#e8d9b8"/><stop offset="1" stop-color="#897b68"/></linearGradient>
- <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#9b6a3c"/><stop offset="1" stop-color="#241b19"/></linearGradient>
- <radialGradient id="sun"><stop stop-color="#ffe7b0"/><stop offset=".65" stop-color="#e7a65e" stop-opacity=".8"/><stop offset="1" stop-color="#e7a65e" stop-opacity="0"/></radialGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#07101e"/><stop offset=".46" stop-color="#192b43"/><stop offset=".76" stop-color="#a65f42"/><stop offset="1" stop-color="#e3a66a"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#24465c"/><stop offset=".35" stop-color="#102b42"/><stop offset="1" stop-color="#050f1c"/></linearGradient>
+ <linearGradient id="sail" x2="1" y2="1"><stop stop-color="#202c3a"/><stop offset=".55" stop-color="#080f1a"/><stop offset="1" stop-color="#030810"/></linearGradient>
+ <linearGradient id="hull" x2="0" y2="1"><stop stop-color="#684b39"/><stop offset=".35" stop-color="#251d1b"/><stop offset="1" stop-color="#080d15"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#ffe2ae" stop-opacity=".95"/><stop offset=".35" stop-color="#d98a57" stop-opacity=".55"/><stop offset="1" stop-color="#d98a57" stop-opacity="0"/></radialGradient>
+ <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#e5b68a" stop-opacity=".15"/><stop offset="1" stop-color="#e5b68a" stop-opacity="0"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
 </defs>
 <rect width="1800" height="620" fill="url(#sky)"/>
-<circle cx="1270" cy="205" r="240" fill="url(#sun)"/>
-<circle cx="1270" cy="205" r="88" fill="#f7d69c" opacity=".75"/>
-<g fill="#0a1a2c" opacity=".7"><path d="M0 325l110-88 95 42 140-115 140 140 130-88 125 115H0z"/><path d="M1370 345l125-125 90 45 100-100 115 110v70z"/></g>
-<path d="M0 375q140-36 280 0t280 0 280 0 280 0 280 0 280 0 120 0v245H0z" fill="url(#sea)"/>
-<g fill="none" stroke="#8bb4c1" opacity=".27"><path stroke-width="5" d="M0 425q140-30 280 0t280 0 280 0 280 0 280 0 280 0 120 0"/><path stroke-width="3" d="M0 505q130-24 260 0t260 0 260 0 260 0 260 0 260 0 240 0"/></g>
-<path d="M1000 370q180-30 360 0" fill="none" stroke="#e6bb7c" stroke-width="7" opacity=".24" filter="url(#glow)"/>
-<!-- distant islands and lighthouse -->
-<path d="M0 370l85-68 80 25 65-50 80 93zM1550 370l90-70 80 22 80-46v94z" fill="#091827"/>
-<path d="M1640 305v-70l17-30 17 30v70" fill="#172b3b" stroke="#c69a62" stroke-width="4"/>
-<path d="M1650 238h16" stroke="#f3d9a5" stroke-width="8"/>
-<!-- main vessel -->
-<g transform="translate(650 70)">
- <path d="M60 390h820l-105 112H170z" fill="url(#wood)" stroke="#d0a066" stroke-width="11"/>
- <path d="M115 410q340 58 690 0" fill="none" stroke="#e0b77b" stroke-width="8"/>
- <path d="M165 450h580M210 472h500" stroke="#d0a066" stroke-width="5" opacity=".65"/>
- <path d="M280 70v335M555 12v393M750 95v310" stroke="#171d25" stroke-width="18"/>
- <path d="M270 82L85 360h185z" fill="url(#sail)" stroke="#b28c5e" stroke-width="8"/>
- <path d="M295 100L545 340H295z" fill="#d6c5a2" stroke="#a78a65" stroke-width="8"/>
- <path d="M565 30L735 340H565z" fill="url(#sail)" stroke="#a78a65" stroke-width="8"/>
- <path d="M305 105L540 220H305z" fill="#763a3a" stroke="#a78a65" stroke-width="7"/>
- <path d="M555 40L735 165H555z" fill="#e0d0ae" stroke="#a78a65" stroke-width="7"/>
- <path d="M555 12v-42" stroke="#d5ae70" stroke-width="8"/><path d="M555-28l44 19-44 20z" fill="#9e3437"/>
- <path d="M55 385q-45-40-60-85 80 35 120 24" fill="#172c3a" stroke="#c79a60" stroke-width="8"/>
- <path d="M870 390l70-35-35 68" fill="#172c3a" stroke="#c79a60" stroke-width="7"/>
- <g transform="translate(420 388)"><circle r="42" fill="#1a2c3b" stroke="#d1a363" stroke-width="8"/><circle r="27" fill="none" stroke="#d1a363" stroke-width="5"/><path d="M0-30V30M-30 0H30M-21-21L21 21M21-21L-21 21" stroke="#d1a363" stroke-width="4"/></g>
- <path d="M170 405l-40 45m85-45-40 45m480-45-40 45m85-45-40 45" stroke="#d2a76c" stroke-width="5"/>
+<circle cx="1290" cy="245" r="290" fill="url(#sun)"/>
+<circle cx="1290" cy="245" r="86" fill="#f3c995" opacity=".78"/>
+<g fill="#0a1422" opacity=".62">
+ <path d="M0 290l90-80 70 24 95-95 90 56 90-70 135 122 90-45 100 88H0z"/>
+ <path d="M1160 345l90-65 95 26 90-114 90 66 100-52 175 140z"/>
 </g>
-<!-- compass rose detail -->
-<g transform="translate(1550 125)" opacity=".75"><circle r="58" fill="#07192b" fill-opacity=".35" stroke="#d4ad70" stroke-width="3"/><circle r="42" fill="none" stroke="#d4ad70" stroke-width="2"/><path d="M0-52L12-8 52 0 12 8 0 52-12 8-52 0-12-8z" fill="#d4ad70"/><circle r="9" fill="#10283b"/></g>
-<g fill="#f4d9a1" opacity=".8"><circle cx="260" cy="120" r="2"/><circle cx="360" cy="190" r="3"/><circle cx="510" cy="90" r="2"/><circle cx="1450" cy="80" r="2"/><circle cx="1680" cy="185" r="3"/></g>
-<rect width="1800" height="620" fill="#061329" opacity=".12"/>
-<text x="900" y="585" text-anchor="middle" fill="#e6c78f" font-family="Georgia,serif" font-size="24" letter-spacing="10">GRAND LINE • BEYOND THE HORIZON</text>
+<g fill="#172538" opacity=".55">
+ <path d="M0 335q170-85 340-5 110-75 250-12 140-90 280 5v90H0z"/>
+ <path d="M1280 352q110-92 235-22 100-85 190-16 60-45 95-12v80h-520z"/>
+</g>
+<path d="M0 380q160-34 320 0t320 0 320 0 320 0 320 0 200 0v240H0z" fill="url(#water)"/>
+<path d="M0 399q160-24 320 0t320 0 320 0 320 0 320 0 200 0" fill="none" stroke="#d8a779" stroke-opacity=".34" stroke-width="4"/>
+<g fill="none" stroke="#83a5b6" stroke-opacity=".28">
+ <path d="M0 455q100-20 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0" stroke-width="4"/>
+ <path d="M80 505q90-15 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0" stroke-width="3"/>
+ <path d="M0 566q140-12 280 0t280 0 280 0 280 0 280 0 280 0 120 0" stroke-width="2"/>
+</g>
+<ellipse cx="1270" cy="405" rx="440" ry="38" fill="#e5a96e" opacity=".17" filter="url(#blur)"/>
+<!-- distant cliffs -->
+<path d="M0 382l90-86 65 30 80-92 72 60 90 88zM1430 384l82-100 65 31 93-125 63 54 67-37v177z" fill="#0a1726"/>
+<path d="M1515 385l63-82 39 22 55-73 49 42 79-40v131z" fill="#152538" stroke="#b57b58" stroke-opacity=".3" stroke-width="3"/>
+<!-- ship silhouette with layered rigging -->
+<g transform="translate(570 18)">
+ <path d="M60 410q420 40 875-4l-95 120q-330 52-640 0z" fill="url(#hull)" stroke="#bd8c5d" stroke-width="8"/>
+ <path d="M96 430q365 38 775-1M160 470q325 32 635 0M215 500q265 25 520-1" fill="none" stroke="#b8865b" stroke-opacity=".65" stroke-width="5"/>
+ <path d="M310 75V420M590 5V420M820 92V420" stroke="#0b111b" stroke-width="18"/>
+ <path d="M310 83L95 398h215z" fill="url(#sail)" stroke="#a57b55" stroke-width="7"/>
+ <path d="M330 104L570 382H330z" fill="#101a28" stroke="#9c7657" stroke-width="7"/>
+ <path d="M610 28L795 385H610z" fill="url(#sail)" stroke="#a57b55" stroke-width="7"/>
+ <path d="M610 44L800 170H610z" fill="#20212a" stroke="#9c7657" stroke-width="6"/>
+ <path d="M320 100L565 220H320z" fill="#682f35" stroke="#9c7657" stroke-width="5"/>
+ <path d="M300 76L98 397M590 8L330 385M590 8L790 385M820 92L610 385" stroke="#d0b18b" stroke-opacity=".48" stroke-width="2"/>
+ <path d="M305 73h580M300 220h500M320 385h470" stroke="#c4a27a" stroke-opacity=".7" stroke-width="5"/>
+ <path d="M590 5v-32l46 17-46 18" fill="#8e3438" stroke="#c7a16e" stroke-width="3"/>
+ <path d="M58 411q-55-27-80-75 63 28 120 30M930 409l70-32-40 65" fill="#101c29" stroke="#b8895b" stroke-width="7"/>
+ <g fill="#d1a46f" opacity=".9"><circle cx="205" cy="447" r="6"/><circle cx="270" cy="451" r="6"/><circle cx="740" cy="448" r="6"/><circle cx="805" cy="443" r="6"/></g>
+ <path d="M330 396h480" stroke="#e0bd8d" stroke-width="5" opacity=".55"/>
+</g>
+<!-- wind-blown clouds -->
+<g fill="none" stroke="#f1c69c" stroke-opacity=".22" stroke-width="8">
+ <path d="M70 170q95-48 190-2 70-70 160-12M980 105q100-60 190-2 65-65 155-20M1350 130q95-42 180 0"/>
+</g>
+<!-- birds -->
+<g fill="none" stroke="#111c2b" stroke-width="5" stroke-linecap="round"><path d="M240 120q18-20 36 0 18-20 36 0M380 170q14-16 28 0 14-16 28 0M1050 85q13-15 26 0 13-15 26 0"/></g>
+<!-- compass mark -->
+<g transform="translate(1600 120)" opacity=".55"><circle r="52" fill="none" stroke="#d5ad78" stroke-width="2"/><circle r="38" fill="none" stroke="#d5ad78" stroke-width="1"/><path d="M0-44L10-8 44 0 10 8 0 44-10 8-44 0-10-8z" fill="#d5ad78"/><circle r="7" fill="#0c1b2a"/></g>
+<rect width="1800" height="620" fill="url(#mist)"/>
 </svg>
