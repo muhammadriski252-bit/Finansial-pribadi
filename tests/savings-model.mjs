@@ -6,7 +6,7 @@ const start=html.indexOf("const isLegacySave=");
 const end=html.indexOf("// kategori dari Setup",start);
 assert.ok(start>=0&&end>start,"Savings calculation helpers must exist in the app");
 const modelSource=html.slice(start,end);
-const sum=(list,fn=x=>x)=>list.reduce((n,x)=>n+fn(x),0);
+const sum=(list,fn=x=>x.amount)=>list.reduce((n,x)=>n+(fn(x)||0),0);
 const build=new Function("S","sum",modelSource+";return {bal,savedOf,savingNet,isSave,isExp,totalSav,debtProgress};");
 const state={
   accounts:[{id:"cash",opening:1_000_000},{id:"bank",opening:0}],
