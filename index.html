@@ -231,6 +231,11 @@ const fmtDate=d=>new Date(d+"T00:00").toLocaleDateString("id-ID",{weekday:"short
 const MN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const monthName=ym=>MN[+ym.slice(5)-1]+" "+ym.slice(0,4);
 const sum=(l,f=x=>x.amount)=>l.reduce((s,x)=>s+(f(x)||0),0);
+function validTxDate(date){
+  if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;
+  const stamp=Date.parse(date+"T00:00:00Z");
+  return Number.isFinite(stamp)&&new Date(stamp).toISOString().slice(0,10)===date;
+}
 function parseAmt(s){
   s=String(s).trim().toLowerCase().replace(/^rp\.?\s*/,"").replace(/\s+/g,"");
   const neg=s.startsWith("-");if(neg)s=s.slice(1);
@@ -627,8 +632,8 @@ $("#fTx").addEventListener("submit",e=>{
   e.preventDefault();const f=e.target,k=f.kind.value,amount=parseAmt(f.amount.value),special=k==="sv_in"||k==="sv_out";
   if(!["in","out","tf","sv_in","sv_out","save"].includes(k))return toast("Jenis transaksi tidak valid");
   if(!Number.isFinite(amount)||!(amount>0))return toast("Nominal harus berupa angka lebih dari 0");
-  const date=f.date.value,stamp=Date.parse(date+"T00:00:00Z");
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==date)return toast("Tanggal transaksi tidak valid");
+  const date=f.date.value;
+  if(!validTxDate(date))return toast("Tanggal transaksi tidak valid");
   if(!S.accounts.some(a=>a.id===f.acc.value))return toast("Pocket sumber tidak ditemukan");
   if(k==="tf"&&(!S.accounts.some(a=>a.id===f.to.value)||f.acc.value===f.to.value))return toast("Pocket tujuan tidak valid atau sama dengan pocket sumber");
   if(k==="save"&&!S.savings.length)return toast("Buat dulu target tabungan");
