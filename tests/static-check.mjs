@@ -10,6 +10,7 @@ const checks=[
   ["Withdrawal checks savings balance",/Saldo tabungan tidak mencukupi/],
   ["Firebase retains savings movement types",/y==="sv_in"\?"sv_in":y==="sv_out"\?"sv_out"/],
   ["Goal deletion is blocked while referenced",/Target ini masih dipakai transaksi setor\/tarik/],
+  ["Debt deletion is blocked while payment history exists",/Hutang ini masih memiliki riwayat pembayaran/],
   ["Telegram monthly report uses net savings",/Tabungan: <b>\$\{rp\(savingNet\(mt\)\)\}<\/b>/],
   ["PWA theme uses Grand Line colors",/theme-color" content="#071522"/],
   ["Firebase data path remains unchanged",/fin\/"\+user\.uid/],
