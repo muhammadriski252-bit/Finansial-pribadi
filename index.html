@@ -541,6 +541,62 @@ dialog{background:#10243a;border-color:#d6ad69}
  .recent{margin-top:0!important}
 }
 
+
+/* Mature nautical art direction — replace toy-like flat appearance */
+body{
+ background-color:#050d17;
+ background-image:radial-gradient(ellipse at 70% 0%,#24384a 0,transparent 42%),linear-gradient(180deg,#081421,#050b13);
+ color:#eee5d5;
+ font-family:Inter,"Segoe UI",sans-serif;
+}
+.hero{
+ height:clamp(190px,24vw,265px)!important;
+ border:1px solid #b88d5b!important;
+ border-radius:8px!important;
+ background-color:#081321!important;
+ background-image:linear-gradient(90deg,rgba(4,13,24,.92) 0%,rgba(4,13,24,.68) 30%,rgba(4,13,24,.12) 67%,rgba(4,13,24,.05) 100%),linear-gradient(0deg,rgba(4,11,20,.42),transparent 55%),url("./grand-line-crew.svg")!important;
+ background-position:center,center,center 54%!important;
+ background-size:cover!important;
+ box-shadow:0 14px 34px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.13)!important;
+}
+.hero::after{background:linear-gradient(0deg,rgba(3,10,18,.55),transparent 48%)!important}
+.hero div{max-width:min(600px,66%)!important;gap:9px!important}
+.hero-kicker{font-size:10px!important;letter-spacing:.2em!important;color:#e2bd82!important;text-shadow:0 2px 8px #000}
+.hero b{font-family:Georgia,"Times New Roman",serif!important;font-weight:700!important;letter-spacing:-.025em!important;color:#fff0d5!important;text-shadow:0 3px 16px #000!important}
+.hero-date{color:#d3c4ad!important}
+.side{background:linear-gradient(180deg,#101d2a 0%,#08131f 55%,#070e17 100%)!important;border-right:1px solid #98764f!important}
+.brand{background:linear-gradient(145deg,#1b2b39,#0b1723)!important;border-color:#98764f!important}
+.brand strong{font-family:Georgia,serif!important;letter-spacing:.075em!important}
+.ava{background-image:url("./grand-line-emblem.svg")!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.side nav button{border-radius:5px!important;border-bottom:1px solid rgba(190,151,99,.12)!important;color:#c2c0b8!important}
+.side nav button[aria-current]{background:linear-gradient(90deg,#57452e,#17283a)!important;border-color:#b88d5b!important;color:#f5dfb8!important;box-shadow:inset 3px 0 #d8b27b!important}
+.top{background:rgba(5,15,25,.96)!important;border-bottom:1px solid #8c704d!important}
+.top h1{font-family:Georgia,serif!important;color:#e6d0a9!important}
+.stat{border:1px solid rgba(197,157,103,.82)!important;border-radius:7px!important;box-shadow:0 8px 22px #0008,inset 0 1px #ffffff1a!important}
+.stat:after{background:linear-gradient(125deg,#ffffff0c,transparent 48%,#0004)!important}
+.s1{background:linear-gradient(130deg,#174c6b,#0a1c2c)!important}
+.s2{background:linear-gradient(130deg,#145747,#092820)!important}
+.s3{background:linear-gradient(130deg,#71343a,#2b1820)!important}
+.s4{background:linear-gradient(130deg,#493963,#1c1b31)!important}
+.box{background:linear-gradient(145deg,#122638,#091521)!important;border:1px solid #92724d!important;border-radius:7px!important;box-shadow:0 8px 22px #0007,inset 0 1px #ffffff0c!important}
+.box>h3{background:linear-gradient(90deg,#273746,#122333)!important;border-bottom:1px solid #8e704e!important;color:#e7d4b3!important;font-family:Georgia,serif!important}
+.quote{background:linear-gradient(145deg,#433729,#211d19)!important;border-color:#b58a58!important;color:#ead2a8!important}
+.bottom{background:rgba(7,20,33,.97)!important;border:1px solid #8d704e!important}
+button{font-weight:600}
+@media(max-width:759px){
+ .hero{height:178px!important;background-position:center,center,62% center!important}
+ .hero div{max-width:76%!important;left:14px!important;top:14px!important}
+ .hero b{font-size:clamp(18px,4.4vw,25px)!important;line-height:1.16!important}
+ .hero-kicker{font-size:8px!important;letter-spacing:.14em!important}
+ .stat{border-radius:6px!important}
+ .box>h3{font-size:13px!important;letter-spacing:.01em!important}
+}
+@media(max-width:420px){
+ .hero{height:158px!important;background-position:center,center,66% center!important}
+ .hero div{max-width:81%!important}
+ .hero b{font-size:18px!important}
+}
+
 </style>
 </head>
 <body>
