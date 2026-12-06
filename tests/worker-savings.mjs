@@ -51,6 +51,7 @@ assert.equal(sum(data.tx, "out"), 25_000, "Legacy savings are excluded from expe
 assert.match(line(data, data.tx[4]), /Setor tabungan/, "Legacy savings entries are labeled as savings");
 assert.match(line(data, data.tx[0]), /Setor tabungan/, "Deposit is labeled correctly");
 assert.match(line(data, data.tx[1]), /Tarik tabungan/, "Withdrawal is labeled correctly");
+assert.match(line(data,{type:"unknown",amount:12000,desc:"Data lama",cat:"Lainnya",acc:"cash"}), /Perlu pemeriksaan/, "Unknown transaction types are clearly marked for review, not mislabeled as savings withdrawals");
 assert.match(saldoText(data), /Total tabungan/, "Telegram balance summary includes savings");
 
 
