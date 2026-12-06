@@ -780,7 +780,7 @@ render();
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getDatabase,ref,onValue,update} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {getDatabase,ref,onValue,update,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const CK="fp-firebase-config";let db,auth,user=null,timer,msg="",unsub=null,emptyDbBlocked=false;
 let remote=null; // isi database terakhir; null = belum dimuat, jangan menulis apa pun
 const LISTS=["accounts","tx","savings","debts"];
@@ -913,6 +913,7 @@ window.fbRender=()=>{
   <label>Konfigurasi Firebase (tempel firebaseConfig dari konsol Firebase, harus memuat databaseURL)<textarea id="fbCfg" rows="5" spellcheck="false" placeholder="{ apiKey: ..., authDomain: ..., databaseURL: ..., projectId: ... }"></textarea></label>
   <div class="chips"><button class="pri" id="fbSave">Simpan dan hubungkan</button>${has&&!user?'<button id="fbIn">Masuk dengan Google</button>':""}${user?'<button id="fbOut">Keluar</button>':""}</div>
   <div role="status">${user?`<b style="color:var(--in)">Online, realtime.</b> Masuk sebagai ${esc(user.email||"")}. UID untuk bot: <code id="fbUid">${esc(user.uid)}</code> <button id="fbCopy" style="padding:2px 10px">Salin</button>`:esc(msg||(has?"Belum masuk. Tekan Masuk dengan Google.":"Belum terhubung. Data hanya tersimpan di perangkat ini."))}</div>
+  ${user&&emptyDbBlocked?'<p>Database akun ini kosong. Jika akun Google dan data perangkat sudah benar, Anda dapat mengisi database hanya saat masih kosong.</p><button class="pri" id="fbInit">Isi database kosong dari perangkat ini</button>':""}
   ${user&&msg?`<p>${esc(msg)}</p>`:""}`;
   document.getElementById("fbSave").onclick=()=>{
     try{const c=parseCfg(document.getElementById("fbCfg").value);if(!c.apiKey||!c.databaseURL)throw new Error("apiKey dan databaseURL wajib ada");localStorage.setItem(CK,JSON.stringify(c));location.reload();}
@@ -921,6 +922,18 @@ window.fbRender=()=>{
   const i=document.getElementById("fbIn");if(i)i.onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{msg="Gagal masuk: "+e.message;paint();});
   const o=document.getElementById("fbOut");if(o)o.onclick=()=>signOut(auth);
   const c=document.getElementById("fbCopy");if(c)c.onclick=()=>navigator.clipboard.writeText(user.uid).then(()=>toast("UID disalin"));
+  const init=document.getElementById("fbInit");if(init)init.onclick=async()=>{
+    if(!user||!db||!emptyDbBlocked)return;
+    if(!confirm("Pastikan akun Google dan data perangkat benar. Data perangkat akan menjadi data awal akun Firebase yang masih kosong. Lanjutkan?"))return;
+    const target=ref(db,"fin/"+user.uid),payload=snapshotOf();
+    init.disabled=true;init.textContent="Memeriksa database...";
+    try{
+      const result=await runTransaction(target,current=>current===null?payload:undefined);
+      if(!result.committed){msg="Database sudah berisi data. Tidak ada data yang ditimpa.";}
+      else{remote=payload;emptyDbBlocked=false;rememberRemote();msg="Data awal berhasil disimpan ke akun ini.";}
+    }catch(e){msg="Gagal mengisi database: "+e.message;}
+    paint();render();
+  };
 };
 connect();
 if("serviceWorker" in navigator && location.protocol==="https:"){
