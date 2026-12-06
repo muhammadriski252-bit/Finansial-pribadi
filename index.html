@@ -730,7 +730,7 @@ render();
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getDatabase,ref,onValue,update} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-const CK="fp-firebase-config";let db,auth,user=null,timer,msg="",unsub=null;
+const CK="fp-firebase-config";let db,auth,user=null,timer,msg="",unsub=null,emptyDbBlocked=false;
 let remote=null; // isi database terakhir; null = belum dimuat, jangan menulis apa pun
 const LISTS=["accounts","tx","savings","debts"];
 const clean=o=>JSON.parse(JSON.stringify(o));
@@ -780,7 +780,7 @@ function changes(){
 }
 function flush(){
   clearTimeout(timer);timer=null;
-  if(!db||!user||!remote)return;
+  if(!db||!user||!remote||emptyDbBlocked)return;
   const {u}=changes();if(!Object.keys(u).length)return;
   update(ref(db,"fin/"+user.uid),u).then(()=>{
     // Terapkan hanya jalur yang dikirim; jangan mengganti snapshot penuh yang
@@ -790,12 +790,19 @@ function flush(){
     if(Object.keys(changes().u).length)window.fbPush();
   }).catch(e=>{msg="Gagal menyimpan online: "+e.message;paint();});
 }
-window.fbPush=()=>{if(!db||!user||!remote)return;clearTimeout(timer);timer=setTimeout(flush,400);};
+window.fbPush=()=>{if(!db||!user||!remote||emptyDbBlocked)return;clearTimeout(timer);timer=setTimeout(flush,400);};
 function listen(){
-  if(unsub)unsub();remote=null;
+  if(unsub)unsub();remote=null;emptyDbBlocked=false;
   unsub=onValue(ref(db,"fin/"+user.uid),snap=>{
     const v=snap.val();
-    if(!v){remote={};flush();return;} // database kosong: unggah data perangkat ini
+    if(!v){
+      // Jangan pernah mengunggah localStorage secara otomatis ke UID baru.
+      // localStorage tidak terikat ke akun Google dan bisa berasal dari akun lain.
+      remote={};emptyDbBlocked=true;
+      msg="Database akun ini masih kosong. Sinkronisasi otomatis ditahan demi mencegah data perangkat tersalin ke akun Google lain.";
+      paint();render();return;
+    }
+    emptyDbBlocked=false;
     // Simpan perubahan lokal yang belum ada pada snapshot Firebase sebelum
     // menerapkan data terbaru dari bot/perangkat lain.
     const pending=remote?changes().u:{};
