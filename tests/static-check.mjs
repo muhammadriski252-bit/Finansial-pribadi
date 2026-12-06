@@ -185,10 +185,6 @@ console.log("PASS: Firebase path-level patches preserve unrelated remote records
 const applyStart=html.indexOf("function applyLocalPatch(u){");
 const applyEnd=html.indexOf("function changes(){",applyStart);
 assert.ok(applyStart>=0&&applyEnd>applyStart,"Firebase local patch helper must exist");
-const applyLocalPatch=new Function("LISTS","S",html.slice(applyStart,applyEnd)+";return applyLocalPatch;")(
-  ["accounts","tx","savings","debts"],
-  {accounts:[{id:"cash",opening:100},{id:"bank",opening:200}],tx:[{id:"old",amount:10}],savings:[],debts:[],budgets:{Harian:500},setup:{theme:"dark"}}
-);
 const localState={accounts:[{id:"cash",opening:100},{id:"bank",opening:200}],tx:[{id:"old",amount:10}],savings:[],debts:[],budgets:{Harian:500},setup:{theme:"dark"}};
 const applyPatch=new Function("LISTS","S",html.slice(applyStart,applyEnd)+";return applyLocalPatch;")(["accounts","tx","savings","debts"],localState);
 applyPatch({"accounts/cash":{id:"cash",opening:175},"tx/old":null,"tx/new":{id:"new",amount:35},"budgets/Harian":700,"setup/theme":"light"});
