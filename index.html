@@ -904,7 +904,7 @@ function connect(){
     onAuthStateChanged(auth,u=>{const previous=user?.uid||null,next=u?.uid||null;if(previous&&previous!==next){try{localStorage.setItem("fp-local-cache:"+previous,JSON.stringify(S));}catch(e){}}if(next&&previous!==next){clearTimeout(timer);timer=null;remote=null;if(previous){let cached=null;if(localStorage.getItem("fp-local-owner")===next){try{cached=JSON.parse(localStorage.getItem("fp-local-cache:"+next)||"null");}catch(e){}}S=norm(cached||{});try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}else if(localStorage.getItem("fp-local-owner")!==next){S=norm({});try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}}user=u;if(u)listen();else{remote=null;if(unsub){unsub();unsub=null;}}paint();});
   }catch(e){msg="Konfigurasi tidak valid: "+e.message;}
 }
-function paint(){const s=document.getElementById("status");s.textContent=user?"● Online":"Lokal";s.classList.toggle("on",!!user);if(typeof tab!=="undefined"&&tab==="set")window.fbRender();}
+function paint(){const s=document.getElementById("status");s.textContent=user?(navigator.onLine?"● Online":"● Offline — tersimpan di perangkat"):"Lokal";s.classList.toggle("on",!!user&&navigator.onLine);if(typeof tab!=="undefined"&&tab==="set")window.fbRender();}
 window.fbEmail=()=>user?user.email||"akun Google":"";
 window.fbRender=()=>{
   const b=document.getElementById("fbBox");if(!b)return;
@@ -936,6 +936,8 @@ window.fbRender=()=>{
   };
 };
 connect();
+window.addEventListener("online",()=>{if(user&&remote&&!emptyDbBlocked){msg="Koneksi kembali. Menyinkronkan perubahan...";paint();window.fbPush();}else paint();});
+window.addEventListener("offline",()=>{msg="Offline. Perubahan tetap disimpan di perangkat dan akan dicoba lagi saat koneksi kembali.";paint();});
 if("serviceWorker" in navigator && location.protocol==="https:"){
   window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}));
 }
