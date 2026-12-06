@@ -241,22 +241,7 @@ console.log("PASS: Pocket names and numeric form values are validated");
 
 
 assert.ok(html.includes("const numeric=v=>{const n=Number(v??0);return Number.isFinite(n)?n:0;}")&&html.includes("opening:numeric(a.opening)")&&html.includes("amount:numeric(t.amount)")&&html.includes("target:numeric(x.target)")&&html.includes("current:numeric(x.current)")&&html.includes("remaining:numeric(x.remaining)")&&html.includes("[k,numeric(v)]"),"Legacy and malformed numeric fields must be normalized before calculations");
-const fixStart=html.indexOf("const FIX={");
-const fixEnd=html.indexOf("\n};\nconst fromDb",fixStart)+2;
-assert.ok(fixStart>=0&&fixEnd>fixStart,"Firebase record normalizer must exist");
-const FIX=new Function("validTxDate","normalizeTxType","num","today",html.slice(fixStart,fixEnd)+";return FIX;")(validTxDate,normalizeTxType,v=>Number.isFinite(Number(v))?Number(v):0,()=>"2026-12-06");
-const firebaseValid=FIX.tx({type:"out",date:"2026-12-05",amount:25000});
-assert.equal(firebaseValid.type,"out","Valid Firebase transaction types should be preserved");
-assert.equal(firebaseValid.date,"2026-12-05","Valid Firebase dates should be preserved");
-const firebaseInvalid=FIX.tx({type:"out",date:"2026-02-31",amount:25000,note:"catatan awal"});
-assert.equal(firebaseInvalid.type,"unknown","Invalid Firebase dates must be flagged for review");
-assert.equal(firebaseInvalid.sourceType,"out","Original transaction type must be retained for review");
-assert.equal(firebaseInvalid.date,"2026-12-06","Invalid Firebase dates must not break date-based reports");
-assert.match(firebaseInvalid.note,/Tanggal asal tidak valid: 2026-02-31/,"Original invalid date must remain visible in the transaction note");
-assert.ok(firebaseInvalid.note.startsWith("catatan awal"),"Existing notes must be preserved");
-const firebaseMissing=FIX.tx({type:"in",amount:1000});
-assert.equal(firebaseMissing.type,"unknown","Firebase transactions with missing dates must be flagged");
-console.log("PASS: Firebase transaction dates are validated and invalid records are safely flagged");
+
 console.log("PASS: Application JavaScript syntax");
 assert.doesNotThrow(()=>new Function(sw),"Service worker JavaScript must parse");
 console.log("PASS: Service worker JavaScript syntax");
@@ -273,6 +258,22 @@ assert.equal(validTxDate("2026-02-29"),false,"An impossible leap-day date must b
 assert.equal(validTxDate("2026-02-31"),false,"An impossible calendar date must be rejected");
 assert.equal(validTxDate("06-12-2026"),false,"A non-ISO date must be rejected");
 assert.equal(validTxDate(""),false,"An empty date must be rejected");
+const fixStart=html.indexOf("const FIX={");
+const fixEnd=html.indexOf("\n};\nconst fromDb",fixStart)+2;
+assert.ok(fixStart>=0&&fixEnd>fixStart,"Firebase record normalizer must exist");
+const FIX=new Function("validTxDate","normalizeTxType","num","today",html.slice(fixStart,fixEnd)+";return FIX;")(validTxDate,normalizeTxType,v=>Number.isFinite(Number(v))?Number(v):0,()=>"2026-12-06");
+const firebaseValid=FIX.tx({type:"out",date:"2026-12-05",amount:25000});
+assert.equal(firebaseValid.type,"out","Valid Firebase transaction types should be preserved");
+assert.equal(firebaseValid.date,"2026-12-05","Valid Firebase dates should be preserved");
+const firebaseInvalid=FIX.tx({type:"out",date:"2026-02-31",amount:25000,note:"catatan awal"});
+assert.equal(firebaseInvalid.type,"unknown","Invalid Firebase dates must be flagged for review");
+assert.equal(firebaseInvalid.sourceType,"out","Original transaction type must be retained for review");
+assert.equal(firebaseInvalid.date,"2026-12-06","Invalid Firebase dates must not break date-based reports");
+assert.match(firebaseInvalid.note,/Tanggal asal tidak valid: 2026-02-31/,"Original invalid date must remain visible in the transaction note");
+assert.ok(firebaseInvalid.note.startsWith("catatan awal"),"Existing notes must be preserved");
+const firebaseMissing=FIX.tx({type:"in",amount:1000});
+assert.equal(firebaseMissing.type,"unknown","Firebase transactions with missing dates must be flagged");
+console.log("PASS: Firebase transaction dates are validated and invalid records are safely flagged");
 const amountStart=html.indexOf("function parseAmt(s){");
 const amountEnd=html.indexOf("\n}",amountStart)+2;
 assert.ok(amountStart>=0&&amountEnd>amountStart,"Amount parser must exist");
