@@ -51,7 +51,9 @@ const checks=[
   ["Firebase data path remains unchanged",/fin\/"\+user\.uid/],
   ["Every main navigation destination has a page renderer",/\{dash:vDash,tx:vTx,saldo:vSaldo,akum:vAkum,budget:vBudget,goal:vGoal,debt:vDebt,setup:vSetup,set:vSet\}/],
   ["Every main navigation destination has a title",/const TITLE=Object\.fromEntries\(GROUPS\.flatMap\(g=>g\[1\]\)\)/],
-  ["Mobile navigation exposes dashboard, transactions, account balance, and menu",/b\("dash","Beranda"[sS]*?b\("tx","Transaksi"[sS]*?b\("saldo","Saldo"[sS]*?data-act="menu"/],
+  ["Mobile navigation exposes dashboard",/b\("dash","Beranda"/],
+  ["Mobile navigation exposes transactions and balances",/b\("tx","Transaksi"\)[\s\S]*?b\("saldo","Saldo"/],
+  ["Mobile navigation exposes the menu control",/data-act="menu"/],
   ["Transaction and account rows support keyboard activation",/e\.key==="Enter"&&e\.target\.matches\("tr\[data-act\]"\)/],
   ["Dashboard offers access to all savings goals and full reports",/data-tab="goal">Lihat semua[sS]*?data-tab="akum">Lihat laporan lengkap/],
 
