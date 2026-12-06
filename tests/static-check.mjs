@@ -71,7 +71,7 @@ const sampleBackup={accounts:[{id:"cash",name:"Kas",opening:100000}],tx:[{id:"tx
 assert.equal(validBackup(sampleBackup),true,"A complete current-format backup should be accepted");
 const legacyBackup={accounts:[{id:"cash",name:"Kas",opening:0}],tx:[{id:"old",type:"out",date:"2025-01-01",acc:"cash",amount:5000}]};
 const typeStart=html.indexOf("function normalizeTxType(raw){");
-const typeEnd=html.indexOf("\\n}",typeStart)+2;
+const typeEnd=html.indexOf("\n}",typeStart)+2;
 assert.ok(typeStart>=0&&typeEnd>typeStart,"Transaction type normalizer must exist");
 const normalizeTxType=new Function(html.slice(typeStart,typeEnd)+";return normalizeTxType;")();
 assert.equal(normalizeTxType("masuk"),"in");
