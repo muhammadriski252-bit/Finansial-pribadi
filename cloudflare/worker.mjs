@@ -8,52 +8,18 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 const b64u=s=>s.replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 
 function parseAmt(s){
-  s=String(s).trim().toLowerCase();
-    const m=s.match(/^(\d+(?:[.,]\d+)*)\s*(rb|ribu|k|jt|juta)?$/);if(!m)return NaN;
-      const amount=m[2]?Math.round(parseFloat(m[1].replace(",","."))*(/^(jt|juta)$/.test(m[2])?1e6:1e3)):parseInt(m[1].replace(/[.,]/g,""),10);
-      return Number.isFinite(amount)?amount:NaN;
-        }
-        function guessCat(text,type){const low=" "+text.toLowerCase()+" ";for(const c of type==="in"?CI:CO)if((KW[c]||[]).some(k=>low.includes(k)))return c;return "Lainnya";}
-        function parseTx(t,accs){
-          const transfer=t.match(/^\/?transfer\s+(\d[\d.,]*\s*(?:rb|ribu|k|jt|juta)?)\s+dari\s+@(\S+)\s+ke\s+@(\S+)(?:\s+(.+))?$/i);
-          if(transfer){
-            const amount=parseAmt(transfer[1]);if(!(amount>0))return{err:"Nominal transfer tidak valid."};
-            const find=name=>accs.find(a=>a.name.toLowerCase().replace(/[^a-z0-9]/g,"").startsWith(name.toLowerCase().replace(/[^a-z0-9]/g,"")));
-            const from=find(transfer[2]),to=find(transfer[3]);
-            if(!from||!to)return{err:"Pocket asal atau tujuan tidak ditemukan. Periksa nama setelah tanda @."};
-            if(from.id===to.id)return{err:"Pocket asal dan tujuan harus berbeda."};
-            return{type:"tf",amount,acc:from.id,to:to.id,desc:(transfer[4]||"Transfer antar pocket").trim(),cat:"Transfer"};
-          }
-          const m=t.match(/^\/?(keluar|masuk|beli|\+|-)\s*(.+)$/is);if(!m)return null;
-            const type=(m[1].toLowerCase()==="masuk"||m[1]==="+")?"in":"out";let rest=m[2].trim();
-              const am=rest.match(/^(\d[\d.,]*\s*(?:rb|ribu|k|jt|juta)?)(?=\s|$)/i);
-                if(!am)return{err:"Nominal tidak terbaca. Contoh: keluar 25rb makan siang"};
-                  const amount=parseAmt(am[1]);if(!(amount>0))return{err:"Nominal tidak valid."};
-                    rest=rest.slice(am[0].length);let acc=accs[0];
-                      const at=rest.match(/(^|\s)@(\S+)/);
-                        if(at){const k=at[2].toLowerCase().replace(/[^a-z0-9]/g,"");
-                            const f=accs.find(a=>a.name.toLowerCase().replace(/[^a-z0-9]/g,"").startsWith(k));
-                                if(!f)return{err:"Akun tidak ditemukan. Akun yang ada: "+accs.map(a=>esc(a.name)).join(", ")};
-                                    acc=f;rest=rest.replace(at[0],"");}
-                                      let cat=null;const ht=rest.match(/(^|\s)#(\S+)/);
-                                        if(ht){cat=(type==="in"?CI:CO).find(c=>c.toLowerCase().startsWith(ht[2].toLowerCase()))||null;rest=rest.replace(ht[0],"");}
-                                          rest=rest.trim();return{type,amount,acc:acc.id,desc:rest,cat:cat||guessCat(rest,type)};
-                                          }
-
-                                          // --- akses Firebase Realtime Database dengan service account ---
-                                          async function token(env){
-  const sa=JSON.parse(env.SERVICE_ACCOUNT||"{}");
-  if(!sa.client_email||!sa.private_key)throw new Error("SERVICE_ACCOUNT belum lengkap.");
-  const now=Math.floor(Date.now()/1000),b=o=>b64u(btoa(JSON.stringify(o)));
-  const head=b({alg:"RS256",typ:"JWT"}),claim=b({iss:sa.client_email,scope:"https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600});
-  const pem=sa.private_key.replace(/-----[^-]+-----|\s/g,"");
-  const key=await crypto.subtle.importKey("pkcs8",Uint8Array.from(atob(pem),c=>c.charCodeAt(0)),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
-  const sig=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(head+"."+claim)));
-  const jwt=head+"."+claim+"."+b64u(btoa(String.fromCharCode(...sig)));
-  const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion="+jwt});
-  const data=await r.json();
-  if(!r.ok||!data.access_token)throw new Error("Google OAuth gagal: "+(data.error_description||data.error||r.status));
-  return data.access_token;
+  s=String(s).trim().toLowerCase().replace(/\s+/g,"");
+  const m=s.match(/^(\d+(?:[.,]\d+)*)(rb|ribu|k|jt|juta)?$/);
+  if(!m)return NaN;
+  let amount;
+  if(m[2]){
+    if(!/^\d+(?:[.,]\d+)?$/.test(m[1]))return NaN;
+    amount=Number(m[1].replace(",", "."))*(/^(jt|juta)$/.test(m[2])?1e6:1e3);
+  }else{
+    if(!/^\d+$/.test(m[1])&&!/^\d{1,3}(?:[.,]\d{3})+$/.test(m[1]))return NaN;
+    amount=Number(m[1].replace(/[.,]/g,""));
+  }
+  return Number.isFinite(amount)?Math.round(amount):NaN;
 }
 async function load(env){
   if(!env.DB_URL||!env.OWNER_UID)throw new Error("DB_URL atau OWNER_UID belum diatur.");
