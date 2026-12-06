@@ -391,12 +391,12 @@ const kindLabel=t=>t.type==="sv_in"?"Setor tabungan":t.type==="sv_out"?"Tarik ta
 function vTx(){
   const months=[...new Set([...S.tx.map(t=>t.date.slice(0,7)),today().slice(0,7),...(filt.m==="all"?[]:[filt.m])])].sort().reverse();
   const q=filt.q.toLowerCase();
-  const list=sorted(S.tx).filter(t=>(filt.m==="all"||t.date.startsWith(filt.m))&&(filt.type==="all"||kindOf(t)===filt.type)&&(!q||[t.desc,t.cat,t.sub,t.note,accName(t.acc)].join(" ").toLowerCase().includes(q)));
+  const list=sorted(S.tx).filter(t=>(filt.m==="all"||t.date.startsWith(filt.m))&&(filt.type==="all"||kindOf(t)===filt.type)&&(!q||[t.desc,t.cat,t.sub,t.savingsId?savName(t.savingsId):"",t.note,accName(t.acc)].join(" ").toLowerCase().includes(q)));
   const chip=(k,l)=>`<button data-act="filt" data-id="${k}" aria-pressed="${filt.type===k}">${l}</button>`;
   return `<div class="bar"><h2>Rincian transaksi</h2><button class="pri" data-act="addTx">+ Catat transaksi</button></div>
   <div class="bar"><div class="chips">${chip("all","Semua")}${["Pemasukan","Pengeluaran","Transfer","Tabungan"].map(x=>chip(x,x)).join("")}</div></div>
   <div class="bar"><input type="search" id="fq" placeholder="Cari" aria-label="Cari transaksi" value="${esc(filt.q)}"><select id="fm" aria-label="Bulan"><option value="all">Semua bulan</option>${months.map(m=>`<option value="${m}" ${filt.m===m?"selected":""}>${monthName(m)}</option>`).join("")}</select><span class="mut">${list.length} transaksi. Ketuk baris untuk mengubah.</span></div>
-  ${box("Daftar transaksi",tbl(["Tipe","Tanggal","Pocket","Kategori","Sub-kategori","Nominal","Catatan"],list.map(t=>row([`<span class="${t.type}">${kindLabel(t)}</span>`,fmtDate(t.date),esc(accName(t.acc))+(t.type==="tf"?" → "+esc(accName(t.to)):""),esc(t.cat),esc(t.sub||"-"),rp(t.amount),esc([t.desc!==t.cat&&t.desc!==t.sub?t.desc:"",t.note,t.src==="telegram"?"via Telegram":""].filter(Boolean).join(", "))],`data-act="editTx" data-id="${esc(t.id)}" tabindex="0"`)),null,5))}`;
+  ${box("Daftar transaksi",tbl(["Tipe","Tanggal","Pocket","Kategori","Sub-kategori","Nominal","Catatan"],list.map(t=>row([`<span class="${t.type}">${kindLabel(t)}</span>`,fmtDate(t.date),esc(accName(t.acc))+(t.type==="tf"?" → "+esc(accName(t.to)):""),esc(t.cat),esc(t.sub||(t.savingsId?savName(t.savingsId):"-")),rp(t.amount),esc([t.desc!==t.cat&&t.desc!==t.sub?t.desc:"",t.note,t.src==="telegram"?"via Telegram":""].filter(Boolean).join(", "))],`data-act="editTx" data-id="${esc(t.id)}" tabindex="0"`)),null,5))}`;
 }
 function vSaldo(){
   return `<div class="bar"><h2>Saldo pocket</h2><button class="pri" data-act="addAcc">+ Tambah pocket</button></div>
