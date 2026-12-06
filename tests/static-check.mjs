@@ -19,6 +19,7 @@ const checks=[
   ["Empty Firebase account blocks automatic local upload",/if\(!v\)\{[\s\S]*?emptyDbBlocked=true[\s\S]*?return;\s*\}\s*emptyDbBlocked=false/],
   ["Firebase push respects empty-account safety block",/window\.fbPush=\(\)=>\{if\(!db\|\|!user\|\|!remote\|\|emptyDbBlocked\)return/],
   ["Firebase restores offline edits only for their original UID",/function cachedPending\(\)[\s\S]*?fp-local-owner[\s\S]*?fp-cloud-base:/],
+  ["Firebase account switch clears prior UID local state before listening",/onAuthStateChanged\(auth,u=>\{const next=u\?\.uid\|\|null;if\(next&&localStorage\.getItem\("fp-local-owner"\)!==next\)\{clearTimeout\(timer\);timer=null;remote=null;S=norm\(\{\}\)/],
   ["Firebase stores the last remote baseline per UID",/function rememberRemote\(\)[\s\S]*?fp-local-owner[\s\S]*?fp-cloud-base:/],
   ["Initial Firebase snapshot reapplies same-account offline edits",/const pending=remote\?changes\(\)\.u:cachedPending\(\)[\s\S]*?applyLocalPatch\(pending\)/],
 
