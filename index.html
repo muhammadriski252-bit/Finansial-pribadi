@@ -620,6 +620,11 @@ function catForm(type,c){
       const subs=[...new Set((o.subs||"").split(",").map(s=>s.trim()).filter(Boolean))];
       if(badName(o.name+subs.join(""))||taken(S.setup.cats.filter(x=>x.type===type),o.name,c))return false;
       if(o.name==="Tabungan"||o.name==="Transfer"){toast("Nama itu dipakai oleh sistem");return false;}
+      if(c&&type==="out"){
+        const removedInUse=[...new Set(S.tx.filter(t=>t.type==="out"&&t.cat===c.name&&t.sub&&!subs.includes(t.sub)).map(t=>t.sub))];
+        if(removedInUse.length){toast("Sub-kategori masih dipakai transaksi: "+removedInUse.join(", "));return false;}
+        for(const key of Object.keys(S.budgets))if(key.startsWith(c.name+"|")&&!subs.includes(key.slice(c.name.length+1)))delete S.budgets[key];
+      }
       if(c&&c.name!==o.name){
         for(const t of S.tx)if(t.type===type&&t.cat===c.name)t.cat=o.name;
         if(type==="out")for(const k of Object.keys(S.budgets))if(k===c.name||k.startsWith(c.name+"|")){S.budgets[o.name+k.slice(c.name.length)]=S.budgets[k];delete S.budgets[k];}
