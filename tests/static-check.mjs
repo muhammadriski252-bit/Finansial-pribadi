@@ -73,6 +73,9 @@ assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],acc:"missin
 assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],type:"tf",to:"cash"}]}),false,"Transfers must reference a different destination pocket");
 assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],type:"sv_in",savingsId:"missing"}]}),false,"Savings movements must reference an existing goal");
 assert.equal(validBackup({...sampleBackup,tx:[sampleBackup.tx[0],sampleBackup.tx[0]]}),false,"Duplicate transaction IDs must be rejected");
+assert.equal(validBackup({...sampleBackup,accounts:[sampleBackup.accounts[0],sampleBackup.accounts[0]]}),false,"Duplicate pocket IDs must be rejected");
+assert.equal(validBackup({...sampleBackup,savings:[sampleBackup.savings[0],sampleBackup.savings[0]]}),false,"Duplicate savings-goal IDs must be rejected");
+assert.equal(validBackup({...sampleBackup,debts:[sampleBackup.debts[0],sampleBackup.debts[0]]}),false,"Duplicate debt IDs must be rejected");
 
 console.log("PASS: backup validator accepts legacy/current data and rejects malformed financial records");
 
