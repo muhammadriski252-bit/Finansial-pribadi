@@ -7,7 +7,7 @@ const end=html.indexOf("// kategori dari Setup",start);
 assert.ok(start>=0&&end>start,"Savings calculation helpers must exist in the app");
 const modelSource=html.slice(start,end);
 const sum=(list,fn=x=>x)=>list.reduce((n,x)=>n+fn(x),0);
-const build=new Function("S","sum",modelSource+";return {bal,savedOf,savingNet,isSave,isExp,totalSav};");
+const build=new Function("S","sum",modelSource+";return {bal,savedOf,savingNet,isSave,isExp,totalSav,debtProgress};");
 const state={
   accounts:[{id:"cash",opening:1_000_000},{id:"bank",opening:0}],
   savings:[{id:"emergency",name:"Dana Darurat",current:200_000}],
@@ -68,3 +68,9 @@ assert.deepEqual(malformed.budgets,{},"Invalid budgets are safely normalized");
 assert.deepEqual(normalize.norm(null).tx,[],"Null database snapshot is safely normalized");
 console.log("PASS: legacy migration and malformed database data normalization");
 
+
+const debtState={accounts:[],savings:[],tx:[{type:"out",cat:"Hutang",sub:"KPR",amount:1200000}],debts:[]};
+const debtModel=build(debtState,sum);
+assert.equal(debtModel.debtProgress({name:"KPR",remaining:1000000}),100,"Debt progress must cap at 100 percent when payments exceed original debt");
+assert.equal(debtModel.debtProgress({name:"KPR",remaining:0}),0,"Debt with zero original balance must not show an infinite progress value");
+console.log("PASS: debt progress is capped and handles zero-value debt");
