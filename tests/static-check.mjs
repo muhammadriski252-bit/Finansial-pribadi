@@ -30,6 +30,8 @@ const checks=[
   ["The last account cannot be deleted",/S\.accounts\.length<2/],
   ["Renaming a debt keeps its payment history linked",/if\(match\(t\)\)t\.sub=o\.name/],
   ["Savings deletion checks both linked and legacy records",/t\.savingsId===x\.id\|\|\(isLegacySave\(t\)&&t\.sub===x\.name\)/],
+  ["Savings goal form rejects negative target and starting balance",/o\.target<0\|\|o\.current<0/],
+  ["Debt form rejects negative starting balance",/o\.remaining<0/],
   ["Telegram monthly report uses net savings",/Tabungan: <b>\$\{rp\(savingNet\(mt\)\)\}<\/b>/],
   ["PWA theme uses Grand Line colors",/theme-color" content="#071522"/],
   ["Firebase data path remains unchanged",/fin\/"\+user\.uid/],
@@ -101,6 +103,9 @@ assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],amount:-1}]
 assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],date:"invalid"}]}),false,"Invalid transaction dates must be rejected");
 assert.equal(validBackup({...sampleBackup,budgets:{Harian:"invalid"}}),false,"Invalid budget amounts must be rejected");
 assert.equal(validBackup({...sampleBackup,savings:[{id:"s",name:"Tabungan",target:"bad",current:0}]}),false,"Invalid savings amounts must be rejected");
+assert.equal(validBackup({...sampleBackup,savings:[{id:"s",name:"Tabungan",target:-1,current:0}]}),false,"Negative savings targets must be rejected");
+assert.equal(validBackup({...sampleBackup,savings:[{id:"s",name:"Tabungan",target:100,current:-1}]}),false,"Negative savings starting balances must be rejected");
+assert.equal(validBackup({...sampleBackup,debts:[{id:"d",name:"KPR",remaining:-1}]}),false,"Negative debt balances must be rejected");
 assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],date:"2026-02-31"}]}),false,"Impossible calendar dates must be rejected");
 assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],acc:"missing"}]}),false,"Transactions must reference an existing pocket");
 assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],type:"tf",to:"cash"}]}),false,"Transfers must reference a different destination pocket");
