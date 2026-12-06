@@ -528,13 +528,18 @@ function openTx(id){
 $("#fTx").addEventListener("change",e=>{if(e.target.name==="kind"||e.target.name==="cat")syncForm();});
 $("#fTx").addEventListener("submit",e=>{
   e.preventDefault();const f=e.target,k=f.kind.value,amount=parseAmt(f.amount.value),special=k==="sv_in"||k==="sv_out";
-  if(!(amount>0))return toast("Nominal harus berupa angka lebih dari 0");
-  if(!f.date.value)return toast("Tanggal belum diisi");
-  if(k==="tf"&&f.acc.value===f.to.value)return toast("Pocket asal dan tujuan harus berbeda");
+  if(!["in","out","tf","sv_in","sv_out","save"].includes(k))return toast("Jenis transaksi tidak valid");
+  if(!Number.isFinite(amount)||!(amount>0))return toast("Nominal harus berupa angka lebih dari 0");
+  const date=f.date.value,stamp=Date.parse(date+"T00:00:00Z");
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==date)return toast("Tanggal transaksi tidak valid");
+  if(!S.accounts.some(a=>a.id===f.acc.value))return toast("Pocket sumber tidak ditemukan");
+  if(k==="tf"&&(!S.accounts.some(a=>a.id===f.to.value)||f.acc.value===f.to.value))return toast("Pocket tujuan tidak valid atau sama dengan pocket sumber");
   if(k==="save"&&!S.savings.length)return toast("Buat dulu target tabungan");
   const target=special?S.savings.find(x=>x.id===f.sub.value):null;
   if(special&&!target)return toast("Pilih target tabungan terlebih dahulu");
+  if(k==="save"&&!S.savings.some(x=>x.name===f.sub.value))return toast("Pilih target tabungan terlebih dahulu");
   const old=editing?S.tx.find(x=>x.id===editing):null;
+  if(editing&&!old)return ($("#dTx").close(),toast("Transaksi sudah tidak ada"));
   const accountDelta=(t,id)=>{
     if(!t)return 0;
     if(t.type==="in"&&t.acc===id)return t.amount;
