@@ -12,7 +12,9 @@ const checks=[
   ["Transaction form requires an existing source pocket",/Pocket sumber tidak ditemukan/],
   ["Transaction form validates transfer destination",/Pocket tujuan tidak valid atau sama dengan pocket sumber/],
   ["Transaction form rejects unsupported transaction types",/Jenis transaksi tidak valid/],
-  ["Firebase retains savings movement types",/y==="sv_in"\?"sv_in":y==="sv_out"\?"sv_out"/],
+  ["Firebase normalizes transaction types without defaulting unknown values to expense",/window\.fpNormalizeTxType\(y\)/],
+  ["Unknown Firebase transactions are visibly flagged for review",/t\.type==="unknown"\?"Perlu pemeriksaan"/],
+  ["Transaction list can filter unknown types",/"Perlu pemeriksaan"\].map\(x=>chip/],
   ["Goal deletion is blocked while referenced",/Target ini masih dipakai transaksi setor\/tarik/],
   ["Debt deletion is blocked while payment history exists",/Hutang ini masih memiliki riwayat pembayaran/],
   ["Telegram monthly report uses net savings",/Tabungan: <b>\$\{rp\(savingNet\(mt\)\)\}<\/b>/],
@@ -68,7 +70,20 @@ const validBackup=new Function(html.slice(validatorStart,validatorEnd)+";return 
 const sampleBackup={accounts:[{id:"cash",name:"Kas",opening:100000}],tx:[{id:"tx1",type:"out",date:"2026-12-06",acc:"cash",amount:25000}],savings:[{id:"sav",name:"Dana Darurat",target:1000000,current:200000}],debts:[{id:"debt",name:"KPR",remaining:500000}],budgets:{Harian:300000},setup:{cats:[{type:"out",name:"Harian",subs:["Makan"]}]}};
 assert.equal(validBackup(sampleBackup),true,"A complete current-format backup should be accepted");
 const legacyBackup={accounts:[{id:"cash",name:"Kas",opening:0}],tx:[{id:"old",type:"out",date:"2025-01-01",acc:"cash",amount:5000}]};
+const typeStart=html.indexOf("function normalizeTxType(raw){");
+const typeEnd=html.indexOf("\\n}",typeStart)+2;
+assert.ok(typeStart>=0&&typeEnd>typeStart,"Transaction type normalizer must exist");
+const normalizeTxType=new Function(html.slice(typeStart,typeEnd)+";return normalizeTxType;")();
+assert.equal(normalizeTxType("masuk"),"in");
+assert.equal(normalizeTxType("transfer"),"tf");
+assert.equal(normalizeTxType("sv_in"),"sv_in");
+assert.equal(normalizeTxType("pengeluaran"),"out");
+assert.equal(normalizeTxType("mystery_type"),"unknown","Unrecognized types must not silently become expenses");
+console.log("PASS: Unknown transaction types are preserved for review");
 assert.equal(validBackup(legacyBackup),true,"Older backups without optional savings/debts/setup should remain restorable");
+const unknownBackup={...legacyBackup,tx:[{...legacyBackup.tx[0],type:"unknown",sourceType:"mystery_type"}]};
+assert.equal(validBackup(unknownBackup),true,"Backups may preserve explicitly flagged unknown transaction types");
+assert.equal(validBackup({...legacyBackup,tx:[{...legacyBackup.tx[0],type:"unknown"}]}),false,"Unknown transaction types require their original source type");
 assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],amount:-1}]}),false,"Negative transaction amounts must be rejected");
 assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],date:"invalid"}]}),false,"Invalid transaction dates must be rejected");
 assert.equal(validBackup({...sampleBackup,budgets:{Harian:"invalid"}}),false,"Invalid budget amounts must be rejected");
