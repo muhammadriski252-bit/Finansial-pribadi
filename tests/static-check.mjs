@@ -68,6 +68,12 @@ assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],amount:-1}]
 assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],date:"invalid"}]}),false,"Invalid transaction dates must be rejected");
 assert.equal(validBackup({...sampleBackup,budgets:{Harian:"invalid"}}),false,"Invalid budget amounts must be rejected");
 assert.equal(validBackup({...sampleBackup,savings:[{id:"s",name:"Tabungan",target:"bad",current:0}]}),false,"Invalid savings amounts must be rejected");
+assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],date:"2026-02-31"}]}),false,"Impossible calendar dates must be rejected");
+assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],acc:"missing"}]}),false,"Transactions must reference an existing pocket");
+assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],type:"tf",to:"cash"}]}),false,"Transfers must reference a different destination pocket");
+assert.equal(validBackup({...sampleBackup,tx:[{...sampleBackup.tx[0],type:"sv_in",savingsId:"missing"}]}),false,"Savings movements must reference an existing goal");
+assert.equal(validBackup({...sampleBackup,tx:[sampleBackup.tx[0],sampleBackup.tx[0]]}),false,"Duplicate transaction IDs must be rejected");
+
 console.log("PASS: backup validator accepts legacy/current data and rejects malformed financial records");
 
 console.log("PASS: Application JavaScript syntax");
