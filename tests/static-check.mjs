@@ -244,8 +244,8 @@ assert.ok(html.includes("const numeric=v=>{const n=Number(v??0);return Number.is
 const fixStart=html.indexOf("const FIX={");
 const fixEnd=html.indexOf("\n};\nconst fromDb",fixStart)+2;
 assert.ok(fixStart>=0&&fixEnd>fixStart,"Firebase record normalizer must exist");
-const normalizeTxType=raw=>/^(in|masuk|income|pemasukan)/.test(String(raw).toLowerCase())?"in":/^(out|keluar|expense|pengeluaran|beli)/.test(String(raw).toLowerCase())?"out":/^(tf|transfer)/.test(String(raw).toLowerCase())?"tf":String(raw).toLowerCase()==="sv_in"?"sv_in":String(raw).toLowerCase()==="sv_out"?"sv_out":"unknown";
-const FIX=new Function("validTxDate","normalizeTxType","num","today",html.slice(fixStart,fixEnd)+";return FIX;")(validTxDate,normalizeTxType,v=>Number.isFinite(Number(v))?Number(v):0,()=>"2026-12-06");
+const normalizeTxTypeForFirebaseTest=raw=>/^(in|masuk|income|pemasukan)/.test(String(raw).toLowerCase())?"in":/^(out|keluar|expense|pengeluaran|beli)/.test(String(raw).toLowerCase())?"out":/^(tf|transfer)/.test(String(raw).toLowerCase())?"tf":String(raw).toLowerCase()==="sv_in"?"sv_in":String(raw).toLowerCase()==="sv_out"?"sv_out":"unknown";
+const FIX=new Function("validTxDate","normalizeTxType","num","today",html.slice(fixStart,fixEnd)+";return FIX;")(validTxDate,normalizeTxTypeForFirebaseTest,v=>Number.isFinite(Number(v))?Number(v):0,()=>"2026-12-06");
 const firebaseValid=FIX.tx({type:"out",date:"2026-12-05",amount:25000});
 assert.equal(firebaseValid.type,"out","Valid Firebase transaction types should be preserved");
 assert.equal(firebaseValid.date,"2026-12-05","Valid Firebase dates should be preserved");
