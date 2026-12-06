@@ -748,8 +748,9 @@ function flush(){
   clearTimeout(timer);timer=null;
   if(!db||!user||!remote)return;
   const {u,now}=changes();if(!Object.keys(u).length)return;
-  remote=now;
-  update(ref(db,"fin/"+user.uid),u).then(()=>{msg="Tersinkron.";paint();}).catch(e=>{msg="Gagal menyimpan online: "+e.message;paint();});
+  update(ref(db,"fin/"+user.uid),u).then(()=>{
+    remote=now;msg="Tersinkron.";paint();
+  }).catch(e=>{msg="Gagal menyimpan online: "+e.message;paint();});
 }
 window.fbPush=()=>{if(!db||!user||!remote)return;clearTimeout(timer);timer=setTimeout(flush,400);};
 function listen(){
