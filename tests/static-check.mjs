@@ -133,7 +133,7 @@ assert.match(html,/delTx:id=>openTx\(id\)/,"Dashboard delete must open the guard
 console.log("PASS: Stale cross-device transaction edits and deletes are protected");
 assert.match(html,/@media\(max-width:600px\)\{\.datechip\{display:none\}#status\{display:inline/,"Mobile layout must keep Firebase sync status visible");
 console.log("PASS: Mobile Firebase sync status remains visible");
-assert.ok(html.includes("opening:Number(a.opening??0)")&&html.includes("amount:Number(t.amount??0)")&&html.includes("target:Number(x.target??0)")&&html.includes("current:Number(x.current??0)")&&html.includes("remaining:Number(x.remaining??0)")&&html.includes("Number(v??0)"),"Legacy numeric strings must be normalized before balance and budget calculations");
+assert.ok(html.includes("const numeric=v=>{const n=Number(v??0);return Number.isFinite(n)?n:0;}")&&html.includes("opening:numeric(a.opening)")&&html.includes("amount:numeric(t.amount)")&&html.includes("target:numeric(x.target)")&&html.includes("current:numeric(x.current)")&&html.includes("remaining:numeric(x.remaining)")&&html.includes("[k,numeric(v)]"),"Legacy and malformed numeric fields must be normalized before calculations");
 console.log("PASS: Application JavaScript syntax");
 assert.doesNotThrow(()=>new Function(sw),"Service worker JavaScript must parse");
 console.log("PASS: Service worker JavaScript syntax");
