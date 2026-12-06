@@ -392,7 +392,7 @@ function vDetail(){
   <div class="grid">${box("Rincian pemasukan",tbl(["Kategori","Aktual"],catsOf("in").map(x=>[esc(x),rp(sum(mt.filter(t=>isInc(t)&&t.cat===x)))]),["Total",rp(inc)]))}
   ${box("Tagihan",subTable("Tagihan"))}${box("Pengeluaran harian",subTable("Harian"))}
   ${others.length?box("Pengeluaran lainnya",tbl(["Kategori","Budget","Aktual"],others.map(x=>[esc(x),bt(budgetOf(x)),rp(spent(x))]),["Total","",rp(sum(others,x=>spent(x)))])):""}
-  ${box("Rincian hutang total",tbl(["Nama","Total hutang","Terbayar"],S.debts.map(d=>[esc(d.name),rp(d.remaining),rp(paidOf(d))]),["Total",rp(sum(S.debts,d=>d.remaining)),rp(sum(S.debts,paidOf))]))}
+  ${box("Rincian hutang total",tbl(["Nama","Total hutang","Terbayar","Sisa","Progress"],S.debts.map(d=>[esc(d.name),rp(d.remaining),rp(paidOf(d)),rp(leftOf(d)),d.remaining?Math.round(paidOf(d)/d.remaining*100)+"%":"-"]),["Total",rp(sum(S.debts,d=>d.remaining)),rp(sum(S.debts,paidOf)),rp(totalDebt()),"-"]))}
   ${box("Rincian total tabungan",tbl(["Nama","Target","Aktual"],S.savings.map(s=>[esc(s.name),bt(s.target),rp(savedOf(s))]),["Total",bt(sum(S.savings,s=>s.target)),rp(sa)]))}</div>`;
 }
 const kindOf=t=>t.type==="in"?"Pemasukan":t.type==="tf"?"Transfer":isSave(t)?"Tabungan":"Pengeluaran";
@@ -437,7 +437,7 @@ function vGoal(){
 }
 function vDebt(){
   return `<div class="bar"><h2>Hutang</h2><button class="pri" data-act="addDebt">+ Tambah hutang</button></div>
-  ${box("Hutang",tbl(["Nama","Total","Terbayar","Sisa"],S.debts.map(d=>row([esc(d.name),rp(d.remaining),rp(paidOf(d)),rp(leftOf(d))],`data-act="editDebt" data-id="${esc(d.id)}" tabindex="0"`))),"wide")}
+  ${box("Hutang",tbl(["Nama","Total","Terbayar","Sisa","Progress"],S.debts.map(d=>row([esc(d.name),rp(d.remaining),rp(paidOf(d)),rp(leftOf(d)),d.remaining?Math.round(paidOf(d)/d.remaining*100)+"%":"-"],`data-act="editDebt" data-id="${esc(d.id)}" tabindex="0"`))),"wide")}
   <p class="mut">Membayar hutang: Catat transaksi, tipe “Pengeluaran”, kategori “Hutang”, lalu pilih nama hutangnya.</p>`;
 }
 function vSetup(){
