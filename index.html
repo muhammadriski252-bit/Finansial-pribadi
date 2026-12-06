@@ -294,16 +294,17 @@ function validBackup(d){
   const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
   const finite=v=>Number.isFinite(Number(v??0));
   const safeName=v=>typeof v==="string"&&!!v.trim()&&![".","#","$","/","[","]","|"].some(ch=>v.includes(ch));
+  const safeId=v=>typeof v==="string"&&!!v.trim()&&![".","#","$","/","[","]"].some(ch=>v.includes(ch))&&![...v].some(ch=>ch.charCodeAt(0)<=31||ch.charCodeAt(0)===127);
   const unique=list=>new Set(list.map(x=>x.id)).size===list.length;
   if(!isObj(d)||!Array.isArray(d.accounts)||!Array.isArray(d.tx))return false;
-  if(!d.accounts.every(a=>isObj(a)&&typeof a.id==="string"&&a.id.trim()&&safeName(a.name)&&finite(a.opening))||!unique(d.accounts))return false;
+  if(!d.accounts.every(a=>isObj(a)&&safeId(a.id)&&safeName(a.name)&&finite(a.opening))||!unique(d.accounts))return false;
   const accountIds=new Set(d.accounts.map(a=>a.id));
   if(d.savings!==undefined){
-    if(!Array.isArray(d.savings)||!d.savings.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&safeName(x.name)&&finite(x.target)&&Number(x.target)>=0&&finite(x.current)&&Number(x.current)>=0)||!unique(d.savings))return false;
+    if(!Array.isArray(d.savings)||!d.savings.every(x=>isObj(x)&&safeId(x.id)&&safeName(x.name)&&finite(x.target)&&Number(x.target)>=0&&finite(x.current)&&Number(x.current)>=0)||!unique(d.savings))return false;
   }
   const savingsIds=new Set((d.savings||[]).map(x=>x.id));
   if(!d.tx.every(x=>{
-    if(!isObj(x)||typeof x.id!=="string"||!x.id.trim()||!["in","out","tf","sv_in","sv_out","unknown"].includes(x.type)||(x.type==="unknown"&&(typeof x.sourceType!=="string"||!x.sourceType.trim())))return false;
+    if(!isObj(x)||!safeId(x.id)||!["in","out","tf","sv_in","sv_out","unknown"].includes(x.type)||(x.type==="unknown"&&(typeof x.sourceType!=="string"||!x.sourceType.trim())))return false;
     const date=String(x.date||""),stamp=Date.parse(date+"T00:00:00Z");
     if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==date)return false;
     if(!finite(x.amount)||Number(x.amount)<=0||typeof x.acc!=="string"||!accountIds.has(x.acc))return false;
@@ -312,7 +313,7 @@ function validBackup(d){
     return true;
   })||!unique(d.tx))return false;
   if(d.debts!==undefined){
-    if(!Array.isArray(d.debts)||!d.debts.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&safeName(x.name)&&finite(x.remaining)&&Number(x.remaining)>=0)||!unique(d.debts))return false;
+    if(!Array.isArray(d.debts)||!d.debts.every(x=>isObj(x)&&safeId(x.id)&&safeName(x.name)&&finite(x.remaining)&&Number(x.remaining)>=0)||!unique(d.debts))return false;
   }
   if(d.budgets!==undefined){
     if(!isObj(d.budgets)||!Object.entries(d.budgets).every(([k,v])=>typeof k==="string"&&![".","#","$","/","[","]"].some(ch=>k.includes(ch))&&finite(v)&&Number(v)>=0))return false;
