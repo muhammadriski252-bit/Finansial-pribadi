@@ -231,8 +231,8 @@ const fmtDate=d=>new Date(d+"T00:00").toLocaleDateString("id-ID",{weekday:"short
 const MN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const monthName=ym=>MN[+ym.slice(5)-1]+" "+ym.slice(0,4);
 const sum=(l,f=x=>x.amount)=>l.reduce((s,x)=>s+(f(x)||0),0);
-function parseAmt(input){
-  let s=String(input).trim().toLowerCase().replace(/^rp\.?\s*/,"").replace(/\s+/g,"");
+function parseAmt(s){
+  s=String(s).trim().toLowerCase().replace(/^rp\.?\s*/,"").replace(/\s+/g,"");
   const neg=s.startsWith("-");if(neg)s=s.slice(1);
   const m=s.match(/^(\d+(?:[.,]\d+)*)?(rb|ribu|k|jt|juta)?$/);
   if(!m||!m[1])return NaN;
