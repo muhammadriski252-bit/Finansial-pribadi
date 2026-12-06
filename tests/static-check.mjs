@@ -15,7 +15,7 @@ const checks=[
   ["Transaction form validates transfer destination",/Pocket tujuan tidak valid atau sama dengan pocket sumber/],
   ["Transfer cannot exceed available source-pocket balance",/if\(k==="tf"&&amount>bal\(f\.acc\.value\)-accountDelta\(old,f\.acc\.value\)\)return toast\("Saldo pocket sumber tidak mencukupi untuk transfer ini"\)/],
   ["Transaction form rejects unsupported transaction types",/Jenis transaksi tidak valid/],
-  ["Firebase normalizes transaction types without defaulting unknown values to expense",/const type=normalizeTxType\(y\)/],
+  ["Firebase normalizes transaction types without defaulting unknown values to expense",/const type=dateOk\?normalizeTxType\(y\):"unknown"/],
   ["Firebase numeric sanitizer rejects non-finite values",/const num=v=>Number\.isFinite\(Number\(v\)\)\?Number\(v\):0/],
   ["Unknown Firebase transactions are visibly flagged for review",/t\.type==="unknown"\?"Perlu pemeriksaan"/],
   ["Transaction list can filter unknown types",/"Perlu pemeriksaan"\].map\(x=>chip/],
@@ -244,8 +244,7 @@ assert.ok(html.includes("const numeric=v=>{const n=Number(v??0);return Number.is
 const fixStart=html.indexOf("const FIX={");
 const fixEnd=html.indexOf("\n};\nconst fromDb",fixStart)+2;
 assert.ok(fixStart>=0&&fixEnd>fixStart,"Firebase record normalizer must exist");
-const normalizeTxTypeForFirebaseTest=raw=>/^(in|masuk|income|pemasukan)/.test(String(raw).toLowerCase())?"in":/^(out|keluar|expense|pengeluaran|beli)/.test(String(raw).toLowerCase())?"out":/^(tf|transfer)/.test(String(raw).toLowerCase())?"tf":String(raw).toLowerCase()==="sv_in"?"sv_in":String(raw).toLowerCase()==="sv_out"?"sv_out":"unknown";
-const FIX=new Function("validTxDate","normalizeTxType","num","today",html.slice(fixStart,fixEnd)+";return FIX;")(validTxDate,normalizeTxTypeForFirebaseTest,v=>Number.isFinite(Number(v))?Number(v):0,()=>"2026-12-06");
+const FIX=new Function("validTxDate","normalizeTxType","num","today",html.slice(fixStart,fixEnd)+";return FIX;")(validTxDate,normalizeTxType,v=>Number.isFinite(Number(v))?Number(v):0,()=>"2026-12-06");
 const firebaseValid=FIX.tx({type:"out",date:"2026-12-05",amount:25000});
 assert.equal(firebaseValid.type,"out","Valid Firebase transaction types should be preserved");
 assert.equal(firebaseValid.date,"2026-12-05","Valid Firebase dates should be preserved");
