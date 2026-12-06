@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Finansial Pribadi</title>
+<title>Grand Line Finance — Finansial Pribadi</title>
 <style>
 :root{--bg:#0a0709;--card:#151013;--line:#ffffff14;--tx:#f4ece6;--mut:#a89a98;--red:#d92d36;--gold:#e8b75a;--fill:#d92d36;--in:#4fd69c;--out:#ff6b6b;--warn:#f5b040;--track:#ffffff0c;color-scheme:dark}
 *{box-sizing:border-box}
@@ -107,10 +107,53 @@ dialog[open]{animation:muncul .25s}
 .sr{position:absolute;left:-9999px}
 @media(max-width:600px){.datechip,#status{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* GRAND LINE / ONE PIECE THEME */
+:root{--bg:#071522;--card:#102536;--line:#d9b66a35;--tx:#f5ead1;--mut:#a8bdc9;--red:#b93432;--gold:#e8bd62;--fill:#d9a94f;--in:#54d6a0;--out:#ff7770;--warn:#f5bd59;--track:#d7e8f014;color-scheme:dark}
+body{background:radial-gradient(ellipse at 78% 0,#174b6280,transparent 42%),radial-gradient(ellipse at 10% 45%,#6e3e1d22,transparent 40%),#071522;color:var(--tx)}
+button{border:1px solid #d9b66a25;background:linear-gradient(145deg,#173448,#102536);color:var(--tx)}
+button:hover{background:linear-gradient(145deg,#24506a,#173448);border-color:#e8bd6270}
+.pri,.pri:hover,.bottom .pri{background:linear-gradient(135deg,#c94b3f,#8e282c);border:1px solid #f0c36c;color:#fff5df;box-shadow:0 5px 18px #9c352b35}
+input,select,textarea{background:#091c2a;border-color:#426174;color:var(--tx)}
+.side{background:linear-gradient(180deg,#0b1d2b,#081521 70%,#172a32);border-right:1px solid #d9b66a55;box-shadow:8px 0 30px #0005}
+.brand{padding:6px 4px 14px;color:var(--gold);letter-spacing:.06em}
+.brand strong{display:block;font:800 18px Georgia,serif;letter-spacing:.12em;color:#f7e8c4}
+.brand small{display:block;margin-top:5px;color:#9eb5c1;font:11px system-ui;letter-spacing:0}
+.brand-kicker{display:block;font:700 10px system-ui;letter-spacing:.2em;color:#d88d55;margin-bottom:4px}
+.ava{width:88px;height:88px;border-radius:22px;border:2px solid var(--gold);box-shadow:0 0 24px #d6a84c44;background:#102536 url(banner.jpg) 80.3% 17%/860px auto}
+.side nav button[aria-current]{background:linear-gradient(90deg,#d9a94f35,#d9a94f08);color:#ffe9b5;box-shadow:inset 3px 0 0 var(--gold)}
+.side nav button{border-color:transparent}
+.quote{border-top:1px solid #d9b66a45;color:#edc879}
+.quote small{display:block;color:#9bb2be;font-size:10px}
+.top{background:#081a28eF;border-bottom:1px solid #d9b66a2c;backdrop-filter:blur(16px)}
+.top h1{font-family:Georgia,serif;color:#f3d99b;letter-spacing:.02em}
+.hero{height:clamp(250px,35vw,390px);margin:0 0 -42px;border:1px solid #e4bd6a88;box-shadow:0 14px 36px #0006;background-color:#102536;background-image:linear-gradient(90deg,#061725df 0%,#0a2435a8 44%,#07152218 100%),url(banner.jpg);background-position:center;background-size:cover}
+.hero::after{background:linear-gradient(0deg,var(--bg) 0%,transparent 42%),linear-gradient(90deg,#06172565,transparent 75%)}
+.hero div{left:24px;top:25px;display:grid;gap:9px;max-width:min(620px,85%)}
+.hero-kicker{font:700 11px system-ui;letter-spacing:.2em;color:#f2c66e}
+.hero b{font:700 clamp(23px,4vw,40px) Georgia,serif;line-height:1.12;text-shadow:0 3px 16px #000}
+.hero-date{font-size:13px;color:#e0d2b5}
+.crew-strip{position:relative;z-index:3;display:flex;gap:8px;align-items:center;overflow-x:auto;white-space:nowrap;margin:0 8px 14px;padding:10px 12px;border:1px solid #d9b66a55;border-radius:14px;background:linear-gradient(90deg,#142e3e,#1c2930);scrollbar-width:thin}
+.crew-strip span{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--gold);padding-right:8px;border-right:1px solid #d9b66a55}
+.crew-strip b{font-size:11px;font-weight:600;color:#e9e0cd;padding:5px 8px;border-radius:99px;background:#ffffff0b}
+.stat{background:linear-gradient(145deg,#153449ee,#102333f5);border:1px solid #d9b66a55;box-shadow:0 8px 22px #0003}
+.stat i{border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.s1{--c:#75c9ef}.s2{--c:#62d8a4}.s3{--c:#ff8278}.s4{--c:#efc36b}
+.box{background:linear-gradient(145deg,#122b3b,#0d2130);border-color:#d9b66a35;box-shadow:0 8px 24px #0002}
+.box>h3{color:#f1dfb9}
+.box>h3 .ic{color:var(--gold)}
+.bar-p{background:#ffffff17}.bar-p u{background:linear-gradient(90deg,#b94337,#e7bd62)}
+.bottom{background:#0c2130f2;border-color:#d9b66a55;box-shadow:0 8px 30px #0006}
+.bottom button[aria-current]{color:#f4d58f}
+dialog{background:#102536;border-color:#d9b66a66}
+#toast{background:#f1dfb9;color:#102536}
+@media(min-width:1000px){.crew-strip{margin-left:16px;margin-right:16px}}
+@media(max-width:600px){.hero{height:250px}.hero div{left:16px;top:18px}.crew-strip{margin-left:4px;margin-right:4px}.crew-strip span{font-size:9px}}
+
 </style>
 </head>
 <body>
-<aside class="side" id="side"><div class="brand"><div class="ava"></div>Finansial Pribadi</div><input id="menuQ" type="search" placeholder="Cari menu… (Ctrl K)" aria-label="Cari menu"><nav id="nav" aria-label="Menu utama"></nav><blockquote class="quote">“Jaga hartamu, atau lautan akan menelannya.”</blockquote></aside>
+<aside class="side" id="side"><div class="brand"><div class="ava"></div><span class="brand-kicker">GRAND LINE • FINANCE</span><strong>NAKAMA FINANCE</strong><small>Catatan harta kru Topi Jerami</small></div><input id="menuQ" type="search" placeholder="Cari menu… (Ctrl K)" aria-label="Cari menu"><nav id="nav" aria-label="Menu utama"></nav><blockquote class="quote">“Mimpi besar dimulai dari langkah kecil.”<small> — Catatan perjalanan kru</small></blockquote></aside>
 <div class="shade" id="shade" hidden></div>
 <div class="wrap">
 <header class="top"><button class="burger" data-act="menu" aria-label="Buka menu">☰</button><h1 id="title"></h1><span class="status" id="status">Lokal</span><span class="status datechip" id="dateChip"></span><button class="round" data-act="bell" aria-label="Notifikasi"><svg class="ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg><em id="bellN" hidden></em></button><button class="round" data-act="profile" aria-label="Profil"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-5 15-5 16 0"/></svg></button></header>
@@ -289,7 +332,8 @@ function homeTop(){
   const ik={in:"down",out:"up",save:"goal",tf:"tx"};
   const recent=sorted(S.tx).slice(0,5).map(t=>{const c=cls(t);return `<div class="list-r"><i class="k-${c}">${ico(ik[c])}</i><div><b>${esc(t.desc||t.cat)}</b><small>${fmtDate(t.date)} · ${esc(accName(t.acc))}</small></div><b class="k-${c}">${c==="in"?"+":c==="tf"?"":"-"}${rp(t.amount)}</b><span style="white-space:nowrap"><button data-act="editTx" data-id="${esc(t.id)}" aria-label="Ubah">${ico("edit")}</button><button data-act="delTx" data-id="${esc(t.id)}" aria-label="Hapus">${ico("del")}</button></span></div>`;}).join("")||'<p class="mut">Belum ada transaksi.</p>';
   const status=!mt.length?["Belum ada catatan bulan ini","Mulai dari satu transaksi."]:rest<0?["Perlu diperhatikan","Uang keluar dan setoran melebihi pemasukan bulan ini."]:["Arus kas bulan ini positif","Pemasukan masih lebih besar dari uang keluar dan setoran."];
-  return `<div class="hero"><div><b>Finansial Pribadi</b>${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</div></div>
+  return `<div class="hero"><div><span class="hero-kicker">☠ GRAND LINE FINANCE • NAKAMA JOURNAL</span><b>Petualangan Mengelola Keuangan</b><span class="hero-date">${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>
+  <div class="crew-strip" aria-label="Kru Topi Jerami"><span>🏴‍☠️ THE STRAW HAT CREW</span><b>👒 Luffy</b><b>⚔️ Zoro</b><b>🧭 Nami</b><b>🎯 Usopp</b><b>🍳 Sanji</b><b>🦌 Chopper</b><b>📚 Robin</b><b>🔧 Franky</b><b>🎻 Brook</b><b>🌊 Jinbe</b></div>
   <div class="stats">${card("s1","saldo","Total saldo",0)}${card("s2","goal","Tabungan",1)}${card("s3","debt","Total hutang",2)}${card("s4","crown","Kekayaan bersih",3)}</div>
   <div class="grid">${box(ico("akum")+"Grafik 6 bulan",sixMonths())}${box(ico("calendar")+"Ringkasan "+monthName(period),line("Total pemasukan",inc)+line("Total pengeluaran",exp)+line("Setor tabungan",sv)+line("Selisih",rest,rest<0?"out":"in"))}${box(ico("goal")+"Target tabungan",goals+'<button class="more" data-tab="goal">Lihat semua →</button>')}</div>
   <div class="recent">${box(ico("tx")+"Transaksi terbaru",recent+'<button class="more" data-tab="tx">Lihat semua →</button>',"wide")}</div>
