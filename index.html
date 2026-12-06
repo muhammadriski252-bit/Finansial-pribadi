@@ -25,7 +25,7 @@ select option{background:var(--card)}
 .side{position:fixed;inset:0 auto 0 0;width:240px;background:#0e0a0c;border-right:1px solid var(--line);overflow:auto;padding:18px 12px;z-index:30;transform:translateX(-100%);visibility:hidden;transition:transform .25s}
 .side.open{transform:none;visibility:visible}
 .brand{text-align:center;font:700 18px Georgia,serif;margin-bottom:16px}
-.ava{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;border:2px solid var(--red);box-shadow:0 0 24px #d92d3655;background:#200 url(banner.jpg) 80.3% 17%/860px auto}
+.ava{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;border:2px solid var(--red);box-shadow:0 0 24px #d92d3655;background:radial-gradient(circle at 50% 34%,#e8bd62 0 18%,transparent 19%),radial-gradient(ellipse at 50% 112%,#b93432 0 46%,transparent 47%),linear-gradient(145deg,#174b62,#071522)}
 .side h5{display:none}
 .side nav{margin-top:12px}
 .side nav button{display:flex;gap:12px;align-items:center;width:100%;background:none;color:var(--mut);margin-bottom:2px}
@@ -45,7 +45,7 @@ main{padding:12px 16px 120px;max-width:1200px;margin:0 auto;animation:muncul .3s
 .bottom svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bottom .pri{background:linear-gradient(135deg,#e5383f,#a3141f);color:#fff}
 @media(min-width:1000px){.side{transform:none;visibility:visible}.shade,.bottom,.burger{display:none}.wrap{margin-left:240px}main{padding-bottom:32px}}
-.hero{position:relative;height:clamp(230px,34vw,360px);margin:0 0 -44px;border-radius:24px;overflow:hidden;background:#1a090c url(banner.jpg) 74% 28%/cover}
+.hero{position:relative;height:clamp(230px,34vw,360px);margin:0 0 -44px;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 78% 24%,#e8bd6270,transparent 25%),radial-gradient(ellipse at 24% 78%,#b9343266,transparent 35%),linear-gradient(135deg,#0d4056,#071522 58%,#422c23)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg) 2%,transparent 55%),linear-gradient(90deg,#0a0709cc,transparent 55%)}
 .hero div{position:absolute;z-index:1;left:20px;top:18px;font-size:13px;color:#e9dcd6;text-shadow:0 2px 8px #000}
 .hero b{display:block;font:700 clamp(20px,3vw,32px) Georgia,serif;color:#fff}
