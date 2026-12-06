@@ -369,7 +369,7 @@ const firebaseMissing=FIX.tx({type:"in",amount:1000});
 assert.equal(firebaseMissing.type,"unknown","Firebase transactions with missing dates must be flagged");
 console.log("PASS: Firebase transaction dates are validated and invalid records are safely flagged");
 const classStart=html.indexOf("function validTxClassification(");
-const classEnd=html.indexOf("\\n}",classStart)+2;
+const classEnd=html.indexOf("\n}",classStart)+2;
 assert.ok(classStart>=0&&classEnd>classStart,"Transaction category validator must exist");
 const validTxClassification=new Function(html.slice(classStart,classEnd)+";return validTxClassification;")();
 assert.equal(validTxClassification("out","Harian","Makan",["Harian"],["Makan"]),true,"Current valid expense category and subcategory should be accepted");
