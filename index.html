@@ -209,6 +209,16 @@ const DEF_CATS=()=>[
   {type:"out",name:"Hutang",subs:["KPR","Pinjaman Lainnya","Hutang Lain"]},{type:"out",name:"Lain-lain",subs:[]}];
 const DEF_SAVINGS=()=>["Umrah","Haji","Rumah","Dana Darurat"].map(name=>({id:uid(),name,target:0,current:0}));
 const fixCats=l=>Object.values(l||{}).filter(c=>c&&c.name).map(c=>({type:c.type==="in"?"in":"out",name:String(c.name),subs:Object.values(c.subs||{}).map(String)}));
+function normalizeTxType(raw){
+  const y=String(raw??"").toLowerCase().trim();
+  if(/^(in|masuk|income|pemasukan)/.test(y))return "in";
+  if(/^(tf|transfer)/.test(y))return "tf";
+  if(y==="sv_in")return "sv_in";
+  if(y==="sv_out")return "sv_out";
+  if(/^(out|keluar|expense|pengeluaran|beli)/.test(y))return "out";
+  return "unknown";
+}
+window.fpNormalizeTxType=normalizeTxType;
 function norm(r){
   const src=r&&typeof r==="object"&&!Array.isArray(r)?r:{};
   const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
@@ -233,7 +243,7 @@ function validBackup(d){
   if(d.savings!==undefined&&(!Array.isArray(d.savings)||!d.savings.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.target)&&finite(x.current))||!unique(d.savings)))return false;
   const savingsIds=new Set((d.savings||[]).map(x=>x.id));
   if(!d.tx.every(x=>{
-    if(!isObj(x)||typeof x.id!=="string"||!x.id.trim()||!["in","out","tf","sv_in","sv_out"].includes(x.type))return false;
+    if(!isObj(x)||typeof x.id!=="string"||!x.id.trim()||!["in","out","tf","sv_in","sv_out","unknown"].includes(x.type)||(x.type==="unknown"&&(typeof x.sourceType!=="string"||!x.sourceType.trim())))return false;
     const date=String(x.date||""),stamp=Date.parse(date+"T00:00:00Z");
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==date)return false;
     if(!finite(x.amount)||Number(x.amount)<=0||typeof x.acc!=="string"||!accountIds.has(x.acc))return false;
@@ -425,7 +435,7 @@ function vDetail(){
   ${box("Rincian hutang total",tbl(["Nama","Total hutang","Terbayar","Sisa","Progress"],S.debts.map(d=>[esc(d.name),rp(d.remaining),rp(paidOf(d)),rp(leftOf(d)),d.remaining?debtProgress(d)+"%":"-"]),["Total",rp(sum(S.debts,d=>d.remaining)),rp(sum(S.debts,paidOf)),rp(totalDebt()),"-"]))}
   ${box("Rincian total tabungan",tbl(["Nama","Target","Aktual"],S.savings.map(s=>[esc(s.name),bt(s.target),rp(savedOf(s))]),["Total",bt(sum(S.savings,s=>s.target)),rp(sa)]))}</div>`;
 }
-const kindOf=t=>t.type==="in"?"Pemasukan":t.type==="tf"?"Transfer":isSave(t)?"Tabungan":"Pengeluaran";
+const kindOf=t=>t.type==="in"?"Pemasukan":t.type==="tf"?"Transfer":isSave(t)?"Tabungan":t.type==="unknown"?"Perlu pemeriksaan":t.type==="out"?"Pengeluaran":"Perlu pemeriksaan";
 const kindLabel=t=>t.type==="sv_in"?"Setor tabungan":t.type==="sv_out"?"Tarik tabungan":kindOf(t);
 function vTx(){
   const months=[...new Set([...S.tx.map(t=>t.date.slice(0,7)),today().slice(0,7),...(filt.m==="all"?[]:[filt.m])])].sort().reverse();
@@ -433,7 +443,7 @@ function vTx(){
   const list=sorted(S.tx).filter(t=>(filt.m==="all"||t.date.startsWith(filt.m))&&(filt.type==="all"||kindOf(t)===filt.type)&&(!q||[t.desc,t.cat,t.sub,t.savingsId?savName(t.savingsId):"",t.note,accName(t.acc)].join(" ").toLowerCase().includes(q)));
   const chip=(k,l)=>`<button data-act="filt" data-id="${k}" aria-pressed="${filt.type===k}">${l}</button>`;
   return `<div class="bar"><h2>Rincian transaksi</h2><button class="pri" data-act="addTx">+ Catat transaksi</button></div>
-  <div class="bar"><div class="chips">${chip("all","Semua")}${["Pemasukan","Pengeluaran","Transfer","Tabungan"].map(x=>chip(x,x)).join("")}</div></div>
+  <div class="bar"><div class="chips">${chip("all","Semua")}${["Pemasukan","Pengeluaran","Transfer","Tabungan","Perlu pemeriksaan"].map(x=>chip(x,x)).join("")}</div></div>
   <div class="bar"><input type="search" id="fq" placeholder="Cari" aria-label="Cari transaksi" value="${esc(filt.q)}"><select id="fm" aria-label="Bulan"><option value="all">Semua bulan</option>${months.map(m=>`<option value="${m}" ${filt.m===m?"selected":""}>${monthName(m)}</option>`).join("")}</select><span class="mut">${list.length} transaksi. Ketuk baris untuk mengubah.</span></div>
   ${box("Daftar transaksi",tbl(["Tipe","Tanggal","Pocket","Kategori","Sub-kategori","Nominal","Catatan"],list.map(t=>row([`<span class="${t.type}">${kindLabel(t)}</span>`,fmtDate(t.date),esc(accName(t.acc))+(t.type==="tf"?" → "+esc(accName(t.to)):""),esc(t.cat),esc(t.sub||(t.savingsId?savName(t.savingsId):"-")),rp(t.amount),esc([t.desc!==t.cat&&t.desc!==t.sub?t.desc:"",t.note,t.src==="telegram"?"via Telegram":""].filter(Boolean).join(", "))],`data-act="editTx" data-id="${esc(t.id)}" tabindex="0"`)),null,5))}`;
 }
@@ -769,8 +779,8 @@ const num=v=>Number(v)||0;
 const FIX={
   accounts:a=>({...a,name:String(a.name??"Akun"),opening:num(a.opening)}),
   tx:t=>{const y=String(t.type??"").toLowerCase();
-    const type=/^(in|masuk|income|pemasukan)/.test(y)?"in":/^(tf|transfer)/.test(y)?"tf":y==="sv_in"?"sv_in":y==="sv_out"?"sv_out":"out";
-    return {...t,type,date:String(t.date??"").slice(0,10)||today(),amount:Math.abs(num(t.amount)),acc:t.acc??"",to:t.to??"",cat:String(t.cat||"Lainnya"),desc:String(t.desc??""),note:String(t.note??"")};},
+    const type=window.fpNormalizeTxType(y);
+    return {...t,type,...(type==="unknown"?{sourceType:String(t.sourceType??t.type??"(kosong)")}:{}),date:String(t.date??"").slice(0,10)||today(),amount:Math.abs(num(t.amount)),acc:t.acc??"",to:t.to??"",cat:String(t.cat||"Lainnya"),desc:String(t.desc??""),note:String(t.note??"")};},
   savings:x=>({...x,name:String(x.name??"Tabungan"),target:num(x.target),current:num(x.current)}),
   debts:x=>({...x,name:String(x.name??"Utang"),remaining:num(x.remaining),note:String(x.note??"")})
 };
