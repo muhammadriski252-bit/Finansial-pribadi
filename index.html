@@ -240,7 +240,7 @@ function validBackup(d){
   if(!isObj(d)||!Array.isArray(d.accounts)||!Array.isArray(d.tx))return false;
   if(!d.accounts.every(a=>isObj(a)&&typeof a.id==="string"&&a.id.trim()&&typeof a.name==="string"&&a.name.trim()&&finite(a.opening))||!unique(d.accounts))return false;
   const accountIds=new Set(d.accounts.map(a=>a.id));
-  if(d.savings!==undefined&&(!Array.isArray(d.savings)||!d.savings.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.target)&&finite(x.current))||!unique(d.savings)))return false;
+  if(d.savings!==undefined&&(!Array.isArray(d.savings)||!d.savings.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.target)&&Number(x.target)>=0&&finite(x.current)&&Number(x.current)>=0)||!unique(d.savings)))return false;
   const savingsIds=new Set((d.savings||[]).map(x=>x.id));
   if(!d.tx.every(x=>{
     if(!isObj(x)||typeof x.id!=="string"||!x.id.trim()||!["in","out","tf","sv_in","sv_out","unknown"].includes(x.type)||(x.type==="unknown"&&(typeof x.sourceType!=="string"||!x.sourceType.trim())))return false;
@@ -251,7 +251,7 @@ function validBackup(d){
     if((x.type==="sv_in"||x.type==="sv_out")&&!savingsIds.has(x.savingsId))return false;
     return true;
   })||!unique(d.tx))return false;
-  if(d.debts!==undefined&&(!Array.isArray(d.debts)||!d.debts.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.remaining))||!unique(d.debts)))return false;
+  if(d.debts!==undefined&&(!Array.isArray(d.debts)||!d.debts.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.remaining)&&Number(x.remaining)>=0)||!unique(d.debts)))return false;
   if(d.budgets!==undefined&&(!isObj(d.budgets)||!Object.values(d.budgets).every(v=>finite(v)&&Number(v)>=0)))return false;
   if(d.setup!==undefined&&(!isObj(d.setup)||(d.setup.cats!==undefined&&(!Array.isArray(d.setup.cats)||!d.setup.cats.every(c=>isObj(c)&&typeof c.name==="string"&&c.name.trim()&&(c.subs===undefined||Array.isArray(c.subs)&&c.subs.every(x=>typeof x==="string")))))))return false;
   return true;
@@ -633,7 +633,7 @@ function goalForm(kind,x){
   ask({title:(x?"Ubah ":"Tambah ")+(sav?"tabungan":"hutang"),
     fields:sav?[F.name,{k:"target",l:"Target (Rp)",n:1},{k:"current",l:"Saldo awal tabungan (Rp)",n:1}]:[F.name,{k:"remaining",l:"Total hutang (Rp)",n:1},{k:"note",l:"Catatan, mis. jatuh tempo"}],
     vals:x||{},
-    onSave:o=>{if(taken(S[kind],o.name,x))return false;if(x){for(const t of S.tx)if(match(t))t.sub=o.name;Object.assign(x,o);}else S[kind].push({id:uid(),...o});},
+    onSave:o=>{if(taken(S[kind],o.name,x))return false;if(sav&&(o.target<0||o.current<0)){toast("Target dan saldo awal tabungan tidak boleh negatif");return false;}if(!sav&&o.remaining<0){toast("Total hutang tidak boleh negatif");return false;}if(x){for(const t of S.tx)if(match(t))t.sub=o.name;Object.assign(x,o);}else S[kind].push({id:uid(),...o});},
     onDel:x&&(()=>{if(S.tx.some(t=>sav?(t.savingsId===x.id||(isLegacySave(t)&&t.sub===x.name)):(t.type==="out"&&t.cat==="Hutang"&&t.sub===x.name))){toast(sav?"Target ini masih dipakai transaksi setor/tarik":"Hutang ini masih memiliki riwayat pembayaran");return false;}S[kind]=S[kind].filter(y=>y!==x);})});
 }
 
