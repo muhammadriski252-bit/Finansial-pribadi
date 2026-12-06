@@ -26,17 +26,21 @@ const data = {
     { id: "deposit", date: "2026-12-01", type: "sv_in", acc: "cash", savingsId: "emergency", amount: 500_000, desc: "Setor rutin" },
     { id: "withdrawal", date: "2026-12-02", type: "sv_out", acc: "bank", savingsId: "emergency", amount: 100_000, desc: "Tarik dana" },
     { id: "expense", date: "2026-12-03", type: "out", acc: "cash", cat: "Harian", amount: 25_000, desc: "Makan" },
-    { id: "income", date: "2026-12-04", type: "in", acc: "bank", cat: "Gaji", amount: 2_000_000, desc: "Gaji" }
+    { id: "income", date: "2026-12-04", type: "in", acc: "bank", cat: "Gaji", amount: 2_000_000, desc: "Gaji" },
+    { id: "legacy", date: "2026-12-05", type: "out", acc: "cash", cat: "Tabungan", sub: "Dana Darurat", amount: 50_000, desc: "Setor lama" }
   ]
 };
 
-assert.equal(bal(data, "cash"), 475_000, "Deposit and expense reduce source account");
+assert.equal(bal(data, "cash"), 425_000, "Deposit and expense reduce source account");
 assert.equal(bal(data, "bank"), 2_100_000, "Withdrawal and income increase destination account");
-assert.equal(savBalance(data, data.savings[0]), 600_000, "Savings target includes linked deposits and withdrawals");
-assert.equal(totalSav(data), 600_000, "Total savings uses derived balances");
+assert.equal(savBalance(data, data.savings[0]), 650_000, "Savings target includes linked deposits and withdrawals");
+assert.equal(totalSav(data), 650_000, "Total savings uses derived balances");
 assert.equal(sum(data.tx, "in"), 2_000_000, "Savings movements are not income");
 assert.equal(sum(data.tx, "out"), 25_000, "Savings movements are not expenses");
 assert.equal(spent(data, "2026-12").Harian, 25_000, "Expense report excludes savings movements");
+assert.equal(spent(data, "2026-12").Tabungan, undefined, "Legacy savings are excluded from expense categories");
+assert.equal(sum(data.tx, "out"), 25_000, "Legacy savings are excluded from expense totals");
+assert.match(line(data, data.tx[4]), /Setor tabungan/, "Legacy savings entries are labeled as savings");
 assert.match(line(data, data.tx[0]), /Setor tabungan/, "Deposit is labeled correctly");
 assert.match(line(data, data.tx[1]), /Tarik tabungan/, "Withdrawal is labeled correctly");
 assert.match(saldoText(data), /Total tabungan/, "Telegram balance summary includes savings");
