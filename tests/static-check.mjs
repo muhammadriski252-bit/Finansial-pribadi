@@ -25,6 +25,8 @@ const checks=[
   ["Debt payment cannot exceed outstanding balance",/if\(amount>outstanding\)return toast\("Pembayaran melebihi sisa hutang:/],
   ["Editing debt payment excludes its previous amount",/debtPaid\(debt,S\.tx,old\)/],
   ["Budget notices prioritize category limits over subcategory limits",/if\(categoryLimit>0\)\{const v=sum\(l\.filter\(t=>isExp\(t\)&&t\.cat===c\)\);/],
+  ["Category-wide budget disables conflicting subcategory inputs",/const categoryHasLimit=Number\(S\.budgets\[c\]\)>0;[\s\S]*?inp\(c\+"\\\|"+s,esc\(s\),categoryHasLimit\)/],
+  ["Budget page explains how category and subcategory limits interact",/Pilih satu cara untuk tiap kategori: isi budget seluruh kategori/],
   ["Budget notices check subcategory limits when no category limit exists",/else for\(const sub of subsOf\("out",c\)\)/],
   ["Budget notice spending is measured per subcategory",/t\.cat===c&&t\.sub===sub/],
   ["Account deletion is blocked while used as source or transfer destination",/S\.tx\.some\(t=>t\.acc===a\.id\|\|t\.to===a\.id\)/],
