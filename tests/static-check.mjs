@@ -14,7 +14,7 @@ const checks=[
   ["PWA theme uses Grand Line colors",/theme-color" content="#071522"/],
   ["Firebase data path remains unchanged",/fin\/"\+user\.uid/],
   ["Firebase patch merge preserves unrelated remote changes",/function patchSnapshot\(base,u\)[\s\S]*?out\[k\]\[id\]=value/],
-  ["Firebase listener reapplies unsynced local edits",/const pending=remote\?changes\(\)\.u:\{\}[\s\S]*?applyLocalPatch\(pending\)/],
+  ["Firebase listener reapplies unsynced local edits",/const pending=remote\?changes\(\)\.u:cachedPending\(\)[\s\S]*?applyLocalPatch\(pending\)/],
   ["Firebase sync merges only changed paths after write",/remote=patchSnapshot\(remote,u\)/],
   ["Empty Firebase account blocks automatic local upload",/if\(!v\)\{[\s\S]*?emptyDbBlocked=true[\s\S]*?return;\s*\}\s*emptyDbBlocked=false/],
   ["Firebase push respects empty-account safety block",/window\.fbPush=\(\)=>\{if\(!db\|\|!user\|\|!remote\|\|emptyDbBlocked\)return/],
