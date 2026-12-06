@@ -159,4 +159,22 @@ accountAudit.tx.push({id:"old-entry",type:"out",acc:"stable-id",amount:50_000});
 assert.equal(accountModel.bal("stable-id"),600_000,"Existing transactions remain attached after pocket rename");
 console.log("PASS: pocket opening-balance edits and renames preserve transaction linkage");
 
+const budgetStart=html.indexOf("const budgetOf=");
+const budgetEnd=html.indexOf("const sorted=",budgetStart);
+assert.ok(budgetStart>=0&&budgetEnd>budgetStart,"Budget calculation helpers must exist");
+const budgetState={budgets:{"Harian|Makan":100_000,"Harian|Transportasi":50_000},tx:[]};
+const budgetHelpers=new Function("S","sum","isExp","subsOf",html.slice(budgetStart,budgetEnd)+";return {budgetOf,budgetSpent};");
+const budgetModel=budgetHelpers(budgetState,sum,t=>t.type==="out",()=>[]);
+budgetState.tx=[
+ {type:"out",cat:"Harian",sub:"Makan",amount:90_000},
+ {type:"out",cat:"Harian",sub:"Transportasi",amount:80_000},
+ {type:"out",cat:"Harian",sub:"Lain-lain",amount:100_000}
+];
+assert.equal(budgetModel.budgetOf("Harian"),150_000,"Subcategory limits sum when no category limit exists");
+assert.equal(budgetModel.budgetSpent("Harian"),170_000,"Budget usage includes only spending in subcategories that have limits");
+budgetState.budgets.Harian=200_000;
+assert.equal(budgetModel.budgetSpent("Harian"),270_000,"A category-wide limit takes priority and tracks all category spending");
+console.log("PASS: monthly budget usage respects subcategory limits and category-wide priority");
+
+
 
