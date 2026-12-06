@@ -210,3 +210,12 @@ assert.equal(parseAmt("1,5jt"),1500000,"Decimal juta shorthand should be parsed"
 assert.equal(parseAmt("-5rb"),-5000,"Negative values should remain signed for generic fields");
 assert.ok(Number.isNaN(parseAmt("dua puluh ribu")),"Unrecognized text must not become a numeric amount");
 console.log("PASS: Amount parser handles Indonesian currency formats and rejects invalid text");
+
+
+assert.match(html,/function guardRecord\(find,item\)[\s\S]*?JSON\.stringify\(current\)!==snapshot/,"Generic edit guard must compare the latest record with its opening snapshot");
+assert.match(html,/function ask\(\{title,fields,vals=\{\},onSave,onDel,guard=\(\)=>true\}\)[\s\S]*?if\(!guard\(\)\)return/,"Generic forms must stop stale edits before saving");
+assert.match(html,/if\(confirm\("Hapus data ini\?"\)&&guard\(\)&&onDel\(\)!==false\)/,"Generic forms must stop stale deletes");
+assert.match(html,/guard:guardRecord\(\(\)=>S\.accounts\.find\(x=>x\.id===a\?\.id\),a\)/,"Pocket edit and delete must guard against stale Firebase snapshots");
+assert.match(html,/guard:guardRecord\(\(\)=>S\.setup\.cats\.find\(x=>x\.type===type&&x\.name===c\?\.name\),c\)/,"Category edit and delete must guard against stale Firebase snapshots");
+assert.match(html,/guard:guardRecord\(\(\)=>S\[kind\]\.find\(y=>y\.id===x\?\.id\),x\)/,"Savings and debt edit/delete must guard against stale Firebase snapshots");
+console.log("PASS: Generic master-data forms reject stale edits and deletes");
