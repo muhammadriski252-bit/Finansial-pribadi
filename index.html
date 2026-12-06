@@ -427,7 +427,7 @@ function vBudget(){
   const mt=inPeriod(period);
   const inp=(k,l)=>`<label>${l}<input data-bud="${esc(k)}" inputmode="decimal" value="${S.budgets[k]||""}" placeholder="0"></label>`;
   return `<div class="bar"><h2>Budget bulanan</h2>${yearSel()}${monthSel()}</div><p class="mut">Isi budget per sub-kategori, atau satu angka untuk seluruh kategori. Angka kategori dipakai lebih dulu. Kosongkan bila tanpa batas.</p>
-  <div class="grid">${catsOf("out").map(c=>box(esc(c),`<div class="set" style="padding:0">${inp(c,"Seluruh "+esc(c))}${subsOf("out",c).map(s=>inp(c+"|"+s,esc(s))).join("")}<span class="mut">Terpakai ${monthName(period)}: ${rp(sum(mt.filter(t=>isExp(t)&&t.cat===c)))}</span></div>`)).join("")}</div>
+  <div class="grid">${catsOf("out").map(c=>box(esc(c),`<div class="set" style="padding:0">${inp(c,"Seluruh "+esc(c))}${subsOf("out",c).map(s=>inp(c+"|"+s,esc(s))+`<small class="mut">Terpakai ${monthName(period)}: ${rp(sum(mt.filter(t=>isExp(t)&&t.cat===c&&t.sub===s)))}</small>`).join("")}<span class="mut">Total kategori terpakai ${monthName(period)}: ${rp(sum(mt.filter(t=>isExp(t)&&t.cat===c)))}</span></div>`)).join("")}</div>
   <button class="pri" data-act="budSave">Simpan budget</button>`;
 }
 function vGoal(){
