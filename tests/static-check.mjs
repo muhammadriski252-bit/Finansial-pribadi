@@ -19,7 +19,10 @@ const checks=[
   ["Firebase seeds only when savings data is absent",/if\(v\.savings===undefined\)S\.savings=DEF_SAVINGS\(\)/],
   ["Monthly dashboard uses net savings",/sv=savingNet\(mt\)/],
   ["Withdrawals appear as cash inflows in recent activity",/t\.type==="sv_out"\?"+"/],
-  ["Transaction history shows linked savings target",/t\.savingsId\?savName\(t\.savingsId\)/]
+  ["Transaction history shows linked savings target",/t\.savingsId\?savName\(t\.savingsId\)/],
+  ["Debt payments are included in monthly bills",/actual\+=spent\("Hutang"\);budget\+=budgetOf\("Hutang"\)/],
+  ["Annual report separates transfer in and out",/In \(Transfer masuk\).*Out \(Transfer keluar\)/],
+  ["Annual report includes pocket balances",/Saldo seluruh pocket/]
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
 const appStart=html.indexOf('"use strict";');
