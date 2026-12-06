@@ -274,6 +274,7 @@ const savName=id=>(S.savings.find(x=>x.id===id)||{name:"(tabungan tidak ditemuka
 const savedOf=s=>(s.current||0)+sum(S.tx.filter(t=>isLegacySave(t)&&t.sub===s.name),t=>t.amount)+sum(S.tx.filter(t=>t.savingsId===s.id),t=>t.type==="sv_in"?t.amount:t.type==="sv_out"?-t.amount:0);
 const paidOf=d=>sum(S.tx.filter(t=>t.type==="out"&&t.cat==="Hutang"&&t.sub===d.name));
 const leftOf=d=>Math.max(0,(d.remaining||0)-paidOf(d));
+const debtProgress=d=>d.remaining>0?Math.min(100,Math.round(paidOf(d)/d.remaining*100)):0;
 const totalSav=()=>sum(S.savings,savedOf);
 const totalDebt=()=>sum(S.debts,leftOf);
 const inPeriod=p=>S.tx.filter(t=>t.date.startsWith(p));
@@ -421,7 +422,7 @@ function vDetail(){
   <div class="grid">${box("Rincian pemasukan",tbl(["Kategori","Aktual"],catsOf("in").map(x=>[esc(x),rp(sum(mt.filter(t=>isInc(t)&&t.cat===x)))]),["Total",rp(inc)]))}
   ${box("Tagihan",subTable("Tagihan"))}${box("Pengeluaran harian",subTable("Harian"))}
   ${others.length?box("Pengeluaran lainnya",tbl(["Kategori","Budget","Aktual"],others.map(x=>[esc(x),bt(budgetOf(x)),rp(spent(x))]),["Total","",rp(sum(others,x=>spent(x)))])):""}
-  ${box("Rincian hutang total",tbl(["Nama","Total hutang","Terbayar","Sisa","Progress"],S.debts.map(d=>[esc(d.name),rp(d.remaining),rp(paidOf(d)),rp(leftOf(d)),d.remaining?Math.round(paidOf(d)/d.remaining*100)+"%":"-"]),["Total",rp(sum(S.debts,d=>d.remaining)),rp(sum(S.debts,paidOf)),rp(totalDebt()),"-"]))}
+  ${box("Rincian hutang total",tbl(["Nama","Total hutang","Terbayar","Sisa","Progress"],S.debts.map(d=>[esc(d.name),rp(d.remaining),rp(paidOf(d)),rp(leftOf(d)),d.remaining?debtProgress(d)+"%":"-"]),["Total",rp(sum(S.debts,d=>d.remaining)),rp(sum(S.debts,paidOf)),rp(totalDebt()),"-"]))}
   ${box("Rincian total tabungan",tbl(["Nama","Target","Aktual"],S.savings.map(s=>[esc(s.name),bt(s.target),rp(savedOf(s))]),["Total",bt(sum(S.savings,s=>s.target)),rp(sa)]))}</div>`;
 }
 const kindOf=t=>t.type==="in"?"Pemasukan":t.type==="tf"?"Transfer":isSave(t)?"Tabungan":"Pengeluaran";
@@ -466,7 +467,7 @@ function vGoal(){
 }
 function vDebt(){
   return `<div class="bar"><h2>Hutang</h2><button class="pri" data-act="addDebt">+ Tambah hutang</button></div>
-  ${box("Hutang",tbl(["Nama","Total","Terbayar","Sisa","Progress"],S.debts.map(d=>row([esc(d.name),rp(d.remaining),rp(paidOf(d)),rp(leftOf(d)),d.remaining?Math.round(paidOf(d)/d.remaining*100)+"%":"-"],`data-act="editDebt" data-id="${esc(d.id)}" tabindex="0"`))),"wide")}
+  ${box("Hutang",tbl(["Nama","Total","Terbayar","Sisa","Progress"],S.debts.map(d=>row([esc(d.name),rp(d.remaining),rp(paidOf(d)),rp(leftOf(d)),d.remaining?debtProgress(d)+"%":"-"],`data-act="editDebt" data-id="${esc(d.id)}" tabindex="0"`))),"wide")}
   <p class="mut">Membayar hutang: Catat transaksi, tipe “Pengeluaran”, kategori “Hutang”, lalu pilih nama hutangnya.</p>`;
 }
 function vSetup(){
