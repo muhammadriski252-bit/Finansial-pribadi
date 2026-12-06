@@ -28,6 +28,8 @@ const checks=[
   ["Budget notice spending is measured per subcategory",/t\.cat===c&&t\.sub===sub/],
   ["Account deletion is blocked while used as source or transfer destination",/S\.tx\.some\(t=>t\.acc===a\.id\|\|t\.to===a\.id\)/],
   ["The last account cannot be deleted",/S\.accounts\.length<2/],
+  ["A subcategory used by transaction history cannot be removed",/removedInUse\.length\)\{toast\("Sub-kategori masih dipakai transaksi:/],
+  ["Budgets are cleared when unused subcategories are removed",/key\.startsWith\(c\.name\+"\|"\)&&!subs\.includes\(key\.slice\(c\.name\.length\+1\)\)/],
   ["Renaming a debt keeps its payment history linked",/if\(match\(t\)\)t\.sub=o\.name/],
   ["Savings deletion checks both linked and legacy records",/t\.savingsId===x\.id\|\|\(isLegacySave\(t\)&&t\.sub===x\.name\)/],
   ["Savings goal form rejects negative target and starting balance",/o\.target<0\|\|o\.current<0/],
