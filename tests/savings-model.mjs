@@ -40,6 +40,15 @@ assert.equal(m.savedOf(state.savings[0]),550_000,"Legacy savings transactions re
 assert.equal(m.isExp(state.tx.at(-1)),false,"Legacy savings are not expenses");
 
 console.log("PASS: linked savings deposit, withdrawal, edits, net worth, and legacy compatibility");
+const cashBeforeTransfer=m.bal("cash"),bankBeforeTransfer=m.bal("bank"),worthBeforeTransfer=net();
+state.tx.push({id:"transfer",type:"tf",acc:"cash",to:"bank",amount:75_000});
+assert.equal(m.bal("cash"),cashBeforeTransfer-75_000,"Transfer debits its source pocket");
+assert.equal(m.bal("bank"),bankBeforeTransfer+75_000,"Transfer credits its destination pocket");
+assert.equal(m.bal("cash")+m.bal("bank"),cashBeforeTransfer+bankBeforeTransfer,"Transfer preserves total pocket cash");
+assert.equal(net(),worthBeforeTransfer,"Transfer preserves net worth");
+assert.equal(m.isExp(state.tx.at(-1)),false,"Transfer is not counted as an expense");
+console.log("PASS: transfer debits source, credits destination, and preserves total cash and net worth");
+
 const normStart=html.indexOf("const DEF_CATS=");
 const normEnd=html.indexOf("function load(){",normStart);
 assert.ok(normStart>=0&&normEnd>normStart,"Data normalization helpers must exist");
