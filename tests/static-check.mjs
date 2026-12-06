@@ -119,6 +119,10 @@ assert.match(html,/window\.addEventListener\("offline",\(\)=>\{msg=/,"The app mu
 assert.match(html,/navigator\.onLine\?"● Online":"● Offline — tersimpan di perangkat"/,"The connection indicator must distinguish online and offline states");
 assert.match(html,/if\(!confirm\("Pastikan akun Google dan data perangkat benar\./,"Initializing an empty account must require explicit user confirmation");
 console.log("PASS: Empty Firebase accounts can be initialized only after confirmation and only if still empty");
+assert.match(html,/let editing=null,editingSnapshot=null/,"Transaction edit dialog must retain the original record snapshot");
+assert.match(html,/JSON\.stringify\(old\)!==editingSnapshot/,"Stale transaction edits must be rejected if another device changed the record");
+assert.match(html,/JSON\.stringify\(current\)!==editingSnapshot/,"Stale transaction deletes must be rejected if another device changed the record");
+console.log("PASS: Stale cross-device transaction edits and deletes are protected");
 console.log("PASS: Application JavaScript syntax");
 assert.doesNotThrow(()=>new Function(sw),"Service worker JavaScript must parse");
 console.log("PASS: Service worker JavaScript syntax");
