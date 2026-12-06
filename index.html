@@ -632,7 +632,19 @@ document.addEventListener("change",e=>{
 $("#fileRestore").addEventListener("change",e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.accounts)||!Array.isArray(d.tx))throw 0;if(!confirm("Pulihkan cadangan ini? Data sekarang akan diganti."))return;S=norm({...d,tg:S.tg});save();render();toast("Cadangan dipulihkan");}catch(err){toast("File cadangan tidak valid");}};
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result),isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+    const valid=d&&isObj(d)&&Array.isArray(d.accounts)&&Array.isArray(d.tx)
+      &&d.accounts.every(isObj)&&d.tx.every(isObj)
+      &&(d.savings===undefined||(Array.isArray(d.savings)&&d.savings.every(isObj)))
+      &&(d.debts===undefined||(Array.isArray(d.debts)&&d.debts.every(isObj)))
+      &&(d.budgets===undefined||isObj(d.budgets))
+      &&(d.setup===undefined||isObj(d.setup))
+      &&(d.setup?.cats===undefined||Array.isArray(d.setup.cats));
+    if(!valid)throw new Error("Struktur cadangan tidak sesuai");
+    if(!confirm("Pulihkan cadangan ini? Data sekarang akan diganti."))return;
+    S=norm({...d,tg:S.tg});save();render();toast("Cadangan dipulihkan");
+  }catch(err){toast("File cadangan tidak valid atau strukturnya rusak");}};
   r.readAsText(f);
 });
 
