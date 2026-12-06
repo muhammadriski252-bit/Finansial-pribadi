@@ -637,17 +637,22 @@ $("#fTx").addEventListener("submit",e=>{
 $("#txDel").addEventListener("click",()=>{const current=S.tx.find(x=>x.id===editing);if(!current)return ($("#dTx").close(),toast("Transaksi sudah tidak ada"));if(JSON.stringify(current)!==editingSnapshot)return toast("Transaksi berubah di perangkat lain. Tutup lalu buka kembali sebelum menghapus.");if(!confirm("Hapus transaksi ini?"))return;S.tx=S.tx.filter(x=>x.id!==editing);save();$("#dTx").close();render();toast("Transaksi dihapus");});
 
 /* ---------- dialog umum ---------- */
-function ask({title,fields,vals={},onSave,onDel}){
+function guardRecord(find,item){
+  if(!item)return()=>true;
+  const snapshot=JSON.stringify(item);
+  return()=>{const current=find();if(!current||JSON.stringify(current)!==snapshot){toast("Data berubah di perangkat lain. Tutup lalu buka kembali sebelum mengubah atau menghapus.");return false;}return true;};
+}
+function ask({title,fields,vals={},onSave,onDel,guard=()=>true}){
   const d=$("#dGen");
   d.innerHTML=`<form class="dlg"><h2>${title}</h2>${fields.map(f=>`<label>${f.l}<input name="${f.k}" ${f.n?'inputmode="decimal"':""} value="${esc(vals[f.k]??"")}"></label>`).join("")}<div class="row">${onDel?'<button type="button" class="danger" data-del>Hapus</button>':""}<span class="sp"></span><button type="button" data-close>Batal</button><button class="pri">Simpan</button></div></form>`;
   const f=d.querySelector("form");
   f.onsubmit=e=>{
-    e.preventDefault();const o={};
+    e.preventDefault();if(!guard())return;const o={};
     for(const x of fields){const v=f.elements[x.k].value.trim();if(x.req&&!v)return toast(x.l+" wajib diisi");o[x.k]=x.n?(v===""?0:parseAmt(v)):v;if(x.n&&!Number.isFinite(o[x.k]))return toast("Nominal harus berupa angka yang valid");}
     if(onSave(o)===false)return;save();d.close();render();
   };
   const del=f.querySelector("[data-del]");
-  if(del)del.onclick=()=>{if(confirm("Hapus data ini?")&&onDel()!==false){save();d.close();render();}};
+  if(del)del.onclick=()=>{if(confirm("Hapus data ini?")&&guard()&&onDel()!==false){save();d.close();render();}};
   d.showModal();
 }
 // karakter ini tidak boleh dipakai sebagai kunci Firebase
@@ -655,13 +660,13 @@ const badName=n=>/[.#$\/\[\]|]/.test(n)?(toast("Nama tidak boleh memuat . # $ / 
 const taken=(list,name,self)=>list.some(x=>x!==self&&x.name.toLowerCase()===name.toLowerCase())?(toast("Nama sudah dipakai"),true):false;
 const F={name:{k:"name",l:"Nama",req:1}};
 function accForm(a){
-  ask({title:a?"Ubah pocket":"Tambah pocket",fields:[F.name,{k:"opening",l:"Saldo awal (Rp)",n:1}],vals:a||{},
+  ask({title:a?"Ubah pocket":"Tambah pocket",fields:[F.name,{k:"opening",l:"Saldo awal (Rp)",n:1}],vals:a||{},guard:guardRecord(()=>S.accounts.find(x=>x.id===a?.id),a),
     onSave:o=>{if(badName(o.name)||taken(S.accounts,o.name,a))return false;a?Object.assign(a,o):S.accounts.push({id:uid(),...o});},
     onDel:a&&(()=>{if(S.accounts.length<2){toast("Minimal harus ada satu pocket");return false;}if(S.tx.some(t=>t.acc===a.id||t.to===a.id)){toast("Pocket masih dipakai transaksi");return false;}S.accounts=S.accounts.filter(x=>x!==a);})});
 }
 function catForm(type,c){
   const fields=[F.name];if(type==="out")fields.push({k:"subs",l:"Sub-kategori, pisahkan dengan koma"});
-  ask({title:c?"Ubah kategori":"Tambah kategori",fields,vals:c?{name:c.name,subs:c.subs.join(", ")}:{},
+  ask({title:c?"Ubah kategori":"Tambah kategori",fields,vals:c?{name:c.name,subs:c.subs.join(", ")}:{},guard:guardRecord(()=>S.setup.cats.find(x=>x.type===type&&x.name===c?.name),c),
     onSave:o=>{
       const subs=[...new Set((o.subs||"").split(",").map(s=>s.trim()).filter(Boolean))];
       if(badName(o.name+subs.join(""))||taken(S.setup.cats.filter(x=>x.type===type),o.name,c))return false;
@@ -683,7 +688,7 @@ function goalForm(kind,x){
   const sav=kind==="savings",match=t=>t.type==="out"&&t.cat===(sav?"Tabungan":"Hutang")&&x&&t.sub===x.name;
   ask({title:(x?"Ubah ":"Tambah ")+(sav?"tabungan":"hutang"),
     fields:sav?[F.name,{k:"target",l:"Target (Rp)",n:1},{k:"current",l:"Saldo awal tabungan (Rp)",n:1}]:[F.name,{k:"remaining",l:"Total hutang (Rp)",n:1},{k:"note",l:"Catatan, mis. jatuh tempo"}],
-    vals:x||{},
+    vals:x||{},guard:guardRecord(()=>S[kind].find(y=>y.id===x?.id),x),
     onSave:o=>{if(taken(S[kind],o.name,x))return false;if(sav&&(o.target<0||o.current<0)){toast("Target dan saldo awal tabungan tidak boleh negatif");return false;}if(!sav&&o.remaining<0){toast("Total hutang tidak boleh negatif");return false;}if(x){for(const t of S.tx)if(match(t))t.sub=o.name;Object.assign(x,o);}else S[kind].push({id:uid(),...o});},
     onDel:x&&(()=>{if(S.tx.some(t=>sav?(t.savingsId===x.id||(isLegacySave(t)&&t.sub===x.name)):(t.type==="out"&&t.cat==="Hutang"&&t.sub===x.name))){toast(sav?"Target ini masih dipakai transaksi setor/tarik":"Hutang ini masih memiliki riwayat pembayaran");return false;}S[kind]=S[kind].filter(y=>y!==x);})});
 }
@@ -700,7 +705,7 @@ const acts={
   addCat:type=>catForm(type),editCat:i=>catForm(S.setup.cats[i].type,S.setup.cats[i]),
   addSav:()=>goalForm("savings"),editSav:id=>goalForm("savings",S.savings.find(x=>x.id===id)),
   addDebt:()=>goalForm("debts"),editDebt:id=>goalForm("debts",S.debts.find(x=>x.id===id)),
-  caption:()=>ask({title:"Catatan saya",fields:[{k:"caption",l:"Teks"}],vals:S.setup,onSave:o=>{S.setup.caption=o.caption;}}),
+  caption:()=>ask({title:"Catatan saya",fields:[{k:"caption",l:"Teks"}],vals:S.setup,guard:guardRecord(()=>S.setup,S.setup),onSave:o=>{S.setup.caption=o.caption;}}),
   budSave:()=>{
     const next={...S.budgets};
     for(const i of document.querySelectorAll("[data-bud]")){const v=i.value.trim()===""?0:parseAmt(i.value);if(!(v>=0))return toast("Budget harus berupa angka");if(v>0)next[i.dataset.bud]=v;else delete next[i.dataset.bud];}
