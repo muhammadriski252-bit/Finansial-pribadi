@@ -74,6 +74,7 @@ Jalankan pemeriksaan dari root repository:
 
 ```sh
 node tests/static-check.mjs
+node tests/savings-model.mjs
 node tests/worker-savings.mjs
 ```
 
