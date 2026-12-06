@@ -10,8 +10,8 @@ const b64u=s=>s.replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 function parseAmt(s){
   s=String(s).trim().toLowerCase();
     const m=s.match(/^(\d+(?:[.,]\d+)*)\s*(rb|ribu|k|jt|juta)?$/);if(!m)return NaN;
-      if(m[2])return Math.round(parseFloat(m[1].replace(",","."))*(/^(jt|juta)$/.test(m[2])?1e6:1e3));
-        return parseInt(m[1].replace(/[.,]/g,""),10);
+      const amount=m[2]?Math.round(parseFloat(m[1].replace(",","."))*(/^(jt|juta)$/.test(m[2])?1e6:1e3)):parseInt(m[1].replace(/[.,]/g,""),10);
+      return Number.isFinite(amount)?amount:NaN;
         }
         function guessCat(text,type){const low=" "+text.toLowerCase()+" ";for(const c of type==="in"?CI:CO)if((KW[c]||[]).some(k=>low.includes(k)))return c;return "Lainnya";}
         function parseTx(t,accs){
