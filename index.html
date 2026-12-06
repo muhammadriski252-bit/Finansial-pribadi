@@ -348,6 +348,61 @@ th{background:#172f45;color:#e8d3a9;font-weight:750}td{border-color:#ffffff16}tb
 @media(min-width:760px) and (max-width:1199px){.grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.grid>.box:first-child{grid-row:span 2}}
 @media(max-width:759px){.grid{grid-template-columns:minmax(0,1fr)}.hero{height:170px}.hero div{left:14px;top:12px;max-width:84%}.hero b{font-size:22px}.stat{min-height:96px;padding-left:57px}.stat i{left:7px;width:38px;height:38px}.stat i .ic{width:23px;height:23px}}
 
+
+/* MOBILE/TABLET DASHBOARD REFINEMENT — compact hierarchy and chart sizing */
+.hero{height:clamp(145px,20vw,220px);border-radius:10px;background-position:center 52%;background-image:linear-gradient(90deg,#061322d9 0%,#06132285 38%,#06132218 100%),url("./grand-line-crew.svg")}
+.hero::after{background:linear-gradient(0deg,#0613229c,transparent 65%)}
+.hero div{left:clamp(14px,2.5vw,28px);top:clamp(12px,2vw,22px);max-width:58%}
+.hero-kicker{font-size:clamp(9px,1vw,11px);letter-spacing:.12em}
+.hero b{display:block;max-width:600px;font-size:clamp(19px,2.3vw,30px);line-height:1.15}
+.hero-date{font-size:12px}
+.stats{gap:9px;margin-bottom:12px}
+.stat{min-height:86px;padding:10px 10px 10px 58px;border-radius:8px}
+.stat i{left:9px;width:38px;height:38px}
+.stat b{font-size:clamp(14px,1.8vw,21px)}
+.grid{gap:10px}
+.box{min-width:0}
+.box>h3{padding:10px 12px}
+.bb{padding:10px 12px 12px}
+svg[aria-label="Grafik enam bulan"]{display:block;width:100%;height:190px;max-height:190px}
+@media(min-width:760px) and (max-width:1199px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .grid>.box:first-child{grid-column:1/-1;grid-row:auto}
+ .grid>.box:nth-child(2),.grid>.box:nth-child(3){grid-column:auto;grid-row:auto}
+ .hero div{max-width:65%}
+}
+@media(max-width:759px){
+ main{padding:10px 12px 100px}
+ .hero{height:155px;margin-bottom:10px}
+ .hero div{left:13px;top:12px;max-width:72%}
+ .hero b{font-size:19px}
+ .hero-kicker{font-size:8px;letter-spacing:.08em}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stat{min-height:78px;padding:9px 7px 9px 49px}
+ .stat i{left:6px;width:34px;height:34px}
+ .stat i .ic{width:21px;height:21px}
+ .stat span{font-size:10px}
+ .stat b{font-size:14px}
+ .stat small{font-size:10px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .grid>.box:first-child{grid-column:1/-1;grid-row:auto}
+ .grid>.box:nth-child(2),.grid>.box:nth-child(3){grid-column:auto;grid-row:auto}
+ .box>h3{font-size:12px;padding:9px 9px}
+ .bb{padding:9px}
+ svg[aria-label="Grafik enam bulan"]{height:165px;max-height:165px}
+ .recent{margin-top:9px}
+}
+@media(max-width:420px){
+ .hero{height:140px}
+ .hero div{max-width:80%}
+ .hero b{font-size:17px}
+ .stat{padding-left:45px}
+ .stat i{width:31px;height:31px}
+ .stat b{font-size:13px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .grid>.box:first-child,.grid>.box:nth-child(2),.grid>.box:nth-child(3){grid-column:1;grid-row:auto}
+}
+
 </style>
 </head>
 <body>
