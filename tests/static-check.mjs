@@ -140,6 +140,23 @@ assert.match(html,/JSON\.stringify\(old\)!==editingSnapshot/,"Stale transaction 
 assert.match(html,/JSON\.stringify\(current\)!==editingSnapshot/,"Stale transaction deletes must be rejected if another device changed the record");
 assert.match(html,/delTx:id=>openTx\(id\)/,"Dashboard delete must open the guarded transaction dialog");
 console.log("PASS: Stale cross-device transaction edits and deletes are protected");
+
+const syncStart=html.indexOf("function patchSnapshot(");
+const syncEnd=html.indexOf("function applyLocalPatch(",syncStart);
+assert.ok(syncStart>=0&&syncEnd>syncStart,"Firebase path-level snapshot patch helper must exist");
+const patchSnapshot=new Function("clean",html.slice(syncStart,syncEnd)+";return patchSnapshot;")(v=>JSON.parse(JSON.stringify(v)));
+const base={accounts:{cash:{name:"Tunai",opening:100},bank:{name:"Bank",opening:200}},tx:{old:{amount:10}},budgets:{Harian:500}};
+const merged=patchSnapshot(base,{"accounts/cash":{name:"Tunai",opening:150},"tx/new":{amount:25}});
+assert.equal(merged.accounts.cash.opening,150,"Local update must patch the changed pocket");
+assert.equal(merged.accounts.bank.opening,200,"Unrelated remote pocket must be preserved");
+assert.equal(merged.tx.old.amount,10,"Unrelated remote transaction must be preserved");
+assert.equal(merged.tx.new.amount,25,"New local transaction must be added without replacing other records");
+assert.equal(merged.budgets.Harian,500,"Unrelated remote budget must be preserved");
+const deleted=patchSnapshot(merged,{"tx/old":null});
+assert.equal(Object.hasOwn(deleted.tx,"old"),false,"A local deletion must remove only its target record");
+assert.equal(deleted.tx.new.amount,25,"Deleting one record must preserve other transactions");
+console.log("PASS: Firebase path-level patches preserve unrelated remote records and isolate deletions");
+
 assert.match(html,/@media\(max-width:600px\)\{\.datechip\{display:none\}#status\{display:inline/,"Mobile layout must keep Firebase sync status visible");
 console.log("PASS: Mobile Firebase sync status remains visible");
 assert.ok(html.includes("const numeric=v=>{const n=Number(v??0);return Number.isFinite(n)?n:0;}")&&html.includes("opening:numeric(a.opening)")&&html.includes("amount:numeric(t.amount)")&&html.includes("target:numeric(x.target)")&&html.includes("current:numeric(x.current)")&&html.includes("remaining:numeric(x.remaining)")&&html.includes("[k,numeric(v)]"),"Legacy and malformed numeric fields must be normalized before calculations");
