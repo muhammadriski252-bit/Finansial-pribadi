@@ -798,7 +798,7 @@ const CK="fp-firebase-config";let db,auth,user=null,timer,msg="",unsub=null,empt
 let remote=null; // isi database terakhir; null = belum dimuat, jangan menulis apa pun
 const LISTS=["accounts","tx","savings","debts"];
 const clean=o=>JSON.parse(JSON.stringify(o));
-const num=v=>Number(v)||0;
+const num=v=>Number.isFinite(Number(v))?Number(v):0;
 // Rapikan data dari database (mis. dari bot) agar tampilan tidak error
 const FIX={
   accounts:a=>({...a,name:String(a.name??"Akun"),opening:num(a.opening)}),
