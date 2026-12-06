@@ -96,3 +96,55 @@ assert.equal(repayment.leftOf(kpr),650_000,"Editing a payment recalculates remai
 repaymentState.tx=repaymentState.tx.filter(t=>t.id!=="p2");
 assert.equal(repayment.leftOf(kpr),750_000,"Deleting a payment restores the outstanding debt");
 console.log("PASS: debt repayment edits and deletions recalculate outstanding balances");
+
+const lifecycleState={
+ accounts:[{id:"p1",opening:800_000},{id:"p2",opening:200_000}],
+ savings:[{id:"goal",name:"Rumah",current:100_000}],
+ tx:[]
+};
+const lifecycle=build(lifecycleState,sum);
+const initialCash=lifecycle.bal("p1")+lifecycle.bal("p2");
+const initialWorth=initialCash+lifecycle.totalSav();
+lifecycleState.tx.push({id:"income",type:"in",acc:"p1",amount:300_000});
+assert.equal(lifecycle.bal("p1"),1_100_000,"Income increases the selected pocket");
+lifecycleState.tx.find(t=>t.id==="income").amount=250_000;
+assert.equal(lifecycle.bal("p1"),1_050_000,"Editing income recalculates pocket balance");
+lifecycleState.tx=lifecycleState.tx.filter(t=>t.id!=="income");
+assert.equal(lifecycle.bal("p1"),800_000,"Deleting income restores the opening balance");
+lifecycleState.tx.push({id:"expense",type:"out",acc:"p2",amount:50_000});
+assert.equal(lifecycle.bal("p2"),150_000,"Expense decreases the selected pocket");
+lifecycleState.tx.find(t=>t.id==="expense").amount=25_000;
+assert.equal(lifecycle.bal("p2"),175_000,"Editing expense recalculates pocket balance");
+lifecycleState.tx=lifecycleState.tx.filter(t=>t.id!=="expense");
+assert.equal(lifecycle.bal("p2"),200_000,"Deleting expense restores the previous balance");
+lifecycleState.tx.push({id:"transfer",type:"tf",acc:"p1",to:"p2",amount:100_000});
+assert.equal(lifecycle.bal("p1"),700_000,"Transfer debits source");
+assert.equal(lifecycle.bal("p2"),300_000,"Transfer credits destination");
+lifecycleState.tx.find(t=>t.id==="transfer").amount=40_000;
+assert.equal(lifecycle.bal("p1"),760_000,"Editing transfer restores source debit difference");
+assert.equal(lifecycle.bal("p2"),240_000,"Editing transfer restores destination credit difference");
+lifecycleState.tx=lifecycleState.tx.filter(t=>t.id!=="transfer");
+assert.equal(lifecycle.bal("p1"),800_000,"Deleting transfer restores source pocket");
+assert.equal(lifecycle.bal("p2"),200_000,"Deleting transfer restores destination pocket");
+lifecycleState.tx.push({id:"deposit",type:"sv_in",acc:"p1",savingsId:"goal",amount:200_000});
+assert.equal(lifecycle.bal("p1"),600_000,"Savings deposit debits source pocket");
+assert.equal(lifecycle.savedOf(lifecycleState.savings[0]),300_000,"Savings deposit credits target balance");
+lifecycleState.tx.find(t=>t.id==="deposit").amount=150_000;
+assert.equal(lifecycle.bal("p1"),650_000,"Editing deposit recalculates source pocket");
+assert.equal(lifecycle.savedOf(lifecycleState.savings[0]),250_000,"Editing deposit recalculates target balance");
+lifecycleState.tx=lifecycleState.tx.filter(t=>t.id!=="deposit");
+assert.equal(lifecycle.bal("p1"),800_000,"Deleting deposit restores source pocket");
+assert.equal(lifecycle.savedOf(lifecycleState.savings[0]),100_000,"Deleting deposit restores target balance");
+lifecycleState.tx.push({id:"withdraw",type:"sv_out",acc:"p2",savingsId:"goal",amount:60_000});
+assert.equal(lifecycle.bal("p2"),260_000,"Savings withdrawal credits destination pocket");
+assert.equal(lifecycle.savedOf(lifecycleState.savings[0]),40_000,"Savings withdrawal debits target balance");
+lifecycleState.tx.find(t=>t.id==="withdraw").amount=20_000;
+assert.equal(lifecycle.bal("p2"),220_000,"Editing withdrawal recalculates destination pocket");
+assert.equal(lifecycle.savedOf(lifecycleState.savings[0]),80_000,"Editing withdrawal recalculates target balance");
+lifecycleState.tx=lifecycleState.tx.filter(t=>t.id!=="withdraw");
+assert.equal(lifecycle.bal("p2"),200_000,"Deleting withdrawal restores destination pocket");
+assert.equal(lifecycle.savedOf(lifecycleState.savings[0]),100_000,"Deleting withdrawal restores target balance");
+assert.equal(lifecycle.bal("p1")+lifecycle.bal("p2")+lifecycle.totalSav(),initialWorth,"All tested transaction lifecycles preserve net worth when appropriate");
+assert.equal(initialCash,1_000_000,"Opening balances aggregate correctly");
+console.log("PASS: opening balances and income, expense, transfer, deposit, withdrawal edit/delete lifecycle");
+
