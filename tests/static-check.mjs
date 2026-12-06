@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 const html=fs.readFileSync("index.html","utf8");
+const worker=fs.readFileSync("cloudflare/worker.mjs","utf8");
 const sw=fs.readFileSync("sw.js","utf8");
 const checks=[
   ["Dedicated deposit option",/value="sv_in">Setor tabungan/],
@@ -141,6 +142,17 @@ assert.equal(validBackup({...sampleBackup,savings:[{...sampleBackup.savings[0],i
 assert.equal(validBackup({...sampleBackup,debts:[{...sampleBackup.debts[0],id:"bad$debt"}]}),false,"Debt IDs containing Firebase-forbidden characters must be rejected");
 assert.equal(validBackup({...legacyBackup,accounts:[{id:"bad\\u0001key",name:"Kas",opening:0}]}),false,"Pocket IDs containing control characters must be rejected");
 console.log("PASS: Backup rejects Firebase-invalid record IDs across all data types");
+const workerAmtStart=worker.indexOf("function parseAmt(s){");
+const workerAmtEnd=worker.indexOf("\n}",workerAmtStart)+2;
+assert.ok(workerAmtStart>=0&&workerAmtEnd>workerAmtStart,"Telegram Worker amount parser must exist");
+const workerParseAmt=new Function(worker.slice(workerAmtStart,workerAmtEnd)+";return parseAmt;")();
+assert.equal(workerParseAmt("25.000"),25000,"Telegram parser must accept Indonesian thousands grouping");
+assert.equal(workerParseAmt("25 rb"),25000,"Telegram parser must accept spaced ribu shorthand");
+assert.equal(workerParseAmt("1,5jt"),1500000,"Telegram parser must accept decimal juta shorthand");
+assert.ok(Number.isNaN(workerParseAmt("1,2,3rb")),"Telegram parser must reject malformed repeated separators");
+assert.ok(Number.isNaN(workerParseAmt("12.34")),"Telegram parser must reject malformed bare grouping");
+assert.ok(Number.isNaN(workerParseAmt("9".repeat(400))),"Telegram parser must reject amounts overflowing finite numbers");
+console.log("PASS: Telegram Worker amount parser validates Indonesian currency formats and rejects malformed values");
 const unknownBackup={...legacyBackup,tx:[{...legacyBackup.tx[0],type:"unknown",sourceType:"mystery_type"}]};
 assert.equal(validBackup(unknownBackup),true,"Backups may preserve explicitly flagged unknown transaction types");
 assert.equal(validBackup({...legacyBackup,tx:[{...legacyBackup.tx[0],type:"unknown"}]}),false,"Unknown transaction types require their original source type");
