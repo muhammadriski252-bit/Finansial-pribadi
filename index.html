@@ -580,6 +580,7 @@ $("#fTx").addEventListener("submit",e=>{
     if(t.type==="tf"&&t.to===id)return t.amount;
     return 0;
   };
+  if(k==="tf"&&amount>bal(f.acc.value)-accountDelta(old,f.acc.value))return toast("Saldo pocket sumber tidak mencukupi untuk transfer ini");
   if(k==="sv_in"&&amount>bal(f.acc.value)-accountDelta(old,f.acc.value))return toast("Saldo pocket sumber tidak mencukupi untuk setoran ini");
   if(k==="sv_out"){
     const oldDelta=old?(old.savingsId===target.id?(old.type==="sv_in"?old.amount:old.type==="sv_out"?-old.amount:0):(isLegacySave(old)&&old.sub===target.name?old.amount:0)):0;
