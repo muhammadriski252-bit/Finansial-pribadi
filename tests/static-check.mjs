@@ -129,6 +129,7 @@ console.log("PASS: Empty Firebase accounts can be initialized only after confirm
 assert.match(html,/let editing=null,editingSnapshot=null/,"Transaction edit dialog must retain the original record snapshot");
 assert.match(html,/JSON\.stringify\(old\)!==editingSnapshot/,"Stale transaction edits must be rejected if another device changed the record");
 assert.match(html,/JSON\.stringify\(current\)!==editingSnapshot/,"Stale transaction deletes must be rejected if another device changed the record");
+assert.match(html,/delTx:id=>openTx\(id\)/,"Dashboard delete must open the guarded transaction dialog");
 console.log("PASS: Stale cross-device transaction edits and deletes are protected");
 assert.match(html,/@media\(max-width:600px\)\{\.datechip\{display:none\}#status\{display:inline/,"Mobile layout must keep Firebase sync status visible");
 console.log("PASS: Mobile Firebase sync status remains visible");
