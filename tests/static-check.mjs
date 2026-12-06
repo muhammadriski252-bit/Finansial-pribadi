@@ -56,7 +56,8 @@ const checks=[
   ["Mobile navigation exposes account balances",/b\("saldo","Saldo"/],
   ["Mobile navigation exposes the menu control",/data-act="menu"/],
   ["Transaction and account rows support keyboard activation",/e\.key==="Enter"&&e\.target\.matches\("tr\[data-act\]"\)/],
-  ["Dashboard offers access to all savings goals and full reports",/data-tab="goal">Lihat semua[sS]*?data-tab="akum">Lihat laporan lengkap/],
+  ["Dashboard links to all savings goals",/data-tab="goal">Lihat semua/],
+  ["Dashboard links to full reports",/data-tab="akum">Lihat laporan lengkap/],
 
   ["Local storage write failures are surfaced to the user",/function save\(\)\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(S\)\);\}catch\(e\)\{toast\("Penyimpanan perangkat gagal: "\+e\.message\);\}/],
   ["Sync is retried when the user returns to the visible tab",/addEventListener\("visibilitychange",\(\)=>\{if\(document\.visibilityState==="visible"&&user&&remote&&!emptyDbBlocked&&navigator\.onLine\)/],
