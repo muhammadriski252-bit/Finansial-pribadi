@@ -198,3 +198,15 @@ console.log("PASS: Application JavaScript syntax");
 assert.doesNotThrow(()=>new Function(sw),"Service worker JavaScript must parse");
 console.log("PASS: Service worker JavaScript syntax");
 console.log("All static checks passed.");
+
+
+const amountStart=html.indexOf("function parseAmt(s){");
+const amountEnd=html.indexOf("\n}",amountStart)+2;
+assert.ok(amountStart>=0&&amountEnd>amountStart,"Amount parser must exist");
+const parseAmt=new Function(html.slice(amountStart,amountEnd)+";return parseAmt;")();
+assert.equal(parseAmt("Rp 25.000"),25000,"Indonesian thousands separators should be parsed");
+assert.equal(parseAmt("25rb"),25000,"Ribu shorthand should be parsed");
+assert.equal(parseAmt("1,5jt"),1500000,"Decimal juta shorthand should be parsed");
+assert.equal(parseAmt("-5rb"),-5000,"Negative values should remain signed for generic fields");
+assert.ok(Number.isNaN(parseAmt("dua puluh ribu")),"Unrecognized text must not become a numeric amount");
+console.log("PASS: Amount parser handles Indonesian currency formats and rejects invalid text");
