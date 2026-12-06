@@ -15,7 +15,16 @@ function parseAmt(s){
         }
         function guessCat(text,type){const low=" "+text.toLowerCase()+" ";for(const c of type==="in"?CI:CO)if((KW[c]||[]).some(k=>low.includes(k)))return c;return "Lainnya";}
         function parseTx(t,accs){
-          const m=t.match(/^\/?(keluar|masuk|beli|\+|-)\s*(.+)$/is);if(!m)return null;
+          const transfer=t.match(/^\/?transfer\s+(\d[\d.,]*\s*(?:rb|ribu|k|jt|juta)?)\s+dari\s+@(\S+)\s+ke\s+@(\S+)(?:\s+(.+))?$/i);
+          if(transfer){
+            const amount=parseAmt(transfer[1]);if(!(amount>0))return{err:"Nominal transfer tidak valid."};
+            const find=name=>accs.find(a=>a.name.toLowerCase().replace(/[^a-z0-9]/g,"").startsWith(name.toLowerCase().replace(/[^a-z0-9]/g,"")));
+            const from=find(transfer[2]),to=find(transfer[3]);
+            if(!from||!to)return{err:"Pocket asal atau tujuan tidak ditemukan. Periksa nama setelah tanda @."};
+            if(from.id===to.id)return{err:"Pocket asal dan tujuan harus berbeda."};
+            return{type:"tf",amount,acc:from.id,to:to.id,desc:(transfer[4]||"Transfer antar pocket").trim(),cat:"Transfer"};
+          }
+          const m=t.match(/^\\/?(keluar|masuk|beli|\\+|-)\\s*(.+)$/is);if(!m)return null;
             const type=(m[1].toLowerCase()==="masuk"||m[1]==="+")?"in":"out";let rest=m[2].trim();
               const am=rest.match(/^(\d[\d.,]*\s*(?:rb|ribu|k|jt|juta)?)(?=\s|$)/i);
                 if(!am)return{err:"Nominal tidak terbaca. Contoh: keluar 25rb makan siang"};
@@ -78,7 +87,7 @@ function parseAmt(s){
                                                                                           const dt=today(env),l=d.tx.filter(t=>t.date===dt);
                                                                                             return `📅 <b>Ringkasan hari ini</b>\n${l.length} transaksi\nPemasukan: <b>${rp(sum(l,"in"))}</b>\nPengeluaran: <b>${rp(sum(l,"out"))}</b>`+(l.length?"\n\n"+l.map(t=>line(d,t)).join("\n"):"")+"\n\n<b>Saldo akun dan tabungan</b>\n"+saldoText(d)+"\n\n<b>Rincian tabungan</b>\n"+(d.savings.length?d.savings.map(s=>`${esc(s.name)}: <b>${rp(savBalance(d,s))}</b>`).join("\n"):"Belum ada target tabungan");
                                                                                             }
-                                                                                            const HELP=`<b>Catat cepat</b>\nkeluar 25rb makan siang\nmasuk 5jt gaji @BCA\n-15000 parkir #Transportasi\n\n<b>Perintah</b>\n/saldo, /hariini, /ringkasan, /terakhir, /undo\n\nNominal: 25000, 25.000, 25rb, atau 1,5jt. @akun memilih akun, #kategori memilih kategori.`;
+                                                                                            const HELP=`<b>Catat cepat</b>\nkeluar 25rb makan siang\nmasuk 5jt gaji @BCA\n-15000 parkir #Transportasi\n\n<b>Perintah</b>\n/saldo, /hariini, /ringkasan, /terakhir, /undo\n\nNominal: 25000, 25.000, 25rb, atau 1,5jt. @akun memilih akun, #kategori memilih kategori.\nTransfer: transfer 50rb dari @Tunai ke @BCA pindah saldo antar pocket.`;
 
                                                                                             const send=(env,chat,text)=>fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:chat,text,parse_mode:"HTML",disable_web_page_preview:true})});
 
@@ -101,7 +110,7 @@ function parseAmt(s){
                                                                                                                                             const p=parseTx(text,d.accs);
                                                                                                                                               if(!p)return say("Pesan tidak dikenali. Coba: <code>keluar 25rb makan siang</code>\nKetik /bantuan untuk daftar perintah.");
                                                                                                                                                 if(p.err)return say("⚠️ "+p.err);
-                                                                                                                                                  const t={id:uid(),date:today(env),type:p.type,acc:p.acc,to:"",cat:p.cat,desc:p.desc||p.cat,amount:p.amount,note:"",src:"telegram"};
+                                                                                                                                                  const t={id:uid(),date:today(env),type:p.type,acc:p.acc,to:p.to||"",cat:p.cat,desc:p.desc||p.cat,amount:p.amount,note:"",src:"telegram"};
                                                                                                                                                     await d.db("/tx/"+t.id,"PUT",t);d.tx.push(t);
                                                                                                                                                       const al=alertFor(d,t);
                                                                                                                                                         return say("✅ Tercatat\n"+line(d,t)+`\nSaldo ${esc(accName(d,t.acc))}: <b>${rp(bal(d,t.acc))}</b>`+(al?"\n\n"+al:""));
