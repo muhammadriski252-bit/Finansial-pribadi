@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 460">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#07172d"/><stop offset=".48" stop-color="#263a57"/><stop offset=".72" stop-color="#f09a54"/><stop offset="1" stop-color="#101f31"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff3b7"/><stop offset=".38" stop-color="#ffd17d"/><stop offset="1" stop-color="#f18b4d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#29465a"/><stop offset=".4" stop-color="#102d42"/><stop offset="1" stop-color="#061323"/></linearGradient>
+ <linearGradient id="hull" x2="0" y2="1"><stop stop-color="#6b503d"/><stop offset=".22" stop-color="#1a2735"/><stop offset="1" stop-color="#050c16"/></linearGradient>
+ <linearGradient id="sail" x2="1" y2="1"><stop stop-color="#25374a"/><stop offset=".5" stop-color="#0a1524"/><stop offset="1" stop-color="#334050"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe0a0"/><stop offset=".5" stop-color="#b98142"/><stop offset="1" stop-color="#5b3a24"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="16"/></filter>
+ <filter id="cloud"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<rect width="1600" height="460" fill="url(#sky)"/>
+<circle cx="905" cy="282" r="145" fill="url(#sun)"/>
+<circle cx="905" cy="282" r="38" fill="#ffe5a6" opacity=".92"/>
+<g fill="#d8d9dc" opacity=".17" filter="url(#cloud)">
+ <path d="M0 130Q100 65 220 120T430 110T650 120L720 170H0Z"/>
+ <path d="M560 90Q710 20 850 90T1110 85L1180 135H530Z"/>
+ <path d="M1120 75Q1260 15 1390 75T1600 65V155H1100Z"/>
+</g>
+<path d="M0 300L120 245 210 278 310 210 420 282 540 235 650 298 760 230 840 290 960 225 1060 284 1170 225 1270 275 1400 190 1510 260 1600 220V370H0Z" fill="#18283a" opacity=".8"/>
+<path d="M0 340Q220 320 410 346T800 337T1190 342T1600 330V460H0Z" fill="url(#sea)"/>
+<g stroke="#d6a66b" opacity=".3" fill="none">
+ <path d="M0 360Q160 340 330 360T660 355T1000 360T1330 350T1600 355"/>
+ <path d="M0 390Q180 375 360 390T720 385T1080 390T1440 380T1600 385"/>
+ <path d="M0 425Q180 410 360 425T720 420T1080 425T1440 415T1600 420"/>
+</g>
+<!-- distant island -->
+<path d="M1350 340L1405 270 1445 230 1480 267 1515 190 1550 255 1600 292V360Z" fill="#111e2c" stroke="#8b765e" stroke-width="3"/>
+<path d="M1515 190L1530 247 1550 255" fill="none" stroke="#d7c6a3" stroke-width="4" opacity=".5"/>
+<!-- sailing ship -->
+<g transform="translate(910 12)">
+ <path d="M65 312Q320 350 650 302L602 365Q370 410 140 365Z" fill="url(#hull)" stroke="url(#gold)" stroke-width="7"/>
+ <path d="M90 321Q350 348 628 316" fill="none" stroke="#e1b76e" stroke-width="5"/>
+ <path d="M160 365L202 389 520 389 584 357" fill="none" stroke="#b38a58" stroke-width="4"/>
+ <path d="M320 30V322M470 4V318M580 70V310" stroke="#362b25" stroke-width="13"/>
+ <path d="M320 35L185 270 320 260Z" fill="url(#sail)" stroke="url(#gold)" stroke-width="4"/>
+ <path d="M330 48L450 248 330 260Z" fill="#344253" stroke="#c69b60" stroke-width="4"/>
+ <path d="M470 18L350 238 470 248Z" fill="#152438" stroke="#d2a86c" stroke-width="4"/>
+ <path d="M480 32L610 260 480 252Z" fill="url(#sail)" stroke="#c69b60" stroke-width="4"/>
+ <path d="M580 78L500 250 580 256Z" fill="#26384b" stroke="#c69b60" stroke-width="4"/>
+ <path d="M320 30L320 2 350 20 320 20M470 4L470 -15 500 0 470 0" fill="#9b3d37" stroke="#d8b77b" stroke-width="2"/>
+ <path d="M320 4L470 4M470 18L580 78M320 30L185 270" stroke="#d7bd91" stroke-width="2" opacity=".7"/>
+ <path d="M245 286Q390 300 540 280" stroke="#e8c58b" stroke-width="5" fill="none"/>
+ <g fill="#d6a66b"><circle cx="245" cy="330" r="5"/><circle cx="290" cy="337" r="5"/><circle cx="530" cy="326" r="5"/></g>
+ <path d="M85 317L25 300 72 340M610 310L680 286 635 337" fill="none" stroke="#c69a60" stroke-width="6"/>
+</g>
+<g fill="#f0c47c" opacity=".8"><path d="M780 120q18-14 35 0-17-5-35 0M112 170q14-12 29 0-15-4-29 0M1200 122q13-12 26 0-13-4-26 0"/></g>
+<g transform="translate(1320 68)" opacity=".55" fill="none" stroke="#e3c28d" stroke-width="3"><circle r="38"/><circle r="7"/><path d="M0-52V52M-52 0H52M-36-36L36 36M36-36L-36 36"/></g>
+</svg>
