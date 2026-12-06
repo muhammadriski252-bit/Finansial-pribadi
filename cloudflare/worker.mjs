@@ -83,7 +83,7 @@ async function load(env){
                                                                       function spent(d,ym){const o={};for(const t of d.tx)if(t.type==="out"&&t.cat!=="Tabungan"&&t.date.startsWith(ym))o[t.cat]=(o[t.cat]||0)+t.amount;return o;}
                                                                       const saldoText=d=>d.accs.map(a=>`${esc(a.name)}: <b>${rp(bal(d,a.id))}</b>`).join("\n")+`\nTotal akun: <b>${rp(d.accs.reduce((s,a)=>s+bal(d,a.id),0))}</b>\nTotal tabungan: <b>${rp(totalSav(d))}</b>`;
                                                                       const line=(d,t)=>`${t.type==="in"?"🟢 Masuk":t.type==="out"&&t.cat==="Tabungan"?"🏦 Setor tabungan":t.type==="out"?"🔴 Keluar":t.type==="tf"?"🔁 Transfer":t.type==="sv_in"?"🏦 Setor tabungan":"🏦 Tarik tabungan"} <b>${rp(t.amount)}</b>, ${esc(t.desc||t.cat)} (${esc(t.cat)}, ${esc(accName(d,t.acc))}${t.savingsId?" • "+esc(savName(d,t.savingsId)):""}${t.type==="tf"?" ke "+esc(accName(d,t.to)):""})`;
-                                                                      function latestTelegramTx(d){return d.tx.filter(t=>t.src==="telegram").sort((a,b)=>(Number(b.createdAt)||Date.parse(b.date)||0)-(Number(a.createdAt)||Date.parse(a.date)||0))[0]||null;}
+                                                                      function latestTelegramTx(d){return d.tx.map((t,i)=>({t,i})).filter(x=>x.t.src==="telegram").sort((a,b)=>(Number(b.t.createdAt)||Date.parse(b.t.date)||0)-(Number(a.t.createdAt)||Date.parse(a.t.date)||0)||b.i-a.i)[0]?.t||null;}
                                                                       function budgetRows(d,ym){
                                                                         return Object.entries(d.bud||{}).filter(([,limit])=>+limit>0).map(([key,limit])=>{
                                                                           const [cat,sub]=key.split("|"),rows=d.tx.filter(t=>t.type==="out"&&t.cat===cat&&t.cat!=="Tabungan"&&t.date.startsWith(ym)&&(!sub||t.sub===sub));
@@ -122,10 +122,11 @@ async function load(env){
                                                                                                 const id=m.chat.id,text=m.text.trim(),first=text.toLowerCase().split(/\s+/)[0].replace(/@\w+$/,"");
                                                                                                   if(!env.CHAT_ID){if(first==="/start")await send(env,id,`Halo! Chat ID Anda: <code>${id}</code>\nSimpan sebagai secret CHAT_ID di Worker, lalu deploy ulang.`);return;}
                                                                                                     if(String(id)!==String(env.CHAT_ID))return;
-                                                                                                      const say=t=>send(env,id,t),d=await load(env);
+                                                                                                      const say=t=>send(env,id,t);
+                                                                                                        if(first==="/start"||first==="/bantuan"||first==="/help")return say("Halo! Saya mencatat keuangan Anda.\n\n"+HELP);
+                                                                                                        const d=await load(env);
                                                                                                         switch(first){
-                                                                                                            case "/start":case "/bantuan":case "/help":return say("Halo! Saya mencatat keuangan Anda.\n\n"+HELP);
-                                                                                                                case "/saldo":return say("💰 <b>Saldo akun</b>\n"+saldoText(d));
+                                                                                                            case "/saldo":return say("💰 <b>Saldo akun</b>\n"+saldoText(d));
                                                                                                                     case "/hariini":return say(summaryToday(d,env));
                                                                                                                         case "/ringkasan":return say(summaryMonth(d,env));
                                                                                                                             case "/terakhir":{const l=[...d.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);return say(l.length?"🧾 <b>5 transaksi terakhir</b>\n"+l.map(t=>line(d,t)).join("\n"):"Belum ada transaksi.");}
