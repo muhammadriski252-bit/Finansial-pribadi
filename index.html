@@ -223,6 +223,18 @@ function norm(r){
   if(!o.accounts.length)o.accounts=["Cash","BCA","BRI","Mandiri","BNI","CIMB","BSI","OVO","GoPay","DANA","ShopeePay"].map(n=>({id:uid(),name:n,opening:0}));
   return o;
 }
+function validBackup(d){
+  const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+  const finite=(v,def=0)=>Number.isFinite(Number(v??def));
+  if(!isObj(d)||!Array.isArray(d.accounts)||!Array.isArray(d.tx))return false;
+  if(!d.accounts.every(a=>isObj(a)&&typeof a.id==="string"&&a.id.trim()&&typeof a.name==="string"&&a.name.trim()&&finite(a.opening)))return false;
+  if(!d.tx.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&["in","out","tf","sv_in","sv_out"].includes(x.type)&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.date||""))&&finite(x.amount)&&Number(x.amount)>=0&&typeof x.acc==="string"&&x.acc.trim()))return false;
+  if(d.savings!==undefined&&(!Array.isArray(d.savings)||!d.savings.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.target)&&finite(x.current))))return false;
+  if(d.debts!==undefined&&(!Array.isArray(d.debts)||!d.debts.every(x=>isObj(x)&&typeof x.id==="string"&&x.id.trim()&&typeof x.name==="string"&&x.name.trim()&&finite(x.remaining))))return false;
+  if(d.budgets!==undefined&&(!isObj(d.budgets)||!Object.values(d.budgets).every(v=>finite(v)&&Number(v)>=0)))return false;
+  if(d.setup!==undefined&&(!isObj(d.setup)||(d.setup.cats!==undefined&&(!Array.isArray(d.setup.cats)||!d.setup.cats.every(c=>isObj(c)&&typeof c.name==="string"&&c.name.trim()&&Array.isArray(c.subs))))))return false;
+  return true;
+}
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r)return norm(r);}catch(e){}return norm({});}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(window.fbPush)window.fbPush();}
@@ -637,20 +649,15 @@ document.addEventListener("change",e=>{
 });
 $("#fileRestore").addEventListener("change",e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(f.size>10*1024*1024)return toast("Ukuran cadangan terlalu besar (maksimal 10 MB)");
   const r=new FileReader();
+  r.onerror=()=>toast("File cadangan gagal dibaca");
   r.onload=()=>{try{
-    const d=JSON.parse(r.result),isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
-    const valid=d&&isObj(d)&&Array.isArray(d.accounts)&&Array.isArray(d.tx)
-      &&d.accounts.every(isObj)&&d.tx.every(isObj)
-      &&(d.savings===undefined||(Array.isArray(d.savings)&&d.savings.every(isObj)))
-      &&(d.debts===undefined||(Array.isArray(d.debts)&&d.debts.every(isObj)))
-      &&(d.budgets===undefined||isObj(d.budgets))
-      &&(d.setup===undefined||isObj(d.setup))
-      &&(d.setup?.cats===undefined||Array.isArray(d.setup.cats));
-    if(!valid)throw new Error("Struktur cadangan tidak sesuai");
-    if(!confirm("Pulihkan cadangan ini? Data sekarang akan diganti."))return;
-    S=norm({...d,tg:S.tg});save();render();toast("Cadangan dipulihkan");
-  }catch(err){toast("File cadangan tidak valid atau strukturnya rusak");}};
+    const d=JSON.parse(r.result);
+    if(!validBackup(d))throw new Error("Struktur atau isi cadangan tidak sesuai");
+    if(!confirm("Pulihkan cadangan ini ke akun yang sedang aktif? Data lokal dan data Firebase akun ini akan diganti. Pastikan cadangan yang benar sudah dipilih."))return;
+    S=norm({...d,tg:S.tg});save();render();toast("Cadangan dipulihkan dan disinkronkan");
+  }catch(err){toast("Cadangan tidak valid, rusak, atau tidak kompatibel. Data sekarang tidak diubah.");}};
   r.readAsText(f);
 });
 
