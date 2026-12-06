@@ -684,11 +684,25 @@ function summaryMonth(p){
   return `📊 <b>Ringkasan ${monthName(p)}</b>\nPemasukan: <b>${rp(i)}</b>\nPengeluaran: <b>${rp(e)}</b>\nTabungan: <b>${rp(savingNet(mt))}</b>\n\n<b>Saldo pocket</b>\n${S.accounts.filter(a=>bal(a.id)).map(a=>esc(a.name)+": "+rp(bal(a.id))).join("\n")}\nTotal: <b>${rp(cash())}</b>\nSisa hutang: ${rp(totalDebt())}`;
 }
 function budgetAlert(t){
-  if(!isExp(t))return "";const l=budgetOf(t.cat);if(!l)return "";
-  const after=sum(inPeriod(t.date.slice(0,7)).filter(x=>isExp(x)&&x.cat===t.cat)),before=after-t.amount;
-  if(after>=l&&before<l)return `🔴 Budget <b>${esc(t.cat)}</b> terlampaui: ${rp(after)} dari ${rp(l)}.`;
-  if(after>=.8*l&&before<.8*l)return `🟠 Budget <b>${esc(t.cat)}</b> sudah ${Math.round(after/l*100)}%.`;
-  return "";
+  if(!isExp(t))return "";
+  const month=inPeriod(t.date.slice(0,7)).filter(isExp);
+  const categoryLimit=Number(S.budgets[t.cat])||0;
+  const subLimit=Number(S.budgets[t.cat+"|"+(t.sub||"")])||0;
+  // Budget kategori berlaku untuk gabungan seluruh subkategori.
+  // Jika tidak ada, periksa hanya budget subkategori transaksi ini.
+  const checks=[];
+  if(categoryLimit>0){
+    const after=sum(month.filter(x=>x.cat===t.cat),x=>x.amount),before=after-t.amount;
+    checks.push({label:t.cat,limit:categoryLimit,after,before});
+  }else if(subLimit>0&&t.sub){
+    const after=sum(month.filter(x=>x.cat===t.cat&&x.sub===t.sub),x=>x.amount),before=after-t.amount;
+    checks.push({label:t.cat+" · "+t.sub,limit:subLimit,after,before});
+  }
+  return checks.map(x=>{
+    if(x.after>=x.limit&&x.before<x.limit)return `🔴 Budget <b>${esc(x.label)}</b> terlampaui: ${rp(x.after)} dari ${rp(x.limit)}.`;
+    if(x.after>=.8*x.limit&&x.before<.8*x.limit)return `🟠 Budget <b>${esc(x.label)}</b> sudah ${Math.round(x.after/x.limit*100)}%.`;
+    return "";
+  }).filter(Boolean).join("\\n");
 }
 function afterAdd(t){
   const al=budgetAlert(t);if(al)toast(al.replace(/<[^>]+>/g,""));
