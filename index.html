@@ -1002,7 +1002,28 @@ function connect(){
   const raw=localStorage.getItem(CK);if(!raw)return;
   try{
     const app=initializeApp(JSON.parse(raw));auth=getAuth(app);db=getDatabase(app);
-    onAuthStateChanged(auth,u=>{const previous=user?.uid||null,next=u?.uid||null;if(previous&&previous!==next){try{localStorage.setItem("fp-local-cache:"+previous,JSON.stringify(S));}catch(e){}}if(next&&previous!==next){clearTimeout(timer);timer=null;remote=null;if(previous){let cached=null;try{cached=JSON.parse(localStorage.getItem("fp-local-cache:"+next)||"null");}catch(e){}S=norm(cached||{});if(cached){try{localStorage.setItem("fp-local-owner",next);}catch(e){}}try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}else if(localStorage.getItem("fp-local-owner")!==next){S=norm({});try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}}user=u;if(u)listen();else{remote=null;if(unsub){unsub();unsub=null;}}paint();});
+    onAuthStateChanged(auth,u=>{
+      const previous=user?.uid||null,next=u?.uid||null,owner=localStorage.getItem("fp-local-owner");
+      if(previous&&previous!==next){try{localStorage.setItem("fp-local-cache:"+previous,JSON.stringify(S));}catch(e){}}
+      if(!next){
+        // Keep a per-account recovery copy, but never leave financial records
+        // visible in the signed-out UI on a shared device.
+        if(!previous&&owner){try{localStorage.setItem("fp-local-cache:"+owner,JSON.stringify(S));}catch(e){}}
+        user=null;remote=null;if(unsub){unsub();unsub=null;}
+        if(previous||owner){S=norm({});try{localStorage.removeItem(KEY);localStorage.removeItem("fp-local-owner");}catch(e){}}
+        paint();render();return;
+      }
+      if(next!==previous){
+        clearTimeout(timer);timer=null;remote=null;
+        if(previous||owner!==next){
+          let cached=null;try{cached=JSON.parse(localStorage.getItem("fp-local-cache:"+next)||"null");}catch(e){}
+          S=norm(cached||{});
+          if(cached){try{localStorage.setItem("fp-local-owner",next);}catch(e){}}
+        }
+        try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+      }
+      user=u;listen();paint();
+    });
   }catch(e){msg="Konfigurasi tidak valid: "+e.message;}
 }
 function paint(){const s=document.getElementById("status");s.textContent=user?(navigator.onLine?"● Online":"● Offline — tersimpan di perangkat"):"Lokal";s.classList.toggle("on",!!user&&navigator.onLine);if(typeof tab!=="undefined"&&tab==="set")window.fbRender();}
