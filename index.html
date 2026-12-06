@@ -758,7 +758,7 @@ $("#fileRestore").addEventListener("change",e=>{
     if(!confirm("Pulihkan cadangan ini ke akun yang sedang aktif? Data lokal dan data Firebase akun ini akan diganti. Pastikan cadangan yang benar sudah dipilih."))return;
     const restored=norm({...d,tg:S.tg});
     try{localStorage.setItem(KEY,JSON.stringify(restored));}catch(err){return toast("Pemulihan dibatalkan: penyimpanan perangkat gagal. Data saat ini tetap dipakai.");}
-    S=restored;if(window.fbPush)window.fbPush();render();toast("Cadangan dipulihkan. Sinkronisasi online sedang diproses.");
+    S=restored;if(window.fbPush&&!emptyDbBlocked)window.fbPush();render();toast(emptyDbBlocked?"Cadangan dipulihkan di perangkat. Database Firebase akun ini masih kosong; data online belum diubah.":"Cadangan dipulihkan. Sinkronisasi online sedang diproses.");
   }catch(err){toast("Cadangan tidak valid, rusak, atau tidak kompatibel. Data sekarang tidak diubah.");}};
   r.readAsText(f);
 });
