@@ -210,10 +210,16 @@ const DEF_CATS=()=>[
 const DEF_SAVINGS=()=>["Umrah","Haji","Rumah","Dana Darurat"].map(name=>({id:uid(),name,target:0,current:0}));
 const fixCats=l=>Object.values(l||{}).filter(c=>c&&c.name).map(c=>({type:c.type==="in"?"in":"out",name:String(c.name),subs:Object.values(c.subs||{}).map(String)}));
 function norm(r){
+  const src=r&&typeof r==="object"&&!Array.isArray(r)?r:{};
+  const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
+  const rows=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==="object"&&!Array.isArray(x)):[];
   const d={accounts:[],tx:[],savings:[],debts:[],budgets:{},setup:{},tg:{token:"",chat:"",notifyTx:true,notifyBudget:true}};
-  const o={...d,...r,tg:{...d.tg,...(r.tg||{})},setup:{...(r.setup||{})}};
+  const o={...d,...src,
+    accounts:rows(src.accounts),tx:rows(src.tx),
+    savings:Object.prototype.hasOwnProperty.call(src,"savings")?rows(src.savings):DEF_SAVINGS(),
+    debts:rows(src.debts),budgets:obj(src.budgets),
+    tg:{...d.tg,...obj(src.tg)},setup:{...obj(src.setup)}};
   o.setup.cats=o.setup.cats?fixCats(o.setup.cats):DEF_CATS();
-  if(!Object.prototype.hasOwnProperty.call(r,"savings"))o.savings=DEF_SAVINGS();
   if(!o.accounts.length)o.accounts=["Cash","BCA","BRI","Mandiri","BNI","CIMB","BSI","OVO","GoPay","DANA","ShopeePay"].map(n=>({id:uid(),name:n,opening:0}));
   return o;
 }
