@@ -479,7 +479,7 @@ function vDetail(){
   <div class="grid">${box("Cek saldo pocket",`<label class="sr" for="pk">Pocket</label><select id="pk">${S.accounts.map(a=>`<option value="${a.id}" ${a.id===pocket?"selected":""}>${esc(a.name)}</option>`).join("")}</select><b class="kv" style="margin-top:8px">${rp(bal(pocket))}</b>`)}
   ${box("Catatan saya",`<div style="text-align:center;white-space:pre-wrap">${cap?esc(cap):'<span class="mut">Tulis target atau pengingat di sini.</span>'}</div><div class="row"><button data-act="caption">Ubah</button></div>`)}</div>
   ${box(`Pengeluaran vs pemasukan, ${monthName(period)}`,dayChart(period),"wide")}
-  <div class="grid">${box(`Akumulasi data inti, ${monthName(period)}`,tbl(["Kategori","Target / budget","Aktual"],[["Pemasukan","-",rp(inc)],["Tabungan",bt(sum(S.savings,s=>s.target)),rp(sv)],["Tagihan",bt(budgetOf("Tagihan")+budgetOf("Hutang")),rp(spent("Tagihan")+spent("Hutang"))],["Pengeluaran",bt(bTot),rp(exp)]],["Sisa","",rp(inc-exp-sv)]))}
+  <div class="grid">${box(`Akumulasi data inti, ${monthName(period)}`,tbl(["Kategori","Target / budget","Aktual"],[["Pemasukan","-",rp(inc)],["Tabungan",bt(sum(S.savings,s=>s.target)),rp(sv)],["Tagihan",bt(budgetOf("Tagihan")+budgetOf("Hutang")),rp(spent("Tagihan")+spent("Hutang"))],["Pengeluaran",bt(bTot),rp(exp)]],["Sisa","",rp(inc-exp-sv)])+'<p class="mut">Catatan: Tagihan (termasuk pembayaran hutang) sudah termasuk dalam total Pengeluaran, bukan angka tambahan.</p>')}
   ${box("(%) Pengeluaran",parts.length?`<div class="dn">${donut(parts.map(([,v],i)=>({v,c:PAL[i%8]})),"")}<div class="lg">${parts.map(([n,v],i)=>`<span><i class="dot" style="background:${PAL[i%8]}"></i>${esc(n)} ${Math.round(v/exp*100)}%</span>`).join("")}</div></div>`:`<p class="mut">Belum ada pengeluaran.</p>`)}
   ${box("(%) Budget terpakai",`<div class="dn">${donut([{v:bUsed,c:bp>=100?"var(--out)":bp>=80?"var(--warn)":"var(--fill)"},{v:Math.max(0,bTot-bUsed),c:"var(--track)"}],bp+"%")}<div class="lg">${bTot?`<span>Terpakai ${rp(bUsed)}</span><span>Budget ${rp(bTot)}</span>`:`<span class="mut">Isi di menu Budget.</span>`}</div></div>`)}</div>
   <div class="grid">${box("Rincian pemasukan",tbl(["Kategori","Aktual"],catsOf("in").map(x=>[esc(x),rp(sum(mt.filter(t=>isInc(t)&&t.cat===x)))]),["Total",rp(inc)]))}
@@ -514,7 +514,7 @@ function vAkum(){
   const I=months(yt.filter(isInc)),E=months(yt.filter(isExp)),T=months(yt.filter(t=>t.type==="tf")),V=monthsNet(yt.filter(isSave));
   const arus=[["Income",I],["Expense",E],["Transfer antar-pocket (volume)",T],["Tabungan",V],["Sisa",I.map((v,i)=>v-E[i]-V[i])]].map(([n,a])=>[n,rp(sum(a,x=>x)),...a.map(rp)]);
   const pockets=S.accounts.map((a,i)=>[String(i+1),esc(a.name),rp(bal(a.id))]);
-  return `${vDetail()}<div class="bar"><h2>Akumulasi data total</h2></div>${block("Income "+Y,"in",isInc)}${block("Expense "+Y,"out",isExp)}${box("Akumulasi arus kas "+Y,tbl(["Arus","Total",...MN],arus),"wide")}${box("Saldo seluruh pocket",tbl(["No","Pocket","Saldo"],pockets,["Total","",rp(cash())]),"wide")}`;
+  return `${vDetail()}<div class="bar"><h2>Akumulasi data total</h2></div>${block("Income "+Y,"in",isInc)}${block("Expense "+Y,"out",isExp)}${box("Akumulasi arus kas "+Y,'<p class="mut">Transfer antar-pocket ditampilkan sebagai volume perpindahan, bukan pengeluaran. Tabungan adalah setoran dikurangi penarikan.</p>'+tbl(["Arus","Total",...MN],arus),"wide")}${box("Saldo seluruh pocket",tbl(["No","Pocket","Saldo"],pockets,["Total","",rp(cash())]),"wide")}`;
 }
 function vBudget(){
   const mt=inPeriod(period);
