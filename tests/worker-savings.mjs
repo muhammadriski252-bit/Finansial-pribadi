@@ -8,10 +8,10 @@ const exposed = source.replace(
   "globalThis.__test={bal,savBalance,totalSav,line,saldoText,sum,spent,parseTx,budgetRows,budLines,alertFor,latestTelegramTx};"
 );
 assert.notEqual(exposed, source, "Worker exports should be isolated for helper tests");
-assert.match(source, /Authorization:"Bearer "\+tok/, "Firebase access token is sent in the Authorization header");
-assert.doesNotMatch(source, /\\?access_token=\\$\\{tok\\}/, "Firebase access token is not placed in the request URL");
-assert.match(source, /if\\(!r\\.ok\\|\\|!data\\.access_token\\)/, "OAuth failures are surfaced instead of returning an empty token");
-assert.match(source, /Firebase Realtime Database gagal:/, "Firebase HTTP errors are surfaced instead of appearing as empty account data");
+assert.ok(source.includes('Authorization:"Bearer "+tok'), "Firebase access token is sent in the Authorization header");
+assert.ok(!source.includes("?access_token="), "Firebase access token is not placed in the request URL");
+assert.ok(source.includes("if(!r.ok||!data.access_token)"), "OAuth failures are surfaced instead of returning an empty token");
+assert.ok(source.includes("Firebase Realtime Database gagal:"), "Firebase HTTP errors are surfaced instead of appearing as empty account data");
 
 
 const context = { console, Intl, Date, Math, JSON, String, Number, Object, Array };
