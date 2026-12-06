@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 const source = fs.readFileSync("cloudflare/worker.mjs", "utf8");
 const exposed = source.replace(
   /export default\s*\{[\s\S]*?\n\s*\};\s*$/,
-  "globalThis.__test={bal,savBalance,totalSav,line,saldoText,sum,spent,parseTx,budgetRows,budLines,alertFor};"
+  "globalThis.__test={bal,savBalance,totalSav,line,saldoText,sum,spent,parseTx,budgetRows,budLines,alertFor,latestTelegramTx};"
 );
 assert.notEqual(exposed, source, "Worker exports should be isolated for helper tests");
 
