@@ -28,10 +28,11 @@ const checks=[
   ["PWA service worker is registered",/navigator\.serviceWorker\.register\("\.\/sw\.js"/],
   ["Budget alert checks category budget independently",/categoryLimit=Number\(S\.budgets\[t\.cat\]\)/],
   ["Budget alert checks the transaction subcategory",/subLimit=Number\(S\.budgets\[/],
-  ["Budget screen shows actual subcategory spending",/t\.sub===s\)\)\)\}\}\<\/small\>/]
 ];
 for(const [name,re] of checks){assert.match(html,re,name);console.log("PASS:",name);}
 assert.match(sw,/grand-line-finance-v2/,"PWA must use a versioned offline shell");
+assert.ok(html.includes("t.sub===s")&&html.includes("Total kategori terpakai"),"Budget screen must show actual subcategory and category spending");
+console.log("PASS: Budget screen shows category and subcategory actual spending");
 assert.equal(html.includes("banner.jpg"),false,"Theme must not reference missing banner.jpg");
 console.log("PASS: Theme does not depend on a missing banner image");
 const appStart=html.indexOf('"use strict";');
