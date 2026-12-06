@@ -62,7 +62,9 @@ const checks=[
 
 
     ["Local storage key remains unchanged",/finansial-pribadi-v2/],
-  ["Restore preserves current Telegram settings",/S=norm\(\{\.\.\.d,tg:S\.tg\}\)/],
+  ["Restore preserves current Telegram settings",/const restored=norm\(\{\.\.\.d,tg:S\.tg\}\)/],
+  ["Restore writes the candidate before replacing in-memory data",/localStorage\.setItem\(KEY,JSON\.stringify\(restored\)\);\}catch\(err\)\{return toast\("Pemulihan dibatalkan/],
+  ["Restore does not claim cloud sync is complete immediately",/Cadangan dipulihkan\. Sinkronisasi online sedang diproses/],
   ["Backup restore warns before replacing Firebase account data",/Pulihkan cadangan ini ke akun yang sedang aktif\? Data lokal dan data Firebase akun ini akan diganti/],
   ["Backup restore rejects files larger than ten megabytes",/f\.size>10\*1024\*1024/],
   ["Backup excludes Telegram token and chat ID",/c\.tg\.token="";c\.tg\.chat=""/],
