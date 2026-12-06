@@ -188,6 +188,11 @@ assert.match(html,/@media\(max-width:360px\)/,"Very narrow phones must receive a
 assert.match(html,/\.bottom button\{min-height:44px\}/,"Mobile navigation controls must meet a comfortable touch target");
 console.log("PASS: Responsive layout, scrollable dialogs, and mobile touch targets");
 
+assert.match(html,/onSave:o=>\{if\(badName\(o\.name\)\|\|taken\(S\.accounts,o\.name,a\)\)/,"Pocket names must reject Firebase-invalid key characters");
+assert.match(html,/x\.n&&!Number\.isFinite\(o\[x\.k\]\)/,"Generic forms must reject non-finite numeric values");
+console.log("PASS: Pocket names and numeric form values are validated");
+
+
 assert.ok(html.includes("const numeric=v=>{const n=Number(v??0);return Number.isFinite(n)?n:0;}")&&html.includes("opening:numeric(a.opening)")&&html.includes("amount:numeric(t.amount)")&&html.includes("target:numeric(x.target)")&&html.includes("current:numeric(x.current)")&&html.includes("remaining:numeric(x.remaining)")&&html.includes("[k,numeric(v)]"),"Legacy and malformed numeric fields must be normalized before calculations");
 console.log("PASS: Application JavaScript syntax");
 assert.doesNotThrow(()=>new Function(sw),"Service worker JavaScript must parse");
