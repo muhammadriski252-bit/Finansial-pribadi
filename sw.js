@@ -1,11 +1,10 @@
-const CACHE_NAME = "grand-line-finance-v7";
+const CACHE_NAME = "grand-line-finance-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon-192.png",
-  "./icon-512.png",
-  "./grand-line-ocean.svg"
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", event => {
