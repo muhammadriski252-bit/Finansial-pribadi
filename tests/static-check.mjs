@@ -16,6 +16,9 @@ const checks=[
   ["Firebase patch merge preserves unrelated remote changes",/function patchSnapshot\(base,u\)[\s\S]*?out\[k\]\[id\]=value/],
   ["Firebase listener reapplies unsynced local edits",/const pending=remote\?changes\(\)\.u:\{\}[\s\S]*?applyLocalPatch\(pending\)/],
   ["Firebase sync merges only changed paths after write",/remote=patchSnapshot\(remote,u\)/],
+  ["Empty Firebase account blocks automatic local upload",/if\(!v\)\{[\s\S]*?emptyDbBlocked=true[\s\S]*?return;\s*\}\s*emptyDbBlocked=false/],
+  ["Firebase push respects empty-account safety block",/window\.fbPush=\(\)=>\{if\(!db\|\|!user\|\|!remote\|\|emptyDbBlocked\)return/],
+
     ["Local storage key remains unchanged",/finansial-pribadi-v2/],
   ["Restore preserves current Telegram settings",/S=norm\(\{\.\.\.d,tg:S\.tg\}\)/],
   ["Backup excludes Telegram token and chat ID",/c\.tg\.token="";c\.tg\.chat=""/],
