@@ -2,10 +2,12 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 
 const html=fs.readFileSync("index.html","utf8");
-const match=html.match(/const isLegacySave[\\s\\S]*?const totalSav=\\(\\)=>sum\\(S\\.savings,savedOf\\);/);
-assert.ok(match,"Savings calculation helpers must exist in the app");
+const start=html.indexOf("const isLegacySave=");
+const end=html.indexOf("// kategori dari Setup",start);
+assert.ok(start>=0&&end>start,"Savings calculation helpers must exist in the app");
+const modelSource=html.slice(start,end);
 const sum=(list,fn=x=>x)=>list.reduce((n,x)=>n+fn(x),0);
-const build=new Function("S","sum",match[0]+";return {bal,savedOf,savingNet,isSave,isExp,totalSav};");
+const build=new Function("S","sum",modelSource+";return {bal,savedOf,savingNet,isSave,isExp,totalSav};");
 const state={
   accounts:[{id:"cash",opening:1_000_000},{id:"bank",opening:0}],
   savings:[{id:"emergency",name:"Dana Darurat",current:200_000}],
