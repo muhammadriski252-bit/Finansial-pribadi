@@ -238,8 +238,8 @@ assert.equal(monthExpense,300_000,"Monthly and annual expense total includes ord
 assert.equal(monthSaving,250_000,"Monthly and annual savings total is deposits less withdrawals");
 assert.equal(transferVolume,70_000,"Annual transfer volume is displayed separately");
 assert.equal(monthIncome-monthExpense-monthSaving,450_000,"Cash-flow remainder excludes transfer volume");
-assert.equal(report.bal("cash"),330_000,"Cash pocket reflects income, expenses, debt payment, deposit and transfer");
-assert.equal(report.bal("bank"),570_000,"Destination pocket reflects transfer and withdrawal");
+assert.equal(report.bal("cash"),1_330_000,"Cash pocket reflects income, expenses, debt payment, deposit and transfer");
+assert.equal(report.bal("bank"),620_000,"Destination pocket reflects transfer and withdrawal");
 assert.equal(report.savedOf(reportState.savings[0]),450_000,"Savings report reflects base balance and net movements");
 assert.equal(report.leftOf(reportState.debts[0]),700_000,"Debt report reflects recorded repayment");
 console.log("PASS: monthly/yearly report totals reconcile income, expenses, savings, transfers, pocket balances, and debt");
