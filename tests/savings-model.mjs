@@ -164,7 +164,7 @@ const budgetEnd=html.indexOf("const sorted=",budgetStart);
 assert.ok(budgetStart>=0&&budgetEnd>budgetStart,"Budget calculation helpers must exist");
 const budgetState={budgets:{"Harian|Makan":100_000,"Harian|Transportasi":50_000},tx:[]};
 const budgetHelpers=new Function("S","sum","isExp","subsOf",html.slice(budgetStart,budgetEnd)+";return {budgetOf,budgetSpent};");
-const budgetModel=budgetHelpers(budgetState,sum,t=>t.type==="out",()=>[]);
+const budgetModel=budgetHelpers(budgetState,sum,t=>t.type==="out",()=>["Makan","Transportasi"]);
 budgetState.tx=[
  {type:"out",cat:"Harian",sub:"Makan",amount:90_000},
  {type:"out",cat:"Harian",sub:"Transportasi",amount:80_000},
