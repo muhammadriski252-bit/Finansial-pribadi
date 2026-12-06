@@ -602,7 +602,7 @@ function goalForm(kind,x){
     fields:sav?[F.name,{k:"target",l:"Target (Rp)",n:1},{k:"current",l:"Saldo awal tabungan (Rp)",n:1}]:[F.name,{k:"remaining",l:"Total hutang (Rp)",n:1},{k:"note",l:"Catatan, mis. jatuh tempo"}],
     vals:x||{},
     onSave:o=>{if(taken(S[kind],o.name,x))return false;if(x){for(const t of S.tx)if(match(t))t.sub=o.name;Object.assign(x,o);}else S[kind].push({id:uid(),...o});},
-    onDel:x&&(()=>{if(sav&&S.tx.some(t=>t.savingsId===x.id||(isLegacySave(t)&&t.sub===x.name))){toast("Target ini masih dipakai transaksi setor/tarik");return false;}S[kind]=S[kind].filter(y=>y!==x);})});
+    onDel:x&&(()=>{if(S.tx.some(t=>sav?(t.savingsId===x.id||(isLegacySave(t)&&t.sub===x.name)):(t.type==="out"&&t.cat==="Hutang"&&t.sub===x.name))){toast(sav?"Target ini masih dipakai transaksi setor/tarik":"Hutang ini masih memiliki riwayat pembayaran");return false;}S[kind]=S[kind].filter(y=>y!==x);})});
 }
 
 /* ---------- aksi ---------- */
