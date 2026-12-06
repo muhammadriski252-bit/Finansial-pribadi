@@ -371,7 +371,14 @@ function vDetail(){
     for(const t of mt)if(isExp(t)&&t.cat===cat&&t.sub&&!subs.includes(t.sub))subs.push(t.sub);
     const rows=subs.map(s=>[esc(s),bt(S.budgets[cat+"|"+s]),rp(spent(cat,s))]);
     if(spent(cat,""))rows.push(["Tanpa sub-kategori","-",rp(spent(cat,""))]);
-    return tbl(["Kategori","Budget","Aktual"],rows,["Total",bt(budgetOf(cat)),rp(spent(cat))]);
+    let actual=spent(cat),budget=budgetOf(cat);
+    if(cat==="Tagihan"){
+      const debtSubs=[...new Set([...subsOf("out","Hutang"),...S.debts.map(d=>d.name),...mt.filter(t=>isExp(t)&&t.cat==="Hutang"&&t.sub).map(t=>t.sub)])];
+      for(const sub of debtSubs)rows.push(["Hutang · "+esc(sub),bt(S.budgets["Hutang|"+sub]),rp(spent("Hutang",sub))]);
+      if(spent("Hutang",""))rows.push(["Hutang · Tanpa sub-kategori","-",rp(spent("Hutang",""))]);
+      actual+=spent("Hutang");budget+=budgetOf("Hutang");
+    }
+    return tbl(["Kategori","Budget","Aktual"],rows,["Total",bt(budget),rp(actual)]);
   };
   const others=outCats.filter(x=>!["Harian","Tagihan","Hutang"].includes(x)&&(spent(x)||budgetOf(x)));
   const cap=S.setup.caption;
@@ -379,7 +386,7 @@ function vDetail(){
   <div class="grid">${box("Cek saldo pocket",`<label class="sr" for="pk">Pocket</label><select id="pk">${S.accounts.map(a=>`<option value="${a.id}" ${a.id===pocket?"selected":""}>${esc(a.name)}</option>`).join("")}</select><b class="kv" style="margin-top:8px">${rp(bal(pocket))}</b>`)}
   ${box("Catatan saya",`<div style="text-align:center;white-space:pre-wrap">${cap?esc(cap):'<span class="mut">Tulis target atau pengingat di sini.</span>'}</div><div class="row"><button data-act="caption">Ubah</button></div>`)}</div>
   ${box(`Pengeluaran vs pemasukan, ${monthName(period)}`,dayChart(period),"wide")}
-  <div class="grid">${box(`Akumulasi data inti, ${monthName(period)}`,tbl(["Kategori","Target / budget","Aktual"],[["Pemasukan","-",rp(inc)],["Tabungan",bt(sum(S.savings,s=>s.target)),rp(sv)],["Tagihan",bt(budgetOf("Tagihan")),rp(spent("Tagihan"))],["Pengeluaran",bt(bTot),rp(exp)]],["Sisa","",rp(inc-exp-sv)]))}
+  <div class="grid">${box(`Akumulasi data inti, ${monthName(period)}`,tbl(["Kategori","Target / budget","Aktual"],[["Pemasukan","-",rp(inc)],["Tabungan",bt(sum(S.savings,s=>s.target)),rp(sv)],["Tagihan",bt(budgetOf("Tagihan")+budgetOf("Hutang")),rp(spent("Tagihan")+spent("Hutang"))],["Pengeluaran",bt(bTot),rp(exp)]],["Sisa","",rp(inc-exp-sv)]))}
   ${box("(%) Pengeluaran",parts.length?`<div class="dn">${donut(parts.map(([,v],i)=>({v,c:PAL[i%8]})),"")}<div class="lg">${parts.map(([n,v],i)=>`<span><i class="dot" style="background:${PAL[i%8]}"></i>${esc(n)} ${Math.round(v/exp*100)}%</span>`).join("")}</div></div>`:`<p class="mut">Belum ada pengeluaran.</p>`)}
   ${box("(%) Budget terpakai",`<div class="dn">${donut([{v:bUsed,c:bp>=100?"var(--out)":bp>=80?"var(--warn)":"var(--fill)"},{v:Math.max(0,bTot-bUsed),c:"var(--track)"}],bp+"%")}<div class="lg">${bTot?`<span>Terpakai ${rp(bUsed)}</span><span>Budget ${rp(bTot)}</span>`:`<span class="mut">Isi di menu Budget.</span>`}</div></div>`)}</div>
   <div class="grid">${box("Rincian pemasukan",tbl(["Kategori","Aktual"],catsOf("in").map(x=>[esc(x),rp(sum(mt.filter(t=>isInc(t)&&t.cat===x)))]),["Total",rp(inc)]))}
