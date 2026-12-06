@@ -247,10 +247,61 @@ dialog{max-height:min(88dvh,820px);overflow-y:auto;overscroll-behavior:contain}
   main{padding-bottom:120px!important}
 }
 
+
+/* GRAND LINE VOYAGERS — original pirate-adventure visual system */
+:root{--bg:#06192b;--card:#0d2942;--line:#d7ad673d;--tx:#fff1d2;--mut:#b7c8d2;--gold:#f1c66f;--red:#c83b36;--in:#47e0a0;--out:#ff746d;--track:#ffffff12}
+body{background:radial-gradient(ellipse at 50% -8%,#1677a0 0,transparent 40%),linear-gradient(180deg,#06192b,#031326 75%);color:var(--tx)}
+.side{width:232px;background:repeating-linear-gradient(0deg,#ffffff06 0 2px,transparent 2px 18px),linear-gradient(90deg,#432817,#8a552c 8%,#6b3e22 48%,#925c31 92%,#3a2117);border-right:5px solid #d6a95f;box-shadow:inset -9px 0 18px #1a0e08a6,8px 0 25px #0008}
+.brand{margin:0 0 14px;padding:12px 8px;background:linear-gradient(145deg,#0c2b43,#071727);border:3px solid #d6ad69;border-radius:13px;box-shadow:inset 0 0 0 2px #59391e,0 5px 12px #0008;color:#ffe6a8}
+.brand strong{font:900 19px/1.08 Georgia,serif;letter-spacing:.06em;color:#ffe4a2;text-shadow:0 2px 5px #000}
+.brand small{color:#d6c5a7}.brand-kicker{color:#f0c66f}
+.ava{width:82px;height:82px;border:0;border-radius:50%;background:url("./grand-line-emblem.svg") center/contain no-repeat;box-shadow:0 4px 12px #0009}
+.side nav{margin-top:10px}.side nav button{margin:5px 0;padding:10px 11px;border:2px solid #d9ae674a;border-radius:12px;background:linear-gradient(180deg,#a76c38,#684020 55%,#452717);color:#fff0d0;font-weight:750;text-shadow:0 2px 3px #241307;box-shadow:inset 0 1px #ffe2a077,0 3px 6px #160b06}
+.side nav button[aria-current]{background:linear-gradient(180deg,#ffe09a,#c48a40 55%,#885021);color:#29190c;border-color:#ffe5a1;box-shadow:inset 0 0 0 2px #70431f,0 0 13px #ffdb7b66}
+.quote{margin:14px 5px;padding:12px 8px;border:3px solid #70421f;border-radius:9px;background:linear-gradient(145deg,#f3d493,#b77b3e);color:#2d1b10;font-weight:800;box-shadow:0 4px 12px #0008}
+.quote small{color:#59351e}
+.top{background:#061b2beF;border-bottom:2px solid #d5aa6255}
+.top h1{color:#ffe2a1;font-family:Georgia,serif;text-shadow:0 2px 5px #000}
+.hero{height:clamp(190px,23vw,270px);margin:0 0 14px;border:4px solid #d5a65e;border-radius:17px;box-shadow:0 8px 24px #0009,inset 0 0 0 2px #59361d;background-image:linear-gradient(90deg,#06192b9c 0%,#06192b18 55%,transparent),url("./grand-line-crew.svg");background-position:center;background-size:cover}
+.hero::after{background:linear-gradient(0deg,#06192b88,transparent 48%),linear-gradient(90deg,#06192b88,transparent 70%)}
+.hero div{left:24px;top:18px;color:#fff0d1}
+.hero-kicker{color:#ffe09a;font-weight:900;letter-spacing:.1em}
+.hero b{font:900 clamp(22px,3vw,36px) Georgia,serif;color:#fff1d0;text-shadow:0 3px 9px #000}
+.hero-date{color:#ffe6b0}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 15px}
+.stat{position:relative;min-height:112px;padding:13px 12px 12px 67px;border:3px solid #d3ac69;border-radius:15px;overflow:hidden;box-shadow:0 6px 15px #0008,inset 0 0 0 2px #ffffff20}
+.stat:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(130deg,#ffffff22,transparent 48%,#0003)}
+.stat i{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:45px;height:45px;border-radius:12px;background:#06192b77;border:1px solid #ffffff55;color:#ffe3a0;margin:0}
+.stat i .ic{width:29px;height:29px}
+.stat span{color:#fff1d2;font-weight:800}
+.stat b{color:white;font-size:clamp(15px,2vw,24px);text-shadow:0 2px 5px #000}
+.stat small{color:#fff0d1}
+.s1{--c:#8edcff;background:linear-gradient(145deg,#147ab9,#07335d)}
+.s2{--c:#75f0b4;background:linear-gradient(145deg,#159d68,#07513e)}
+.s3{--c:#ff9a91;background:linear-gradient(145deg,#d64138,#751e29)}
+.s4{--c:#e0b6ff;background:linear-gradient(145deg,#8745c4,#3d176d)}
+.grid{grid-template-columns:minmax(0,2fr) minmax(210px,.85fr) minmax(230px,1fr);gap:13px}
+.box{border:4px solid #b77a3d;border-radius:15px;background:linear-gradient(145deg,#102f49f5,#071c31f8);box-shadow:0 7px 17px #0008,inset 0 0 0 2px #f4d18c2b}
+.box>h3{margin:5px 6px 0;padding:9px 12px;border:2px solid #75431f;border-radius:9px;background:linear-gradient(180deg,#f7dc9c,#c58a43 58%,#915321);color:#2b190d;font:900 15px/1.2 Georgia,serif;text-shadow:0 1px #fff2c8}
+.box>h3 .ic{color:#613a1c}
+.bb{padding:10px 13px 14px}
+.list-r{border-bottom:1px solid #e2bd7933}.list-r>i{border:1px solid #d9b66a55;background:#173d57}.list-r>div b{color:#fff1d2}.list-r small{color:#b6c8d5}
+.list-r button{border:1px solid #d8b36e66;background:linear-gradient(180deg,#238bd3,#07518e);color:white;border-radius:7px}
+.sumr{border-color:#e0bd7930;color:#c4d4df}.sumr b{color:#fff1d2}
+.bar-p{height:10px;border:1px solid #d8b36e55;background:#061728}.bar-p u{background:linear-gradient(90deg,#16d98e,#ffe078)}
+table{background:#071b30;border:2px solid #c18a4c;border-radius:10px;overflow:hidden}
+th{background:#143958;color:#ffe3a4;font-weight:800}td{border-color:#ffffff1c}tbody tr:nth-child(even){background:#ffffff08}
+.more{color:#71ddff;font-weight:800}
+.bottom{background:linear-gradient(180deg,#986032,#4a2918);border:2px solid #dfb86e}
+@media(min-width:1200px){.wrap{margin-left:232px}main{max-width:none;padding:14px 18px 34px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,2fr) minmax(210px,.85fr) minmax(230px,1fr)}}
+@media(min-width:760px) and (max-width:1199px){.grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.grid>.box:first-child{grid-row:span 2}}
+@media(max-width:759px){.grid{grid-template-columns:minmax(0,1fr)}.hero{height:175px}.hero div{left:14px;top:12px;max-width:84%}.hero b{font-size:23px}.stat{min-height:100px;padding-left:58px}.stat i{left:7px;width:40px;height:40px}.stat i .ic{width:26px;height:26px}}
+@media(pointer:coarse) and (hover:none){.side{transform:translateX(-100%);visibility:hidden}.side.open{transform:none;visibility:visible}.wrap{margin-left:0}.shade{display:block}.bottom{display:grid}.burger{display:grid}}
+
 </style>
 </head>
 <body>
-<aside class="side" id="side"><div class="brand"><div class="ava"></div><span class="brand-kicker">GRAND LINE • FINANCE</span><strong>NAKAMA FINANCE</strong><small>Catatan harta kru Topi Jerami</small></div><input id="menuQ" type="search" placeholder="Cari menu… (Ctrl K)" aria-label="Cari menu"><nav id="nav" aria-label="Menu utama"></nav><blockquote class="quote">“Mimpi besar dimulai dari langkah kecil.”<small> — Catatan perjalanan kru</small></blockquote></aside>
+<aside class="side" id="side"><div class="brand"><div class="ava"></div><span class="brand-kicker">GRAND LINE • FINANCE</span><strong>NAKAMA FINANCE</strong><small>Catatan keuangan para penjelajah</small></div><input id="menuQ" type="search" placeholder="Cari menu… (Ctrl K)" aria-label="Cari menu"><nav id="nav" aria-label="Menu utama"></nav><blockquote class="quote">“Mimpi besar dimulai dari langkah kecil.”<small> — Catatan perjalanan kru</small></blockquote></aside>
 <div class="shade" id="shade" hidden></div>
 <div class="wrap">
 <header class="top"><button class="burger" data-act="menu" aria-label="Buka menu">☰</button><h1 id="title"></h1><span class="status" id="status">Lokal</span><span class="status datechip" id="dateChip"></span><button class="round" data-act="bell" aria-label="Notifikasi"><svg class="ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg><em id="bellN" hidden></em></button><button class="round" data-act="profile" aria-label="Profil"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-5 15-5 16 0"/></svg></button></header>
@@ -530,8 +581,8 @@ function homeTop(){
   const ik={in:"down",out:"up",save:"goal",tf:"tx",unknown:"bell"};
   const recent=sorted(S.tx).slice(0,5).map(t=>{const c=cls(t);return `<div class="list-r"><i class="k-${c}">${ico(ik[c])}</i><div><b>${esc(t.desc||t.cat)}</b><small>${fmtDate(t.date)} · ${esc(accName(t.acc))}${t.savingsId?" · "+esc(savName(t.savingsId)):""}</small></div><b class="k-${c}">${c==="unknown"?"? ":c==="in"||t.type==="sv_out"?"+":c==="tf"?"":"-"}${rp(t.amount)}</b><span style="white-space:nowrap"><button data-act="editTx" data-id="${esc(t.id)}" aria-label="Ubah">${ico("edit")}</button><button data-act="delTx" data-id="${esc(t.id)}" aria-label="Hapus">${ico("del")}</button></span></div>`;}).join("")||'<p class="mut">Belum ada transaksi.</p>';
   const status=!mt.length?["Belum ada catatan bulan ini","Mulai dari satu transaksi."]:rest<0?["Perlu diperhatikan","Uang keluar dan setoran melebihi pemasukan bulan ini."]:["Arus kas bulan ini positif","Pemasukan masih lebih besar dari uang keluar dan setoran."];
-  return `<div class="hero"><div><span class="hero-kicker">☠ GRAND LINE FINANCE • NAKAMA JOURNAL</span><b>Petualangan Mengelola Keuangan</b><span class="hero-date">${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>
-  <div class="crew-strip" aria-label="Kru Topi Jerami"><span>🏴‍☠️ THE STRAW HAT CREW</span><b>👒 Luffy</b><b>⚔️ Zoro</b><b>🧭 Nami</b><b>🎯 Usopp</b><b>🍳 Sanji</b><b>🦌 Chopper</b><b>📚 Robin</b><b>🔧 Franky</b><b>🎻 Brook</b><b>🌊 Jinbe</b></div>
+  return `<div class="hero"><div><span class="hero-kicker">☠ GRAND LINE FINANCE • JOURNAL OF VOYAGERS</span><b>Petualangan Mengelola Keuangan</b><span class="hero-date">${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>
+  
   <div class="stats">${card("s1","saldo","Total saldo",0)}${card("s2","goal","Tabungan",1)}${card("s3","debt","Total hutang",2)}${card("s4","crown","Kekayaan bersih",3)}</div>
   <div class="grid">${box(ico("akum")+"Grafik 6 bulan",sixMonths())}${box(ico("calendar")+"Ringkasan "+monthName(period),line("Total pemasukan",inc)+line("Total pengeluaran",exp)+line("Tabungan bersih",sv)+line("Selisih",rest,rest<0?"out":"in"))}${box(ico("goal")+"Target tabungan",goals+'<button class="more" data-tab="goal">Lihat semua →</button>')}</div>
   <div class="recent">${box(ico("tx")+"Transaksi terbaru",recent+'<button class="more" data-tab="tx">Lihat semua →</button>',"wide")}</div>
