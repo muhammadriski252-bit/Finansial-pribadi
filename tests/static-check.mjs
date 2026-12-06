@@ -112,6 +112,10 @@ assert.equal(validBackup({...sampleBackup,debts:[sampleBackup.debts[0],sampleBac
 
 console.log("PASS: backup validator accepts legacy/current data and rejects malformed financial records");
 
+assert.match(html,/runTransaction\(target,current=>current===null\?payload:undefined\)/,"Empty Firebase initialization must use an atomic create-only transaction");
+assert.match(html,/id="fbInit"/,"A visible confirmation action must be available when the account database is empty");
+assert.match(html,/if\(!confirm\("Pastikan akun Google dan data perangkat benar\./,"Initializing an empty account must require explicit user confirmation");
+console.log("PASS: Empty Firebase accounts can be initialized only after confirmation and only if still empty");
 console.log("PASS: Application JavaScript syntax");
 assert.doesNotThrow(()=>new Function(sw),"Service worker JavaScript must parse");
 console.log("PASS: Service worker JavaScript syntax");
