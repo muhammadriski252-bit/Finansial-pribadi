@@ -1,4 +1,4 @@
-const CACHE_NAME = "grand-line-finance-v19";
+const CACHE_NAME = "grand-line-finance-v20";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -36,7 +36,7 @@ self.addEventListener("fetch", event => {
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
-        const response = await fetch(request);
+        const response = await fetch(request, { cache: "no-store" });
         if (response.ok) {
           const cache = await caches.open(CACHE_NAME);
           await cache.put("./index.html", response.clone());
